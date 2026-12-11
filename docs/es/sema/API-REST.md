@@ -839,6 +839,168 @@ con `WiFiClientSecure::setInsecure()` y timeout de 8 s.
 - Esta ruta abre una conexión TLS: **sin Internet** tarda hasta 8 s y devuelve
   `latest: ""`.
 
+### 12.6 OTA Avanzado v1.115.0
+
+Nuevos endpoints añadidos en v1.115.0 para gestión completa del ciclo de vida del firmware.
+
+#### 12.6.1 `POST /api/v1/ota/rollback` (web)
+
+Rollback manual a la partición anterior.
+
+```
+POST /api/v1/ota/rollback
+X-API-Key: <api_key|server_key|extra_key>  (o cookie de sesión)
+```
+
+**Respuesta**:
+```json
+{ "ok": true, "from": "ota_1", "to": "factory" }
+```
+
+Cambia la partición de boot a la anterior (`esp_ota_set_boot_partition(previous)`) y reinicia tras 100 ms.
+
+#### 12.6.2 `GET /api/v1/ota/status` (web)
+
+Estado de las particiones OTA.
+
+```
+GET /api/v1/ota/status
+Cookie: sema_auth=<token>  (o X-API-Key)
+```
+
+**Respuesta**:
+```json
+{
+  "partitions": [
+    {
+      "label": "ota_0",
+      "type": "app",
+      "subtype": 16,
+      "address": "0x10000",
+      "size": 1835008,
+      "running": true,
+      "state": "VALID"
+    },
+    {
+      "label": "ota_1",
+      "type": "app",
+      "subtype": 16,
+      "address": "0x1D0000",
+      "size": 1835008,
+      "running": false,
+      "state": "NEW"
+    },
+    {
+      "label": "otadata",
+      "type": "data",
+      "subtype": "ota",
+      "address": "0xE000",
+      "size": 8192,
+      "running": false,
+      "state": "metadata"
+    }
+  ]
+}
+```
+
+Estados: `NEW`, `PENDING_VERIFY`, `VALID`, `INVALID`, `ABORTED`, `UNDEFINED`.
+
+#### 12.6.3 `GET /api/v1/ota/check` (web)
+
+Verifica release en GitHub (mejora del endpoint legacy `/api/v1/update/check`).
+
+```
+GET /api/v1/ota/check
+Cookie: sema_auth=<token>  (o X-API-Key)
+```
+
+**Respuesta**:
+```json
+{
+  "current": "1.115.0",
+  "latest": "1.115.0",
+  "update": false,
+  "url": "https://github.com/AlessandroKlein/SEMA/releases/tag/v1.115.0",
+  "sha256": "DE792E9217493E682BA246E413F32AA2DA7875EC273476460971B09D2A030224",
+  "notes": "Release notes..."
+}
+```
+
+Usa API de GitHub (`/repos/AlessandroKlein/SEMA/releases/latest`) con `WiFiClientSecure` (configurable con mTLS).
+
+#### 12.6.4 `GET /api/v1/ota/download` (web)
+
+Descarga firmware desde URL (GitHub Release) con **soporte HTTP Range** para reanudación.
+
+```
+GET /api/v1/ota/download?url=<github_asset_url>&sha256=<64_hex>
+Cookie: sema_auth=<token>  (o X-API-Key)
+```
+
+**Headers soportados**:
+- `Range: bytes=START-END` o `Range: bytes=START-`
+- Respuesta `206 Partial Content` con `Content-Range`, `Accept-Ranges: bytes`
+
+**Parámetros**:
+- `url` (requerido): URL del asset en GitHub Release
+- `sha256` (opcional): SHA-256 esperado para verificación
+
+#### 12.6.5 `GET/POST /api/v1/ota/mtls` (web)
+
+Configuración mTLS para OTA seguro.
+
+**GET** - Ver configuración actual:
+```
+GET /api/v1/ota/mtls
+Cookie: sema_auth=<token>  (o X-API-Key)
+```
+
+**POST** - Configurar certificados:
+```
+POST /api/v1/ota/mtls
+Content-Type: application/json
+Cookie: sema_auth=<token>  (o X-API-Key)
+
+{
+  "client_cert": "-----BEGIN CERTIFICATE-----\n...\n-----END CERTIFICATE-----",
+  "client_key": "-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----",
+  "ca_cert": "-----BEGIN CERTIFICATE-----\n...\n-----END CERTIFICATE-----",
+  "verify_server": true,
+  "enabled": true
+}
+```
+
+**Respuesta GET**:
+```json
+{
+  "mtls_enabled": true,
+  "verify_server": true,
+  "has_client_cert": true,
+  "has_client_key": true,
+  "has_ca_cert": true
+}
+```
+
+Los certificados se almacenan en memoria y se usan en `WiFiClientSecure` para conexiones OTA a GitHub.
+
+#### 12.6.6 `GET /api/v1/ota/binary` (web)
+
+Descarga el firmware **compilado y flasheado** directamente desde la partición running con soporte Range.
+
+```
+GET /api/v1/ota/binary
+Cookie: sema_auth=<token>  (o X-API-Key)
+```
+
+**Headers de respuesta**:
+- `Content-Type: application/octet-stream`
+- `Content-Disposition: attachment; filename="sema_1.115.0_esp32-wroom-4mb.bin"`
+- `Accept-Ranges: bytes`
+- `Content-Range: bytes START-END/TOTAL` (si Range)
+- `Content-Length: SIZE`
+
+Soporta header `Range` para descargas por bloques.
+
 ## 13. Dashboard
 
 El dashboard de la portada (`GET /`) es una página HTML embebida (sin Gridstack desde

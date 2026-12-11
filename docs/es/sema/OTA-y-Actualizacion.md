@@ -252,6 +252,193 @@ aparte, fuera del alcance de SEMA (`docs/CONTINUACION.md` §2).
 
 ---
 
+## 9. OTA Avanzado v1.115.0
+
+Nuevos endpoints y capacidades añadidos en v1.115.0 para gestión completa del ciclo de vida del firmware.
+
+### 9.1 Nuevos Endpoints OTA
+
+| Endpoint | Método | Descripción | Autenticación |
+|----------|--------|-------------|---------------|
+| `/api/v1/ota/rollback` | POST | Rollback manual a partición anterior | `webAuthed()` |
+| `/api/v1/ota/check` | GET | Verificar release en GitHub | `webAuthed()` |
+| `/api/v1/ota/download` | GET | Descargar firmware (con HTTP Range) | `webAuthed()` |
+| `/api/v1/ota/status` | GET | Estado particiones (running/next/state) | `webAuthed()` |
+| `/api/v1/ota/mtls` | GET/POST | Configurar mTLS (cert/key/CA/verify) | `webAuthed()` |
+| `/api/v1/ota/binary` | GET | Descargar binary compilado (con Range) | `webAuthed()` |
+
+### 9.2 Rollback Manual (`POST /api/v1/ota/rollback`)
+
+```bash
+curl -X POST http://sema.local/api/v1/ota/rollback \
+  -H "X-API-Key: TU_CLAVE"
+```
+
+**Respuesta**:
+```json
+{
+  "ok": true,
+  "from": "ota_1",
+  "to": "factory"
+}
+```
+
+Cambia la partición de boot a la anterior (`esp_ota_set_boot_partition(previous)`) y reinicia.
+
+### 9.3 Estado de Particiones (`GET /api/v1/ota/status`)
+
+```bash
+curl http://sema.local/api/v1/ota/status \
+  -H "X-API-Key: TU_CLAVE"
+```
+
+**Respuesta**:
+```json
+{
+  "partitions": [
+    {
+      "label": "ota_0",
+      "type": "app",
+      "subtype": 16,
+      "address": "0x10000",
+      "size": 1835008,
+      "running": true,
+      "state": "VALID"
+    },
+    {
+      "label": "ota_1",
+      "type": "app",
+      "subtype": 16,
+      "address": "0x1D0000",
+      "size": 1835008,
+      "running": false,
+      "state": "NEW"
+    },
+    {
+      "label": "otadata",
+      "type": "data",
+      "subtype": "ota",
+      "address": "0xE000",
+      "size": 8192,
+      "running": false,
+      "state": "metadata"
+    }
+  ]
+}
+```
+
+Estados posibles: `NEW`, `PENDING_VERIFY`, `VALID`, `INVALID`, `ABORTED`, `UNDEFINED`.
+
+### 9.4 Check de Actualización (`GET /api/v1/ota/check`)
+
+```bash
+curl http://sema.local/api/v1/ota/check \
+  -H "X-API-Key: TU_CLAVE"
+```
+
+**Respuesta**:
+```json
+{
+  "current": "1.115.0",
+  "latest": "1.115.0",
+  "update": false,
+  "url": "https://github.com/AlessandroKlein/SEMA/releases/tag/v1.115.0",
+  "sha256": "DE792E9217493E682BA246E413F32AA2DA7875EC273476460971B09D2A030224",
+  "notes": "Release notes..."
+}
+```
+
+Usa la API de GitHub (`/repos/AlessandroKlein/SEMA/releases/latest`) con `WiFiClientSecure` (configurable con mTLS).
+
+### 9.5 Descarga con HTTP Range (`GET /api/v1/ota/download`)
+
+Permite **reanudación de descargas** interrumpidas usando el header `Range`:
+
+```bash
+# Descarga completa
+curl http://sema.local/api/v1/ota/download?url=https://github.com/.../firmware.bin&sha256=... \
+  -H "X-API-Key: TU_CLAVE" -o firmware.bin
+
+# Reanudar desde byte 1000000
+curl -H "Range: bytes=1000000-" http://sema.local/api/v1/ota/download?url=... \
+  -H "X-API-Key: TU_CLAVE" -o firmware.bin
+```
+
+**Headers soportados**:
+- `Range: bytes=START-END` o `Range: bytes=START-`
+- Respuesta `206 Partial Content` con `Content-Range` y `Accept-Ranges: bytes`
+
+### 9.6 Configuración mTLS (`GET/POST /api/v1/ota/mtls`)
+
+**GET** - Ver configuración actual:
+```bash
+curl http://sema.local/api/v1/ota/mtls \
+  -H "X-API-Key: TU_CLAVE"
+```
+
+**POST** - Configurar certificados:
+```bash
+curl -X POST http://sema.local/api/v1/ota/mtls \
+  -H "X-API-Key: TU_CLAVE" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "client_cert": "-----BEGIN CERTIFICATE-----\n...\n-----END CERTIFICATE-----",
+    "client_key": "-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----",
+    "ca_cert": "-----BEGIN CERTIFICATE-----\n...\n-----END CERTIFICATE-----",
+    "verify_server": true,
+    "enabled": true
+  }'
+```
+
+**Respuesta GET**:
+```json
+{
+  "mtls_enabled": true,
+  "verify_server": true,
+  "has_client_cert": true,
+  "has_client_key": true,
+  "has_ca_cert": true
+}
+```
+
+Los certificados se almacenan en memoria y se usan en `WiFiClientSecure` para conexiones OTA a GitHub.
+
+### 9.7 Binary Directo (`GET /api/v1/ota/binary`)
+
+Descarga el firmware **compilado y flasheado** directamente desde la partición running:
+
+```bash
+curl http://sema.local/api/v1/ota/binary \
+  -H "X-API-Key: TU_CLAVE" \
+  -o sema_1.115.0_esp32-wroom-4mb.bin
+
+# Con Range para descargas grandes
+curl -H "Range: bytes=0-1048575" http://sema.local/api/v1/ota/binary \
+  -H "X-API-Key: TU_CLAVE" -o part1.bin
+```
+
+**Headers de respuesta**:
+- `Content-Type: application/octet-stream`
+- `Content-Disposition: attachment; filename="sema_1.115.0_esp32-wroom-4mb.bin"`
+- `Accept-Ranges: bytes`
+- `Content-Range: bytes START-END/TOTAL` (si Range)
+- `Content-Length: SIZE`
+
+### 9.8 Partición Factory (Rescate) v1.115.0
+
+Todas las tablas de partición incluyen ahora una partición `factory` de **1 MB** inmutable:
+
+| Flash | CSV | Factory Offset | Factory Size |
+|-------|-----|----------------|--------------|
+| 4 MB | `partitions_4mb.csv` | `0x10000` | 1 MB (0x100000) |
+| 8 MB | `partitions_8mb.csv` | `0x10000` | 1 MB |
+| 16 MB | `partitions_16mb.csv` | `0x10000` | 1 MB |
+| 32 MB | `partitions_32mb.csv` | `0x10000` | 1 MB |
+
+La partición `factory` contiene una imagen de rescate (compilada con configuración mínima o `SEMA_DEMO=1`). Si ambas particiones OTA fallan, el bootloader arranca desde `factory`.
+
+---
+
 ## Ver también
 
 - [Seguridad](Seguridad.md) · [Configuración](Configuracion.md)

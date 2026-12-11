@@ -247,7 +247,171 @@ autonomía es una invención: **no se documenta ninguno**.
 
 ---
 
-## 7. Lo que falta (y por dónde resolverlo)
+## 7. PowerManager Extendido v1.115.0
+
+A partir de v1.115.0, `PowerManager` implementa funcionalidad completa de gestión de energía:
+
+### 7.1 Perfiles Energéticos Funcionales
+
+```cpp
+enum class EnergyProfile : uint8_t {
+  Performance,   // CPU max, WiFi/BT ON, no sleep
+  Normal,        // WiFi/BT OFF en deep sleep, light sleep auto 100ms
+  LowPower,      // Deep sleep 600s, light sleep 500ms
+  UltraLowPower  // Deep sleep 3600s, solo ULP wake
+};
+```
+
+Cada perfil configura automáticamente:
+- `wifiOffDuringSleep` / `btOffDuringSleep`
+- `autoLightSleep` + `lightSleepMinMs`
+- `sleepDurationSec`
+- `ulpWakeupPin`
+
+### 7.2 Wake Sources Múltiples
+
+```cpp
+enum class WakeupSource : uint8_t {
+  Timer = 0,        // Timer RTC
+  GPIO = 1,         // EXT0/EXT1 (GPIO RTC)
+  ULP = 2,          // ULP coprocessor
+  WiFi = 3,         // WiFi (light sleep only)
+  BT = 4,           // Bluetooth (light sleep only)
+  Touch = 5,        // Touch sensor
+  None = 255
+};
+```
+
+**Métodos de configuración**:
+- `enableTimerWakeup(seconds)` - Timer RTC
+- `enableGpioWakeup(pin, highLevel)` - EXT0
+- `enableGpioWakeupMask(mask, highLevel)` - EXT1
+- `enableULPWakeup(pin)` - ULP coprocessor
+- `enableTouchWakeup(threshold)` - Touch sensor (GPIO4)
+- `enableWifiWakeup()` - Light sleep + WiFi
+- `enableRainWakeup(pin)` - Wake desde pluviómetro (EXT0)
+- `disableAllWakeups()` - Deshabilitar todos
+
+### 7.3 Deep Sleep Configurable
+
+```cpp
+// Deep sleep simple
+power.sleep(300);  // 300 segundos
+
+// Deep sleep con wake sources específicos
+std::vector<WakeupSource> sources = {WakeupSource::GPIO, WakeupSource::ULP};
+power.sleep(sources, 600);
+```
+
+**Flujo completo**:
+1. `prepareSleep()` deshabilita wakeups previos
+2. Habilita timer RTC + wake sources solicitados
+3. `wifiOff()` / `btOff()` según perfil
+4. Callback `wakeupCallback()` si configurado
+5. `esp_deep_sleep_start()`
+6. Al despertar: `restoreAfterWake()` → `wifiOn()` / `btOn()`
+
+### 7.4 ULP Coprocessor
+
+```cpp
+// Cargar programa ULP (RISC-V en S2/S3/C3, FSM en ESP32 clásico)
+bool ok = power.ulpLoadProgram(program, size, loadAddr);
+
+// Iniciar ULP + habilitar wake
+ok = power.ulpStart(entryPoint);
+
+// Configurar intervalo de wake periódico
+power.ulpSetWakeupInterval(periodUs);
+
+// Leer/escribir datos ULP (RTC_SLOW_MEM)
+int32_t val = power.ulpGetData(offset);
+power.ulpSetData(offset, value);
+
+// Detener ULP
+power.ulpStop();
+```
+
+### 7.5 Control WiFi/BT para Ahorro Energético
+
+```cpp
+// Modem sleep / light sleep
+power.wifiPowerSave(true);  // WIFI_PS_MIN_MODEM
+power.wifiPowerSave(false); // WIFI_PS_NONE
+
+// Apagar/encender radio
+power.wifiOff();  // esp_wifi_stop() + deinit()
+power.wifiOn();   // Requiere reinicializar desde WiFiManager
+power.btOff();    // esp_bt_controller_disable/deinit()
+power.btOn();     // Requiere reinicializar BT stack
+
+// Estado
+bool wifiOn = power.isWifiOn();
+bool btOn = power.isBtOn();
+```
+
+### 7.6 Wake Reason y Diagnóstico
+
+```cpp
+uint32_t reason = power.wakeReason();  // esp_sleep_get_wakeup_cause()
+String name = power.wakeReasonName();  // "Timer RTC", "GPIO EXT0", "ULP", etc.
+uint64_t sleepUs = power.sleepTimeUs(); // Tiempo dormido (aprox)
+```
+
+| Wake Reason | Código | Descripción |
+|-------------|--------|-------------|
+| Timer RTC | 1 | `ESP_SLEEP_WAKEUP_TIMER` |
+| GPIO EXT0 | 2 | `ESP_SLEEP_WAKEUP_EXT0` |
+| GPIO EXT1 | 3 | `ESP_SLEEP_WAKEUP_EXT1` |
+| Touch | 4 | `ESP_SLEEP_WAKEUP_TOUCHPAD` |
+| ULP | 5 | `ESP_SLEEP_WAKEUP_ULP` |
+| GPIO (light) | 6 | `ESP_SLEEP_WAKEUP_GPIO` |
+| UART | 7 | `ESP_SLEEP_WAKEUP_UART` |
+| WiFi | 8 | `ESP_SLEEP_WAKEUP_WIFI` |
+| Bluetooth | 9 | `ESP_SLEEP_WAKEUP_BT` |
+
+### 7.7 Medición de Energía (Stubs)
+
+```cpp
+float v = power.getBatteryVoltage();    // V (ej. ADC + divisor 11:1)
+float i = power.getBatteryCurrent();    // mA (ej. INA219 shunt)
+float p = power.getBatteryPower();      // mW = V × I
+float pct = power.getBatteryPercentage(); // 0-100% (Li-ion 3.0-4.2V)
+bool charging = power.isCharging();     // TP4056 STAT pin
+```
+
+> **Nota**: Estos métodos devuelven `0.0`/`false` por defecto. Requieren implementación según hardware (ADC, INA219, etc.). Ver `PowerManager.cpp` para ejemplos comentados.
+
+### 7.8 Callback de Wake
+
+```cpp
+power.setWakeupCallback([]() {
+  // Ejecutado ANTES de esp_deep_sleep_start()
+  // Útil para: cerrar archivos, guardar estado, apagar periféricos
+});
+```
+
+### 7.9 Integración con Configuración
+
+La configuración se define en `PowerEnergyConfig` (evita conflicto con `ConfigManager::EnergyConfig`):
+
+```cpp
+struct PowerEnergyConfig {
+  EnergyProfile profile = EnergyProfile::Normal;
+  uint32_t sleepDurationSec = 300;
+  bool wifiOffDuringSleep = true;
+  bool btOffDuringSleep = true;
+  uint8_t ulpWakeupPin = 255;
+  uint16_t ulpCheckIntervalMs = 1000;
+  bool autoLightSleep = false;
+  uint32_t lightSleepMinMs = 100;
+};
+```
+
+Se aplica vía `power.setConfig(cfg)` y se persiste en la configuración del sistema.
+
+---
+
+## 8. Lo que falta (y por dónde resolverlo)
 
 | Falta | Estado | Vía de solución |
 |-------|--------|-----------------|

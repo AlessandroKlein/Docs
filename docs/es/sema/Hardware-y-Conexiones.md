@@ -519,11 +519,144 @@ flowchart TB
 
 ---
 
-## Ver también
+## 15. PCB Custom — W5500 SPI Ethernet (v1.115.0)
 
-- [Sensores](Sensores.md) · [Guía de pines](Guia-de-pines.md) ·
-  [Actuadores y salidas](Actuadores-y-Salidas.md) · [Materiales](Materiales.md)
-- [Buses y periféricos](Buses-y-perifericos.md) ·
-  [Expansores de entrada/salida](Expansores-de-entrada-salida.md) ·
-  [Compatibilidad](Compatibilidad.md)
-- [Energía y consumo](Energia-y-consumo.md) · [Guía de inicio](Guia-de-inicio.md)
+Nueva variante de hardware para ESP32 clásico (WROOM-32, 4 MB) con **W5500 por SPI** en lugar de LAN8720A RMII. Perfil: `BOARD_ESP32_WROOM_W5500`, env `esp32-wroom-w5500`.
+
+### 15.1 Mapa de pines completo
+
+| Función | Pin ESP32 | Tipo | Componente | Notas |
+|---------|-----------|------|------------|-------|
+| I²C SDA | GPIO 21 | GPIO | BME280, SHT40, BH1750, AHT20 | Bus compartido, pull-up 4.7 kΩ |
+| I²C SCL | GPIO 22 | GPIO | BME280, SHT40, BH1750, AHT20 | Bus compartido, pull-up 4.7 kΩ |
+| OneWire | GPIO 27 | GPIO | DS18B20 (suelo) | Pull-up 4.7 kΩ |
+| MQ-7 CO | GPIO 34 | ADC1_CH6 | Solo entrada (input only) | Sensor CO |
+| S12SD UV | GPIO 35 | ADC1_CH7 | Solo entrada | Sensor UV analógico |
+| Batería | GPIO 36 | ADC1_CH0 | Solo entrada + divisor 11:1 | Medición 12V |
+| PMS5003 TX | GPIO 15 | GPIO | UART2 TX | Sensor PM2.5/PM10 |
+| PMS5003 RX | GPIO 2 | GPIO | UART2 RX | Sensor PM2.5/PM10 |
+| Wind Speed | GPIO 36 | PCNT / ADC | WH-SP-WS01 | Compartido con batería (configurar uno) |
+| Wind Dir | GPIO 26 | ADC2_CH9 | WH-SP-WD | ADC2 (cuidado: WiFi usa ADC2) |
+| Rain Gauge | GPIO 25 | PCNT / EXT0 | WH-SP-RG | Wake source deep sleep |
+| W5500 CS | GPIO 15 | GPIO | VSPI CS | Chip Select Ethernet |
+| W5500 SCK | GPIO 18 | GPIO | VSPI CLK | Clock SPI |
+| W5500 MISO | GPIO 19 | GPIO | VSPI Q (MISO) | MISO |
+| W5500 MOSI | GPIO 23 | GPIO | VSPI D (MOSI) | MOSI |
+| W5500 IRQ | GPIO 4 | GPIO | Interrupt | Interrupción Ethernet |
+| W5500 RST | GPIO 5 | GPIO | Reset | Reset W5500 |
+| SD CS | GPIO 4 | GPIO | SPI compartido | **Conflicto**: compartido con W5500 IRQ |
+| LoRa CS | GPIO 5 | GPIO | SPI compartido | **Conflicto**: compartido con W5500 RST |
+
+### 15.2 Diagrama de conexiones
+
+```mermaid
+flowchart LR
+    subgraph ESP32["ESP32 DevKit V1 (WROOM-32, 4 MB)"]
+        direction TB
+        I2C["I²C Bus<br/>SDA=21 · SCL=22"]
+        ONEW["OneWire<br/>DS18B20=27"]
+        ADC["ADC<br/>MQ-7 CO=34<br/>S12SD UV=35<br/>Batería=36"]
+        UART["UART2<br/>PMS5003 TX=15 · RX=2"]
+        PCNT["PCNT/ADC<br/>Wind Speed=36 (PCNT)<br/>Wind Dir=26 (ADC)"]
+        EXT0["EXT0 Wake<br/>Rain Gauge=25"]
+        SPI_ETH["VSPI (SPI2_HOST)<br/>W5500 Ethernet"]
+        SPI_SD["SPI Compartido<br/>microSD"]
+        SPI_LORA["SPI Compartido<br/>LoRa SX1262"]
+    end
+
+    subgraph W5500["W5500 Ethernet (SPI)"]
+        CS["CS=15"]
+        SCK["SCK=18"]
+        MISO["MISO=19"]
+        MOSI["MOSI=23"]
+        IRQ["IRQ=4"]
+        RST["RST=5"]
+    end
+
+    subgraph SD["microSD Card"]
+        SD_CS["CS=4"]
+    end
+
+    subgraph LORA["LoRa SX1262"]
+        LORA_CS["CS=5"]
+    end
+
+    I2C -->|Sensors: BME280, SHT40,<br/>BH1750, AHT20| SENSORS
+    ONEW -->|Soil Temp| DS18B20
+    ADC -->|Gas / UV / Battery| GAS_UV_BATT
+    UART -->|PM2.5/PM10| PMS5003
+    PCNT -->|Anemómetro / Veleta| WIND
+    EXT0 -->|Pluviómetro| RAIN
+    SPI_ETH -->|ETH.begin()| W5500
+    W5500 -->|CS/SCK/MISO/MOSI/IRQ/RST| ETH_PHY
+    SD -->|SPI shared| SD_CS
+    LORA -->|SPI shared| LORA_CS
+```
+
+### 15.3 Conflictos de pines conocidos
+
+⚠️ **Conflictos en PCB física** (requieren resolución en diseño de placa):
+
+| Pin | Conflicto | Solución recomendada |
+|-----|-----------|---------------------|
+| GPIO 4 | SD CS = W5500 IRQ | Usar pines separados en PCB; SD en GPIO 2 o GPIO 13 |
+| GPIO 5 | LoRa CS = W5500 RST | Usar pines separados; LoRa RST en GPIO 32, CS en GPIO 10 |
+| GPIO 36 | Wind Speed = Batería ADC | Configurar solo uno; Wind Speed usa PCNT, Batería usa ADC |
+
+### 15.4 Configuración en `platformio.ini`
+
+```ini
+[env:esp32-wroom-w5500]
+extends = env:base
+board = esp32doit-devkit-v1
+board_upload.flash_size = 4MB
+board_build.partitions = partitions_4mb.csv
+build_flags =
+    -D SEMA_FW_VERSION="1.115.0"
+    -D SEMA_HW_VERSION="rev0"
+    -D SEMA_CONFIG_SCHEMA_VERSION=1
+    -D SEMA_PROTOCOL_VERSION=1
+    -D BOARD_ESP32_WROOM_W5500
+    -D SEMA_USE_ETHERNET=1
+    -D SEMA_ETH_PHY_W5500=1
+    -D SEMA_NATIVE_ETH=0
+    -D SEMA_ETH_SPI_HOST=1
+    -D SEMA_ETH_SPI_CS=15
+    -D SEMA_ETH_SPI_SCK=18
+    -D SEMA_ETH_SPI_MISO=19
+    -D SEMA_ETH_SPI_MOSI=23
+    -D SEMA_ETH_SPI_IRQ=4
+    -D SEMA_ETH_SPI_RST=5
+    -D SEMA_USE_LORA=1
+    -D SEMA_USE_MODBUS=1
+    -D SEMA_MODBUS_ISOLATED=1
+    -D SEMA_USE_CAN=1
+    -D SEMA_USE_ZIGBEE=1
+    -D SEMA_USE_MESH_ESPNOW=1
+    -D SEMA_PINS_FROM_FILE=0
+```
+
+### 15.5 Flags de feature granulares
+
+```ini
+; Sensores específicos
+-D SEMA_USE_SENSOR_UV_ANALOG=1
+-D SEMA_USE_SENSOR_PCNT=1
+-D SEMA_USE_SENSOR_PMS5003=1
+-D SEMA_USE_SENSOR_MQ7=1
+-D SEMA_USE_SENSOR_WIND=1
+-D SEMA_USE_SENSOR_RAIN=1
+
+; Publicadores meteorológicos (activar según necesidad)
+-D SEMA_USE_WEATHER_WUNDERGROUND=1
+-D SEMA_USE_WEATHER_WINDY=1
+-D SEMA_USE_WEATHER_WEATHERCLOUD=1
+-D SEMA_USE_WEATHER_OPENWEATHERMAP=1
+-D SEMA_USE_WEATHER_THINGSPEAK=1
+-D SEMA_USE_WEATHER_BLYNK=1
+-D SEMA_USE_WEATHER_INFLUXDB=1
+```
+
+---
+
+## Ver también

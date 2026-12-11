@@ -52,6 +52,7 @@ Fuentes: `src/core/sensors/SensorFactory.cpp` (catálogo), cada
 | `SOLAR` | ADC | `pin` | `pin`, `scale`, `offset` | `SolarSensor.cpp` |
 | `PCNT` | PCNT | `pin` | `pin`, `channel`, `unit`, `scale` | `PcntSensor.cpp` |
 | `PMS5003` | UART | `rx`, `tx` (Serial2, 9600 8N1) | `rx`, `tx` | `Pms5003Sensor.cpp` |
+| `UV_ANALOG` | ADC | `pin` | `pin`, `channel`, `unit`, `scale`, `offset` | `UvAnalogSensor.cpp` |
 
 ### 2.1 Estado de cada clave de `SensorSpec`
 
@@ -318,6 +319,122 @@ Direcciones conocidas por el escáner I²C (`I2cScanner::modelForAddress()`):
 | `MQ-7`, `MICS-5524`, `ZE07-CO`, 3-ULPSM-CO | ❌ No implementado como driver propio | Solo el genérico `CO` por ADC. |
 | Sensores Modbus / RS485 | ⚠️ Parcial | Vía `ModbusManager` (no como `model` del catálogo). |
 | MCP23017 / 74HC165 / MAX14830 / SC18IS602B | ⚠️ Configuración, no driver de sensor | Ver [Expansores de entrada/salida](Expansores-de-entrada-salida.md). |
+
+---
+
+## 9. Sensor UV Analógico — `UV_ANALOG` (v1.115.0)
+
+Driver para sensores UV tipo **S12SD / GUVA-S12SD** (salida analógica 0–3.3 V proporcional a la irradiación UV).
+
+### 9.1 Especificaciones
+
+| Parámetro | Valor |
+|-----------|-------|
+| Modelo | `UV_ANALOG` |
+| Interfaz | ADC interno (12 bits, 0–4095) |
+| Tensión de alimentación | 3.3 V (algunos módulos 5 V con regulador) |
+| Salida | Analógica, 0–3.3 V |
+| Sensibilidad típica S12SD | 0.14 mV por W/m² (espectro UV 240–370 nm) |
+| Rango UV Index | 0–11+ (≈ 0–2750 W/m²) |
+| Pin por defecto | GPIO 35 (ADC1_CH7) |
+| Canales | `uv_wm2` (W/m²), `uv_index` (UV Index) |
+| Unidades | `W/m²`, `UV Index` |
+
+### 9.2 Configuración en `SensorSpec`
+
+```json
+{
+  "id": "UV",
+  "model": "UV_ANALOG",
+  "enabled": true,
+  "pin": 35,
+  "channel": "uv_wm2",
+  "unit": "W/m²",
+  "scale": 0.0022,
+  "offset": 0.0
+}
+```
+
+### 9.3 Parámetros de calibración
+
+| Parámetro | Descripción | Valor típico S12SD |
+|-----------|-------------|-------------------|
+| `scale` | Factor ADC → W/m² | `0.0022` (3.3V / 4095 / 0.14mV × 1000) |
+| `offset` | Corrección cero (ruido base) | `0.0` (ajustar si hay offset) |
+
+**Fórmula**: `W/m² = (raw_adc × scale) + offset`
+
+### 9.4 UV Index derivado
+
+El firmware calcula automáticamente el UV Index como magnitud derivada:
+
+```
+UV Index = W/m² / 250.0
+```
+
+(Estándar OMS: 250 W/m² ≈ UV Index 1)
+
+---
+
+## 10. PCNT Multi-Unidad — `PCNT` (v1.115.0)
+
+Driver extendido para contadores de pulsos por hardware (PCNT) con **fallback por interrupciones de software** cuando el hardware PCNT no está disponible (ej. ESP32-C3/C6).
+
+### 10.1 Novedades v1.115.0
+
+- **8 unidades PCNT (0–7)**: configurable vía `pcntUnit` en `SensorSpec`
+- **Fallback software interrupt**: usa `attachInterruptArg()` con debounce 1 ms cuando el hardware PCNT no está disponible
+- **Hasta 1 kHz confiable** con debounce de 1 ms
+- **Lectura atómica**: `noInterrupts()` / `interrupts()` para leer + reset del contador
+
+### 10.2 Configuración en `SensorSpec`
+
+```json
+{
+  "id": "RAIN",
+  "model": "PCNT",
+  "enabled": true,
+  "pin": 25,
+  "channel": "rainfall",
+  "unit": "mm",
+  "scale": 0.2794,
+  "pcntUnit": 0
+}
+```
+
+### 10.3 Parámetros clave
+
+| Parámetro | Descripción | Valores |
+|-----------|-------------|---------|
+| `pin` | GPIO de entrada de pulsos | 0–39 (solo RTC GPIOs para wake) |
+| `pcntUnit` | Unidad PCNT (0–7) | `0` = auto/legacy, `1–7` = unidad específica |
+| `scale` | Factor pulsos → magnitud | ej. `0.2794` mm/pulso (pluviómetro 0.2794 mm/tip) |
+| `channel` | ID del canal | `rainfall`, `wind_speed`, etc. |
+| `unit` | Unidad de medida | `mm`, `m/s`, `count` |
+
+### 10.3 Modos de operación
+
+| Modo | Descripción | Disponibilidad |
+|------|-------------|----------------|
+| Hardware PCNT | Periférico PCNT nativo (16-bit, filter, threshold) | ESP32, ESP32-S2, ESP32-S3 |
+| Software Interrupt Fallback | `attachInterruptArg()` FALLING + debounce 1ms | **Todos** (incl. C3/C6) |
+
+El firmware selecciona automáticamente: si `SOC_PCNT_SUPPORTED=0` o la unidad solicitada no está disponible, usa el fallback SW.
+
+### 10.4 Wake Source (Deep Sleep)
+
+Cuando `pin` es un RTC GPIO (0, 2, 4, 12–15, 25–27, 32–39), el PCNT puede configurarse como **EXT0 wake source** para despertar del deep sleep por lluvia/viento:
+
+```json
+{
+  "id": "RAIN",
+  "model": "PCNT",
+  "pin": 25,
+  "pcntUnit": 1
+}
+```
+
+En `PowerManager`, se habilita con `enableRainWakeup(pin)` → `enableGpioWakeup(pin, true)`.
 
 ---
 

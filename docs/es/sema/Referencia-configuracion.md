@@ -379,8 +379,137 @@ está en [Configuración](Configuracion.md) §5.3.
 
 ---
 
-## Ver también
+## 15. Feature Flags de Compilación (v1.115.0)
 
-- [Configuración](Configuracion.md) · [Variables modificables](Variables-modificables.md)
-- [Backup y restauración](Backup-y-restauracion.md) · [API REST](API-REST.md)
-- [Buses y periféricos](Buses-y-perifericos.md) · [Sensores](Sensores.md) · [Alarmas y reglas](Alarmas-y-reglas.md)
+A partir de v1.115.0, cada sensor, publicador y periférico tiene su flag de compilación `SEMA_USE_*` para reducir el firmware en boards que no lo necesitan. Se definen en `platformio.ini` → `build_flags` o en `include/hw/HwProfile.hpp`.
+
+### 15.1 Sensores
+
+| Flag | Default | Descripción | Driver |
+|------|---------|-------------|--------|
+| `SEMA_USE_SENSOR_BME280` | ON | BME280 (temp/hum/pres) | `Bme280Sensor.cpp` |
+| `SEMA_USE_SENSOR_BMP280` | ON | BMP280 (temp/pres) | `Bmp280Sensor.cpp` |
+| `SEMA_USE_SENSOR_SHT40` | ON | SHT40 (temp/hum) | `Sht40Sensor.cpp` |
+| `SEMA_USE_SENSOR_SHT31` | ON | SHT31 (temp/hum) | `Sht31Sensor.cpp` |
+| `SEMA_USE_SENSOR_AHT20` | ON | AHT20 (temp/hum) | `Aht20Sensor.cpp` |
+| `SEMA_USE_SENSOR_BH1750` | ON | BH1750 (lux) | `Bh1750Sensor.cpp` |
+| `SEMA_USE_SENSOR_VEML6075` | ON | VEML6075 (UV Index) | `Veml6075Sensor.cpp` |
+| `SEMA_USE_SENSOR_SCD30` | ON | SCD30 (CO2/temp/hum) | `Scd30Sensor.cpp` |
+| `SEMA_USE_SENSOR_SGP30` | ON | SGP30 (TVOC/eCO2) | `Sgp30Sensor.cpp` |
+| `SEMA_USE_SENSOR_AS3935` | ON | AS3935 (rayos) | `As3935Sensor.cpp` |
+| `SEMA_USE_SENSOR_ADS1115` | ON | ADS1115 (ADC 16-bit) | `Ads1115Sensor.cpp` |
+| `SEMA_USE_SENSOR_DS18B20` | ON | DS18B20 (temp 1-Wire) | `Ds18b20Sensor.cpp` |
+| `SEMA_USE_SENSOR_ADC` | ON | ADC genérico | `AdcSensor.cpp` |
+| `SEMA_USE_SENSOR_CO` | ON | CO genérico (ADC) | `CoSensor.cpp` |
+| `SEMA_USE_SENSOR_SOLAR` | ON | Radiación solar (ADC) | `SolarSensor.cpp` |
+| `SEMA_USE_SENSOR_PCNT` | ON | Contador pulsos (PCNT) | `PcntSensor.cpp` |
+| `SEMA_USE_SENSOR_PMS5003` | ON | PMS5003 (PM2.5/PM10 UART) | `Pms5003Sensor.cpp` |
+| `SEMA_USE_SENSOR_MQ7` | ON | MQ-7 CO (ADC) | `Mq7Sensor.cpp` |
+| `SEMA_USE_SENSOR_UV_ANALOG` | ON | **NUEVO** S12SD/GUVA-S12SD UV analógico | `UvAnalogSensor.cpp` |
+| `SEMA_USE_SENSOR_WIND` | ON | **NUEVO** Viento (velocidad + dirección) | `WindSensor.cpp` |
+| `SEMA_USE_SENSOR_RAIN` | ON | **NUEVO** Pluviómetro (PCNT/EXT0) | `RainSensor.cpp` |
+
+### 15.2 Publicadores Meteorológicos
+
+| Flag | Default | Descripción |
+|------|---------|-------------|
+| `SEMA_USE_WEATHER_WUNDERGROUND` | ON | Wunderground PWS |
+| `SEMA_USE_WEATHER_WINDY` | ON | Windy Stations API v3 |
+| `SEMA_USE_WEATHER_WEATHERCLOUD` | ON | Weathercloud |
+| `SEMA_USE_WEATHER_OPENWEATHERMAP` | ON | OpenWeatherMap One Call 3.0 |
+| `SEMA_USE_WEATHER_THINGSPEAK` | ON | ThingSpeak Channel API |
+| `SEMA_USE_WEATHER_BLYNK` | ON | Blynk Cloud Virtual Pins |
+| `SEMA_USE_WEATHER_INFLUXDB` | ON | InfluxDB v1/v2 Line Protocol |
+
+### 15.3 Publicadores Base
+
+| Flag | Default | Descripción |
+|------|---------|-------------|
+| `SEMA_USE_WEBHOOK` | ON | HttpPublisher (webhook genérico) |
+| `SEMA_USE_MQTT` | ON | MqttPublisher |
+
+### 15.4 Periféricos y Buses
+
+| Flag | Default | Descripción |
+|------|---------|-------------|
+| `SEMA_USE_ETHERNET` | ON | EthernetManager (LAN8720A/W5500) |
+| `SEMA_USE_LORA` | ON | LoRa SX1262 (RadioLib) |
+| `SEMA_USE_MODBUS` | ON | Modbus RTU (Serial2) |
+| `SEMA_USE_CAN` | ON | CAN TWAI |
+| `SEMA_USE_ZIGBEE` | ON | Zigbee ZNP (Serial1) |
+| `SEMA_USE_MESH_ESPNOW` | ON | Mesh ESP-NOW maestro/esclavo |
+| `SEMA_USE_SHIFT` | OFF | Shift registers 74HC595/165 |
+| `SEMA_USE_MCP23S17` | ON | MCP23S17 (SPI) |
+| `SEMA_USE_PCA9685` | ON | PCA9685 (PWM I²C) |
+| `SEMA_USE_PCF8574` | ON | PCF8574/8575 (GPIO I²C) |
+| `SEMA_USE_SC16IS752` | ON | SC16IS752 (UART dual I²C) |
+| `SEMA_USE_SC18IS602B` | ON | SC18IS602B (I²C→SPI) |
+| `SEMA_USE_TCA9548A` | ON | TCA9548A (mux I²C 8ch) |
+| `SEMA_USE_ADS1115` | ON | ADS1115 (ADC I²C) |
+| `SEMA_USE_MODBUS_TCP` | ON | Modbus TCP Server |
+| `SEMA_USE_BACNET` | ON | BACnet/IP Server |
+
+### 15.5 Core y Features Avanzadas
+
+| Flag | Default | Descripción |
+|------|---------|-------------|
+| `SEMA_USE_WEB` | ON | Servidor web HTTP + WebSockets |
+| `SEMA_USE_OTA` | ON | OTA (upload + rollback + status) |
+| `SEMA_USE_MTLS` | ON | **NUEVO** mTLS para OTA |
+| `SEMA_USE_RANGE_REQUESTS` | ON | **NUEVO** HTTP Range requests |
+| `SEMA_USE_FACTORY_PARTITION` | ON | **NUEVO** Partición factory 1MB |
+| `SEMA_USE_POWER_MANAGER` | ON | **NUEVO** PowerManager extendido |
+| `SEMA_USE_WATCHDOG` | ON | **NUEVO** Watchdog dual TWDT+RWDT |
+
+### 15.6 Ejemplo en `platformio.ini`
+
+```ini
+[env:esp32-wroom-w5500]
+extends = env:base
+board = esp32doit-devkit-v1
+board_upload.flash_size = 4MB
+board_build.partitions = partitions_4mb.csv
+build_flags =
+    -D SEMA_FW_VERSION="1.115.0"
+    -D SEMA_HW_VERSION="rev0"
+    -D SEMA_CONFIG_SCHEMA_VERSION=1
+    -D SEMA_PROTOCOL_VERSION=1
+    -D BOARD_ESP32_WROOM_W5500
+    ; Sensores
+    -D SEMA_USE_SENSOR_UV_ANALOG=1
+    -D SEMA_USE_SENSOR_PCNT=1
+    -D SEMA_USE_SENSOR_PMS5003=1
+    -D SEMA_USE_SENSOR_MQ7=1
+    -D SEMA_USE_SENSOR_WIND=1
+    -D SEMA_USE_SENSOR_RAIN=1
+    ; Publicadores meteorológicos
+    -D SEMA_USE_WEATHER_WUNDERGROUND=1
+    -D SEMA_USE_WEATHER_WINDY=1
+    -D SEMA_USE_WEATHER_WEATHERCLOUD=1
+    -D SEMA_USE_WEATHER_OPENWEATHERMAP=1
+    -D SEMA_USE_WEATHER_THINGSPEAK=1
+    -D SEMA_USE_WEATHER_BLYNK=1
+    -D SEMA_USE_WEATHER_INFLUXDB=1
+    ; Periféricos
+    -D SEMA_USE_ETHERNET=1
+    -D SEMA_ETH_PHY_W5500=1
+    -D SEMA_NATIVE_ETH=0
+    -D SEMA_ETH_SPI_HOST=1
+    -D SEMA_ETH_SPI_CS=15
+    -D SEMA_ETH_SPI_SCK=18
+    -D SEMA_ETH_SPI_MISO=19
+    -D SEMA_ETH_SPI_MOSI=23
+    -D SEMA_ETH_SPI_IRQ=4
+    -D SEMA_ETH_SPI_RST=5
+    -D SEMA_USE_LORA=1
+    -D SEMA_USE_MODBUS=1
+    -D SEMA_MODBUS_ISOLATED=1
+    -D SEMA_USE_CAN=1
+    -D SEMA_USE_ZIGBEE=1
+    -D SEMA_USE_MESH_ESPNOW=1
+    -D SEMA_PINS_FROM_FILE=0
+```
+
+---
+
+## Ver también
