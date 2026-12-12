@@ -848,6 +848,13 @@
         <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/Rendimiento-y-memoria/"/>
     </url>
     <url>
+        <loc>https://alessandroklein.github.io/Docs/sema/SERVIDOR-CENTRAL-PLUGIN/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/SERVIDOR-CENTRAL-PLUGIN/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/SERVIDOR-CENTRAL-PLUGIN/"/>
+    </url>
+    <url>
         <loc>https://alessandroklein.github.io/Docs/sema/Seguridad/</loc>
         <lastmod>2026-12-12</lastmod>
         <changefreq>daily</changefreq>
@@ -2869,6 +2876,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/Rendimiento-y-memoria/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/Rendimiento-y-memoria/"/>
+    </url>
+    <url>
+        <loc>https://alessandroklein.github.io/Docs/en/sema/SERVIDOR-CENTRAL-PLUGIN/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/SERVIDOR-CENTRAL-PLUGIN/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/SERVIDOR-CENTRAL-PLUGIN/"/>
     </url>
     <url>
         <loc>https://alessandroklein.github.io/Docs/en/sema/Seguridad/</loc>
