@@ -10,7 +10,7 @@ Todos los cambios relevantes de este proyecto se documentan en este archivo.
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
-Ver también [`docs/VERSIONADO.md`](docs/VERSIONADO.md).
+Ver también [`inicio/Versionado.md`](../inicio/Versionado.md).
 
 ## [1.115.0] - 2026-12-11
 
