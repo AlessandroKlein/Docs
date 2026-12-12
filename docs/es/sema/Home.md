@@ -6,7 +6,7 @@ tags:
 
 # SEMA — Sistema de Estación Meteorológica Autónoma
 
-> **Tipo:** Guía (portada) | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.114.1
+> **Tipo:** Guía (portada) | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.115.0
 > **Hardware:** `rev0` · **Esquema de configuración:** 1 · **Protocolo:** 1
 
 ## 1. Resumen ejecutivo
@@ -48,7 +48,7 @@ SEMA Core — ConfigManager · EventBus · Scheduler · Storage API · HAL
         └── Salidas   → webhook HTTP · MQTT · reglas y alarmas
 ```
 
-## 3. ¿Qué puede hacer hoy (v1.103.0)?
+## 3. ¿Qué puede hacer hoy (v1.115.0)?
 
 - **Medir** con 17 modelos: `ADC`, `ADS1115`, `AHT20`, `AS3935`, `BH1750`, `BME280`,
   `BMP280`, `CO`, `DS18B20`, `PCNT`, `PMS5003`, `SCD30`, `SGP30`, `SHT31`, `SHT40`,
@@ -74,7 +74,7 @@ SEMA Core — ConfigManager · EventBus · Scheduler · Storage API · HAL
 - **Diagnosticarse**: `/api/v1/health`, `/api/v1/diagnostics`, watchdog de 10 s,
   Health Monitor y contador de reinicios.
 
-!!! warning "Lo que **no** está implementado (v1.103.0)"
+!!! warning "Lo que **no** está implementado (v1.115.0)"
     - **Store & Forward**: no hay cola de reenvío; una publicación fallida se pierde.
     - **Deep sleep automático**: existen `PowerManager::sleep()` y el wake por lluvia,
       pero ningún componente invoca el sueño, y el perfil energético no cambia la
