@@ -12,9 +12,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 Ver también [`docs/VERSIONADO.md`](docs/VERSIONADO.md).
 
-## [1.115.0] - 2026-12-10
+## [1.115.0] - 2026-12-11
 
 ### Added
+
+**Commit 4cd6c42 (2026-12-10):**
 
 - **PCB Custom W5500 SPI Ethernet** (`esp32-wroom-w5500` env): nueva variante de hardware con ESP32 clásico (4 MB) + W5500 por SPI. Pines fijos: I²C=21/22, DS18B20=27, MQ-7=34, S12SD UV=35, PMS5003 UART(15/2), WH-SP-WS01 wind speed=36, WH-SP-WD wind dir=26, WH-SP-RG rain=25, W5500 CS=15, SD CS=4, LoRa CS=5. Todos los sensores deshabilitados por defecto, configurables vía web cuando están físicamente conectados.
 - **7 Publicadores de servicios meteorológicos**: Wunderground, Windy, Weathercloud, OpenWeatherMap, ThingSpeak, Blynk, InfluxDB. Cada uno con conversión de unidades automática (mm/h ↔ in/h, hPa ↔ inHg, °C ↔ °F, m/s ↔ mph/km/h, W/m² ↔ UV Index). Agregados flags de compilación `SEMA_USE_WEATHER_*` para activar/desactivar por entorno.
@@ -28,11 +30,27 @@ Ver también [`docs/VERSIONADO.md`](docs/VERSIONADO.md).
 - **Gestión de Energía Extendida**: `PowerManager` con ULP coprocessor, múltiples wake sources (timer, GPIO/EXT0/EXT1, ULP, Touch, WiFi, BT), control WiFi/BT on/off, medición de energía (stub INA219/ADC), light sleep automático, callbacks de wake.
 - **Flags de feature granulares**: cada sensor/publicador/periférico tiene su flag `SEMA_USE_*` para reducir firmware en boards que no lo necesitan.
 
+**Commit 58722ba (2026-12-11):**
+
+- **Deep Sleep Completo**: ciclo completo con wake-up por GPIO de pluviómetro (`energy.rainPin`). Perfiles energéticos (Performance/Normal/LowPower/UltraLowPower) integrados con `PowerManager`.
+- **ConfigManager::migrate()**: migración automática de esquemas de configuración (`config_schema_version`), compatibilidad hacia atrás garantizada.
+- **HistoryStore Multi-backend**: almacenamiento en LittleFS / Flash / SD con interfaz unificada. `prune()` programado cada hora para retención configurable.
+- **SensorModule + PublishersModule**: módulos registrados con ciclo de vida completo (init/start/stop/deinit) vía `ModuleManager`.
+- **Filtros ADC/PCNT**: `debounceUs` para PCNT, `samples` + moving average `filterConfig` para ADC.
+- **Auto-backup OTA**: historial copiado de LittleFS → SD antes de actualización.
+- **RBAC API**: roles `viewer`, `operator`, `admin`, `central_server` con permisos granulares configurables vía `security.roles`.
+- **OTA Firmado (ECDSA/P-256)**: verificación de firma ASN.1 DER en header `X-Signature` con clave pública `security.otaPubKey` (PEM).
+- **Dashboard Apple-style**: rediseño visual dark OLED (`#0F172A`), acento teal/cyan (`#22d3ee`), tipografía SF Mono, valores numéricos en monospace, glow sutil, transición suave de tema y `--warn` ámbar.
+- **Pin config access con WiFi deshabilitado**: arreglado acceso a configuración de pines cuando `SEMA_USE_WIFI=0`.
+- **Integración Servidor Central**: documentación completa (`CENTRAL-SERVER-INTEGRATION.md`) + arquitectura de plugins (`central-plugins/`, `central_sdk/`).
+- **Plugins de ejemplo**: `weather-alerts` (alertas meteorológicas) y `station-monitor` (monitoreo de estaciones).
+
 ### Changed
 
-- `ESP32-Base` actualizado a v0.11.0 (PowerManager, Watchdog, HttpServer OTA, mTLS, Range).
+- `ESP32-Base` actualizado a **v0.12.0** (PowerManager, Watchdog, HttpServer OTA, mTLS, Range, Deep Sleep, RBAC, ConfigManager migrate, HistoryStore backends, SensorModule, PublishersModule, OTA signed, Plugin SDK).
 - `BOARD_ESP32_WROOM_W5500` añadido a `HwProfile.hpp` con identidad `esp32-wroom-w5500`.
 - Tablas de partición actualizadas: `partitions_4mb.csv`, `partitions_8mb.csv`, `partitions_16mb.csv`, `partitions_32mb.csv` incluyen factory 1 MB.
+- Versión alineada: **v1.115.0** en todos los archivos (`Version.hpp`, `platformio.ini`, `firmware_manifest.json`, banner de arranque).
 
 ### Fixed
 
@@ -40,10 +58,11 @@ Ver también [`docs/VERSIONADO.md`](docs/VERSIONADO.md).
 - `HttpServer::onOtaStatus()` linkage de `otaStateName()` resuelto.
 - `PcntSensor` variables miembro faltantes añadidas.
 - Format specifiers en `SemaCore.cpp` corregidos (%lu para uint32_t).
+- Acceso a configuración de pines con WiFi deshabilitado.
 
 ### Dependencies
 
-- `ESP32-Base` v0.10.1 → v0.11.0.
+- `ESP32-Base` v0.11.0 → **v0.12.0**.
 
 ## [1.114.1] - 2026-11-16
 

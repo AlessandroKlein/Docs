@@ -203,6 +203,7 @@ nav:
       - MQTT y WebSocket: sema/MQTT-y-WebSocket.md
       - Conectividad y red: sema/Conectividad-y-red.md
       - Comunicaciones remotas: sema/Comunicaciones-remotas.md
+      - Integración Servidor Central: sema/Integracion-Servidor-Central.md
       - Backup y restauración: sema/Backup-y-restauracion.md
       - OTA y actualización: sema/OTA-y-Actualizacion.md
       - Seguridad: sema/Seguridad.md
