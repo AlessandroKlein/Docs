@@ -204,6 +204,20 @@ nav:
       - Conectividad y red: sema/Conectividad-y-red.md
       - Comunicaciones remotas: sema/Comunicaciones-remotas.md
       - Integración Servidor Central: sema/Integracion-Servidor-Central.md
+      - Guía de inicio (repo): sema/GUIA.md
+      - Continuación: sema/CONTINUACION.md
+      - Implementación: sema/IMPLEMENTACION.md
+      - Decisiones y dudas: sema/DUDAS-Y-DECISIONES.md
+      - Estándar de documentación: sema/ESTANDAR-DOCUMENTACION.md
+      - Reglas de trabajo: sema/REGLAS-DE-TRABAJO.md
+      - Reglas maestro desarrollo: sema/REGLAS-MAESTRO-DESARROLLO.md
+      - Plan repo base: sema/REPO-BASE-PLAN.md
+      - Ethernet y build_flags: sema/ETHERNET-Y-BUILDFLAGS.md
+      - PCB v1 correcciones: sema/PCB-V1-CORRECCIONES.md
+      - Pines por board: sema/PINES-POR-BOARD.md
+      - Pendientes: sema/PENDIENTES.md
+      - Mejoras (repo): sema/MEJORAS.md
+      - Versionado (repo): sema/VERSIONADO.md
       - Backup y restauración: sema/Backup-y-restauracion.md
       - OTA y actualización: sema/OTA-y-Actualizacion.md
       - Seguridad: sema/Seguridad.md
