@@ -204,6 +204,7 @@ nav:
       - Conectividad y red: sema/Conectividad-y-red.md
       - Comunicaciones remotas: sema/Comunicaciones-remotas.md
       - Integración Servidor Central: sema/Integracion-Servidor-Central.md
+      - Plugin Servidor Central (Webs): sema/SERVIDOR-CENTRAL-PLUGIN.md
       - Guía de inicio (repo): sema/GUIA.md
       - Continuación: sema/CONTINUACION.md
       - Implementación: sema/IMPLEMENTACION.md
