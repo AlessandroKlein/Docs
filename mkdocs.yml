@@ -146,7 +146,11 @@ nav:
       - MQTT y WebSocket: invernadero/MQTT-y-WebSocket.md
       - Estación meteorológica: invernadero/Estacion-meteorologica.md
       - OTA y actualización: invernadero/OTA-y-Actualizacion.md
+      - OTA Rollback: invernadero/OTA-Rollback.md
       - Servidor central: invernadero/Servidor-central.md
+      - Integración Servidor Central: invernadero/Servidor-Central-Integracion.md
+      - Modbus Gateway: invernadero/Modbus-Gateway.md
+      - Configuración Pines Runtime: invernadero/PinConfig-Runtime.md
       - Seguridad: invernadero/Seguridad.md
       - Identidad y estados: invernadero/Identidad-y-Estados.md
       - Solución de problemas: invernadero/Solucion-de-problemas.md

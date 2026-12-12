@@ -29,7 +29,62 @@ resistencias, capacitores, tensión, protecciones y estado seguro.
 
 > Detalle editable de cada pin en [Guía de pines](Guia-de-pines.md).
 
-## 2. Direcciones I²C
+## 2. Pools de Expansores (v3.29+, runtime configurable)
+
+El firmware soporta hasta **4 dispositivos por pool** (configurables en `/pins` o API `/api/v1/pins`), mapeando **canales virtuales 32..95** a dispositivo/pin del pool.
+
+### 2.1 MCP23017 (I²C) — Pool de 4 dispositivos
+
+| Dispositivo | Dirección I²C | Canales Virtuales | GPIOs (pins 0..15) |
+|-------------|---------------|-------------------|---------------------|
+| MCP23017 #0 | 0x20 (configurable) | 32..47 | GPA0..7, GPB0..7 |
+| MCP23017 #1 | 0x21 (configurable) | 48..63 | GPA0..7, GPB0..7 |
+| MCP23017 #2 | 0x22 (configurable) | 64..79 | GPA0..7, GPB0..7 |
+| MCP23017 #3 | 0x23 (configurable) | 80..95 | GPA0..7, GPB0..7 |
+
+**Uso:** Entradas/salidas digitales, botones, LEDs, relés (via drivers)
+**Direcciones por defecto:** A0/A1/A2 → GND = 0x20, 0x21, 0x22, 0x23
+**Pull-up I²C:** 4,7 kΩ en SDA/SCL (una vez por bus)
+
+### 2.2 MCP23S17 (SPI) — Pool de 4 dispositivos
+
+| Dispositivo | CS GPIO | Bus SPI | Canales Virtuales | GPIOs (pins 0..15) |
+|-------------|---------|---------|-------------------|---------------------|
+| MCP23S17 #0 | 5 (configurable) | 0 (VSPI) | 32..47 | GPA0..7, GPB0..7 |
+| MCP23S17 #1 | 18 (configurable) | 0 (VSPI) | 48..63 | GPA0..7, GPB0..7 |
+| MCP23S17 #2 | 19 (configurable) | 0 (VSPI) | 64..79 | GPA0..7, GPB0..7 |
+| MCP23S17 #3 | 23 (configurable) | 0 (VSPI) | 80..95 | GPA0..7, GPB0..7 |
+
+**Uso:** Igual que MCP23017 pero por SPI (más rápido, menos pines I²C)
+**CS único por dispositivo:** Comparten bus SPI (SCK=18, MISO=19, MOSI=23)
+
+### 2.3 ADC Externo (SPI/I²C) — Pool de 4 dispositivos
+
+| Dispositivo | Tipo | Dirección/CS | Canales Virtuales | Canales ADC |
+|-------------|------|--------------|-------------------|-------------|
+| ADC #0 | ADS1115 (I²C 0x48) | 0x48 (configurable) | 32..35 | AIN0..3 |
+| ADC #1 | ADS1115 (I²C 0x49) | 0x49 (configurable) | 36..39 | AIN0..3 |
+| ADC #2 | ADS1115 (I²C 0x4A) | 0x4A (configurable) | 40..43 | AIN0..3 |
+| ADC #3 | ADS1115 (I²C 0x4B) | 0x4B (configurable) | 44..47 | AIN0..3 |
+
+**Uso:** Sensores analógicos (suelo, pH, EC, presión, nivel)
+**Resolución:** 16-bit, PGA configurable (±6.144V .. ±0.256V)
+
+### 2.4 74HC165 (Shift-In SPI) — Pool de 4 dispositivos
+
+| Dispositivo | Data GPIO | Clock GPIO | Latch GPIO | Canales Virtuales | Entradas |
+|-------------|-----------|------------|------------|-------------------|----------|
+| HC165 #0 | 19 (configurable) | 18 (configurable) | 17 (configurable) | 32..39 | 8 |
+| HC165 #1 | 22 (configurable) | 18 (configurable) | 21 (configurable) | 40..47 | 8 |
+| HC165 #2 | 25 (configurable) | 18 (configurable) | 26 (configurable) | 48..55 | 8 |
+| HC165 #3 | 27 (configurable) | 18 (configurable) | 14 (configurable) | 56..63 | 8 |
+
+**Uso:** Entradas digitales en cascada (botones, finales de carrera, sensores ON/OFF)
+**Cascada:** Múltiples 165 en serie usan mismo clock/latch, data en cadena
+
+---
+
+## 3. Direcciones I²C
 
 | Dispositivo | Dirección | Selección |
 |-------------|-----------|-----------|

@@ -28,6 +28,24 @@ La configuración se guarda en **NVS** como JSON y se edita por web o `PUT /api/
 
 El usuario elige con qué interfaz se conecta. Solo una queda activa por arranque.
 
+## Servidor central y OTA
+
+```json
+{
+  "network": {
+    "managedByCentral": false,
+    "centralUrl": "https://webs.example.com",
+    "centralPort": 443,
+    "centralToken": "...",
+    "otaCheckUrl": "https://api.github.com/repos/AlessandroKlein/Invernadero/releases/latest"
+  }
+}
+```
+
+- `managedByCentral`: habilita shadow sync y comandos centrales.
+- `centralToken`: JWT para autenticación REST en servidor central.
+- `otaCheckUrl`: URL para verificación de actualizaciones (default: GitHub releases).
+
 ## Fuente, versionado y reset
 
 - `configuration_source`: `LOCAL` | `CENTRAL`.
@@ -41,7 +59,7 @@ El usuario elige con qué interfaz se conecta. Solo una queda activa por arranqu
 
 ## 3. Configurabilidad (¿qué se puede cambiar sin tocar código?)
 
-**Configurable desde la web/API (v3.29.0 — sin recompilar):**
+**Configurable desde la web/API (v3.30.0 — sin recompilar):**
 
 - **Pines y direcciones I²C**: `GET/PUT /api/v1/pins` + formulario `/pins` (NVS `ghpins`).
 - **Catálogo de sensores**: `PUT /api/v1/sensors/catalog` — `enabled`, `address`,
@@ -49,11 +67,15 @@ El usuario elige con qué interfaz se conecta. Solo una queda activa por arranqu
 - **Catálogo de expansores**: `PUT /api/v1/hardware` — agregar/editar nodos
   (HC595/HC165/MCP23017/MCP23S17/ADC) con `enabled`, `address`, `bus_index`
   (NVS `ghhw`).
+- **Catálogo de actuadores**: `PUT /api/v1/actuators/catalog` (NVS `ghactuators`).
+- **Perfiles Modbus**: `GET/PUT /api/v1/modbus/profiles` (NVS `ghmodbus`).
+- **Gateway Modbus**: `GET /api/v1/modbus/gateway` — instancias, valores, estado.
 - Sensores: habilitar/deshabilitar (sht31, ds18b20, suelo, luz, CO₂, lluvia, viento, tanque, caudal, pH, EC, exterior).
 - Actuadores: habilitar + cantidad (bomba, válvulas, ventiladores, extractores, luces, ...).
 - Umbrales, calibración, zonas, horarios, reglas.
-- Red: WiFi/Ethernet, MQTT, NTP, DNS, servidor central.
+- Red: WiFi/Ethernet, MQTT, NTP, DNS, servidor central, OTA check URL.
 - Token de API, canal de actualización, simulación, perfiles Modbus.
+- Reglas de automatización (RAM, no persisten en NVS).
 
 **Bloqueo de pines (PCB fabricada):**
 

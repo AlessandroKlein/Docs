@@ -137,6 +137,11 @@ curl -X PUT http://192.168.1.50/api/v1/pins \
 |--------|----------|-------------|
 | GET | `/ota` | Estado de la última actualización |
 | GET | `/firmware` | Manifest/versión de firmware |
+| POST | `/ota/rollback` | Rollback a la partición anterior (protegido) |
+| GET | `/ota/check` | Verifica actualizaciones en GitHub/releases |
+| GET | `/ota/download?url=&sha256=` | Descarga firmware binario con Range support |
+| GET | `/ota/status` | Estado de particiones OTA (running/next/otadata) |
+| GET | `/firmware` | Manifest/versión de firmware |
 
 ## Seguridad
 
@@ -153,6 +158,8 @@ curl -X PUT http://192.168.1.50/api/v1/pins \
 |--------|----------|-------------|
 | GET | `/` | Dashboard local |
 | GET | `/pins` | Formulario de configuración de pines (se deshabilita si `GH_PINS_LOCKED=1`) |
+| GET | `/ota` | Gestión de actualizaciones OTA |
+| GET | `/login` | Página de inicio de sesión |
 
 Ver también: [MQTT y WebSocket](MQTT-y-WebSocket.md) ·
 [Seguridad](Seguridad.md) · [Solución de problemas](Solucion-de-problemas.md).

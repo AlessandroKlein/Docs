@@ -118,6 +118,53 @@ Fuente: `include/**/*.hpp`.
 `begin(ModbusRtu*, ModbusProfileRegistry*)` · `rebuild()` · `tick()` ·
 `static float convert(regs, tipo, scale, offset)` · `count()` · `snapshot(...)` · `toJson()`
 
+## `system/OtaManager`
+
+| Método | Descripción |
+|--------|-------------|
+| `void begin(hostname)` | Inicializa ArduinoOTA |
+| `void loop()` | `ArduinoOTA.handle()` |
+| `bool applyFromUrl(url, sha256, Client*)` | Descarga e instala firmware desde URL (HTTP/HTTPS) |
+| `String checkForUpdate(url)` | Verifica actualizaciones en GitHub/releases o URL custom; retorna JSON con latest_version, update_available, firmware_url, release_notes |
+| `bool downloadAndApply(url, sha256, Client*)` | Wrapper de applyFromUrl para consistencia |
+| `PartitionInfo getPartitionInfo() const` | Info de particiones: running/next/otadata con label, address, size, state |
+| `bool verifySignature(pubkey, digest, sig_b64)` | Verifica firma ECDSA P-256 (placeholder future proof) |
+| `bool updating() const` | True si hay actualización en curso |
+
+## `system/OtaManager::PartitionInfo`
+
+```cpp
+struct Partition {
+  String label;
+  uint32_t address;
+  uint32_t size;
+  uint8_t type;
+  uint8_t subtype;
+  String state;  // new, pending_verify, valid, invalid, aborted, undefined
+};
+Partition running;
+Partition next;
+Partition otadata;
+String currentVersion;
+```
+
+## `network/NetManager`
+
+| Método | Descripción |
+|--------|-------------|
+| `void begin(cfg)` | Inicializa WiFi (STA/AP fallback) o Ethernet |
+| `void loop()` | Mantiene conexión y reconecta |
+| `bool connected() const` | True si hay enlace activo |
+| `String ip() const` | IP de la interfaz activa |
+| `bool isApMode() const` | True si en modo AP |
+| `bool isEthernet() const` | True si en modo Ethernet |
+| `Mode getMode() const` | Enum: STA, AP, ETHERNET, NONE |
+| `String getActiveIP() const` | IP según modo (STA: local, AP: softAP, ETH: Ethernet) |
+| `Client* client()` | Cliente de red activo (WiFi o Ethernet) |
+
+## `network/NetManager::Mode`
+`STA` | `AP` | `ETHERNET` | `NONE`
+
 ## `sensors/SensorRegistry`
 
 `registerSensor(e)` · `buildFromConfig(cfg)` · `remove(id)` · `get(id, out)` · `has(id)` ·

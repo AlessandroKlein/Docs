@@ -72,7 +72,16 @@ Estructura del JSON de configuración, editable por `PUT /api/v1/config` o la we
 `ssid`, `pass`, `hostname`, `ap_ssid`, `ap_pass`, `mqtt_host`, `mqtt_port` (1883),
 `mqtt_user`, `mqtt_pass`, `ntp`, `tz` (-3), `timezone`, `dns1` (8.8.8.8),
 `dns2` (1.1.1.1), `central_managed`, `central_url`, `central_port`, `central_token`,
-`rs485_baud` (9600), `rs485_parity` (0), `rs485_stop` (1).
+`ota_check_url` (GitHub releases API), `rs485_baud` (9600), `rs485_parity` (0), `rs485_stop` (1).
+
+### Interfaz de red (WiFi o Ethernet)
+
+| Campo | Default | Descripción |
+|-------|---------|-------------|
+| `net_interface` | `wifi` | `wifi` \| `ethernet` (W5500) |
+| `eth_cs` | 5 | pin CS del W5500 |
+| `eth_dhcp` | true | DHCP o IP estática |
+| `eth_ip` / `eth_gateway` / `eth_mask` / `eth_dns` | "" | IP estática |
 
 ### Interfaz de red (WiFi o Ethernet)
 
@@ -88,7 +97,17 @@ Estructura del JSON de configuración, editable por `PUT /api/v1/config` o la we
 `sht31`, `ds18b20`, `soil`, `light`, `co2`, `rain`, `wind`, `tank`, `flow`, `ph`,
 `ec`, `exterior` (bool). Default: `sht31/ds18b20/soil/light/tank/flow=true`.
 
-## 9. Actuadores (`actuators`)
+## 9. Catálogos runtime (NVS)
+
+| Catálogo | Clave NVS | Endpoint | Descripción |
+|----------|-----------|----------|-------------|
+| Pines | `ghpins` | `/api/v1/pins` | Mapeo GPIO, pools MCP23017/23S17/ADC/HC165 |
+| Sensores | `ghsensors` | `/api/v1/sensors/catalog` | enabled, address, zone, bus_index, interval |
+| Hardware | `ghhw` | `/api/v1/hardware` | Expansores: HC595, HC165, MCP23017, MCP23S17, ADC |
+| Actuadores | `ghactuators` | `/api/v1/actuators/catalog` | enabled, channel, zone, kind, safe_state |
+| Modbus | `ghmodbus` | `/api/v1/modbus/profiles` | Perfiles e instancias gateway RS485 |
+
+## 10. Actuadores (`actuators`)
 
 `pump` (bool), `valves` (4), `fans` (2), `extractors` (1), `lights` (1),
 `heater`/`humidifier`/`roof`/`window`/`shade` (bool, `false`).

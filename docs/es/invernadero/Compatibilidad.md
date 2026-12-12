@@ -16,26 +16,43 @@ con el firmware.
 El firmware usa un único código fuente con guardas `CONFIG_IDF_TARGET_*`.
 `pio run` compila el entorno por defecto; para otro target: `pio run -e <env>`.
 
-| Placa (env) | MCU | Núcleos | Frecuencia | WiFi | CAN/TWAI | Temp. interna | Flash típica |
-|-------------|-----|---------|------------|------|----------|---------------|--------------|
-| `esp32doit-devkit-v1` | ESP32 | 2 | 240 MHz | 802.11 b/g/n | ✅ | ✅ | 4–16 MB |
-| `esp32-s3-devkitc-1` | ESP32-S3 | 2 | 240 MHz | 802.11 b/g/n + BLE | ✅ | ✅ | 8–16 MB |
-| `esp32-s2-saola-1` | ESP32-S2 | 1 | 240 MHz | 802.11 b/g/n | ✅ | ❌ | 4 MB |
-| `esp32-c3-devkitm-1` | ESP32-C3 | 1 | 160 MHz (RISC-V) | WiFi + BLE | ❌ | ✅ | 4 MB |
-| `esp32-c6-devkitc-1` | ESP32-C6 | 1 | 160 MHz (RISC-V) | WiFi 6 + BLE + 802.15.4 | ❌ | ✅ | 8 MB |
-| ESP32-C5 (cuando el core lo exponga) | ESP32-C5 | 2 | 240 MHz (RISC-V) | WiFi 6 + BLE | ❌ | ✅ | — |
+| Placa (env) | MCU | Núcleos | Frecuencia | WiFi | CAN/TWAI | Temp. interna | Flash típica | PSRAM |
+|-------------|-----|---------|------------|------|----------|---------------|--------------|-------|
+| `esp32doit-devkit-v1` | ESP32 | 2 | 240 MHz | 802.11 b/g/n | ✅ | ✅ | 4–16 MB | — |
+| `esp32-s3-devkitc-1` | ESP32-S3 | 2 | 240 MHz | 802.11 b/g/n + BLE | ✅ | ✅ | 8–16 MB | 8 MB (opcional) |
+| `esp32-s3r8` | ESP32-S3R8 | 2 | 240 MHz | 802.11 b/g/n + BLE | ✅ | ✅ | 16 MB | 8 MB |
+| `esp32-s2-saola-1` | ESP32-S2 | 1 | 240 MHz | 802.11 b/g/n | ✅ | ❌ | 4 MB | — |
+| `esp32-c3-devkitm-1` | ESP32-C3 | 1 | 160 MHz (RISC-V) | WiFi + BLE | ❌ | ✅ | 4 MB | — |
+| `esp32-c6-devkitc-1` | ESP32-C6 | 1 | 160 MHz (RISC-V) | WiFi 6 + BLE + 802.15.4 | ❌ | ✅ | 8 MB | 320 KB |
+| `esp32-h2-devkitm-1` | ESP32-H2 | 1 | 96 MHz (RISC-V) | — | ❌ | ✅ | 4 MB | 320 KB |
+| `esp32-p4-function-ev-board` | ESP32-P4 | 2 | 360 MHz | WiFi 6 + BLE | ✅ | ✅ | 16–32 MB (ext.) | 16–32 MB |
+| `esp32-c61-devkitc-1` | ESP32-C61 | 1 | 160 MHz (RISC-V) | WiFi 6 + BLE + 802.15.4 | ❌ | ✅ | 4–8 MB | 320 KB |
+| ESP32-C5 (cuando el core lo exponga) | ESP32-C5 | 2 | 240 MHz (RISC-V) | WiFi 6 + BLE | ❌ | ✅ | — | — |
 
 ### Notas de compatibilidad
 
-- **CAN/TWAI** solo existe en ESP32, ESP32-S2 y ESP32-S3. En C3/C5/C6 el driver
+- **CAN/TWAI** solo existe en ESP32, ESP32-S2, ESP32-S3 y ESP32-P4. En C3/C5/C6/H2 el driver
   queda inerte (`GH_HAS_TWAI=0`).
 - **Sensor interno de temperatura** no existe en ESP32-S2; en los demás se usa
   solo como diagnóstico del silicio (nunca como medición ambiental).
 - **UART/RS485**: los pines por defecto (16/17/14) son de la ESP32 clásica; en
-  S2/S3/C3/C6 los pines deben reasignarse según el mapeo de cada placa.
-- **Flash**: el firmware completo (~1,25 MB) solo entra en particiones de 8 MB o
-  16 MB. Los módulos de 4 MB (S2/C3 devkit) requieren recortar funciones o usar
-  N8/N16.
+  S2/S3/C3/C6/H2/P4 los pines deben reasignarse según el mapeo de cada placa.
+- **Flash**: el firmware completo (~1,5 MB con minificación gzip) entra en particiones
+  de 8 MB o mayores. Los módulos de 4 MB requieren recortar funciones o usar N8/N16.
+- **PSRAM**: ESP32-S3R8 (8 MB), ESP32-P4 (16–32 MB), ESP32-C6/H2/C61 (320 KB) requieren
+  `BOARD_HAS_PSRAM` y `PSRAM_SIZE` en build_flags.
+- **Thread/Matter**: ESP32-H2 y ESP32-C61 tienen radio 802.15.4 nativa para Thread/Matter.
+
+### Tabla de particiones por target
+
+| Target | Flash | Particiones | app0/app1 | SPIFFS | coredump |
+|--------|-------|-------------|-----------|--------|----------|
+| ESP32 (4 MB) | 4 MB | `default.csv` | 1.25 MB | 1.375 MB | 64 KB |
+| ESP32 (8 MB) | 8 MB | `default_8MB.csv` | 3.19 MB | 1.5 MB | 64 KB |
+| ESP32-S3R8 | 16 MB | `default_16MB.csv` | 6.25 MB | 3.375 MB | 64 KB |
+| ESP32-P4 | 32 MB | `default_32MB.csv` | 15 MB | 3 MB | 960 KB |
+| ESP32-H2 | 4 MB | `default.csv` | 1.25 MB | 1.375 MB | 64 KB |
+| ESP32-C61 | 8 MB | `default_8MB.csv` | 3.19 MB | 1.5 MB | 64 KB |
 
 ## 2. Buses soportados
 

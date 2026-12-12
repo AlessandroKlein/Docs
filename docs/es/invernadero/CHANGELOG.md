@@ -1,12 +1,37 @@
 # Registro de versiones (CHANGELOG)
 
-> **Tipo:** Referencia | **Estado:** En desarrollo | **Fecha:** 2026-10-02
+> **Tipo:** Referencia | **Estado:** En desarrollo | **Fecha:** 2026-12-11
 
 Historial completo de versiones del firmware. Formato [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
 > Las reglas de numeración (`MAJOR.MINOR.PATCH`, prefijo `v`, pre-releases
 > `alpha`/`beta`/`rc`, revisiones de hardware y esquema de config) están en
 > [Versionado](../inicio/Versionado.md).
+
+## [3.30.0] - 2026-12-11 — OTA Rollback UI, Apple-style Web UI, 10 ESP32 targets
+
+### Added
+- **OTA Rollback UI**: Página `/ota` con estado de particiones (running/next/otadata), botón "Verificar actualizaciones" (consulta GitHub releases), botón "Descargar e instalar" con progreso streaming, botón "Rollback" con modal de confirmación. Endpoints REST: `POST /ota/rollback`, `GET /ota/check`, `GET /ota/download`, `GET /ota/status`.
+- **Web UI estilo Apple**: Rediseño completo (`web/`) con design tokens (colores, spacing, tipografía SF Pro), dark/light mode persistente, responsive grid, componentes (cards, toggles iOS-style, modales, toasts, progress bars). Páginas: Dashboard (`/`), Configuración pines (`/pins`), OTA (`/ota`), Login (`/login`).
+- **Minificación automática pre-build**: Script `minify_web.py` (HTML/CSS/JS minificado, inlining, gzip -9) → genera `include/web/WebAssets.hpp` con arrays gzipped. Integración PlatformIO: `extra_scripts = pre:minify_web.py`.
+- **10 targets ESP32**: `esp32doit-devkit-v1`, `esp32-s3-devkitc-1`, `esp32-s3r8` (16MB/8MB PSRAM), `esp32-s2-saola-1`, `esp32-c3-devkitm-1`, `esp32-c6-devkitc-1`, `esp32-h2-devkitm-1`, `esp32-p4-function-ev-board` (32MB flash), `esp32-c61-devkitc-1`. Particiones `default_16MB.csv` y `default_32MB.csv`.
+- **NetworkManager → NetManager**: Renombrado para evitar conflicto con Arduino; `getMode()` (STA/AP/ETHERNET), `getActiveIP()`, servidor WebServer bindeado a `0.0.0.0` (sirve en AP/STA/ETH).
+- **Endpoints OTA REST**: `POST /ota/rollback`, `GET /ota/check` (GitHub releases), `GET /ota/download` (Range support), `GET /ota/status` (particiones con estados valid/pending/invalid).
+- **OtaManager mejorado**: `checkForUpdate()`, `downloadAndApply()`, `getPartitionInfo()`, `verifySignature()` (ECDSA P-256 placeholder).
+- **Documentación completa**: 4 archivos nuevos (`OTA-Rollback.md`, `Servidor-Central-Integracion.md`, `Modbus-Gateway.md`, `PinConfig-Runtime.md`) + actualizados 7 existentes + MkDocs deployado en GitHub Pages.
+- **Servidor Central (Webs)**: Payloads MQTT/REST documentados (device→server: discovery, sensors, actuators, events, status, boot; server→device: actuator commands, config, OTA, reset, shadow; REST: device info, shadow desired/reported/delta, OTA trigger, store&forward, provisioning/claiming).
+
+### Changed
+- `NetworkManager` → `NetManager` (evita conflicto `NetworkManager` de Arduino); `begin()` retorna modo activo + IP; servidor web en AP mode funcional (`192.168.4.1`).
+- `RestApi` sirve páginas minificadas gzipped (`Content-Encoding: gzip`, `Content-Length`, `sendContent()`).
+- `platformio.ini`: 10 environments + `extra_scripts = pre:minify_web.py`.
+- Particiones: `default_16MB.csv` (6.25MB app + 3.375MB SPIFFS) y `default_32MB.csv` (15MB app + 3MB SPIFFS).
+- `ConfigManager`: nuevo campo `otaCheckUrl` en `SystemConfig` (default GitHub releases API).
+
+### Fixed
+- Modo AP ahora sirve interfaz web completa (antes solo API).
+- `WebServer` bindeado a `0.0.0.0` en lugar de solo IP STA.
+- Conflicto `NetworkManager` vs Arduino `NetworkManager` resuelto con renombrado a `NetManager`.
 
 ## [3.29.0] - 2026-10-02 — Asignación de canales (pool MCP23017)
 - `ActuatorManager` mapea canales 32..95 → device 0..3 / pin 0..15 del pool I²C.
