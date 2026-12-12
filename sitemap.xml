@@ -659,6 +659,13 @@
         <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/Instalacion-y-mantenimiento/"/>
     </url>
     <url>
+        <loc>https://alessandroklein.github.io/Docs/sema/Integracion-Servidor-Central/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/Integracion-Servidor-Central/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/Integracion-Servidor-Central/"/>
+    </url>
+    <url>
         <loc>https://alessandroklein.github.io/Docs/sema/Limitaciones-conocidas/</loc>
         <lastmod>2026-12-12</lastmod>
         <changefreq>daily</changefreq>
@@ -2575,6 +2582,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/Instalacion-y-mantenimiento/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/Instalacion-y-mantenimiento/"/>
+    </url>
+    <url>
+        <loc>https://alessandroklein.github.io/Docs/en/sema/Integracion-Servidor-Central/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/Integracion-Servidor-Central/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/Integracion-Servidor-Central/"/>
     </url>
     <url>
         <loc>https://alessandroklein.github.io/Docs/en/sema/Limitaciones-conocidas/</loc>

@@ -29,7 +29,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -37,10 +37,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -1995,6 +1995,8 @@
       
         
       
+        
+      
     
     
     
@@ -3114,6 +3116,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../Integracion-Servidor-Central/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integración Servidor Central
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../Backup-y-restauracion/" class="md-nav__link">
         
   
@@ -3360,10 +3390,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_46" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_47" >
         
           
-          <label class="md-nav__link" for="__nav_3_46" id="__nav_3_46_label" tabindex="">
+          <label class="md-nav__link" for="__nav_3_47" id="__nav_3_47_label" tabindex="">
             
   
   
@@ -3381,8 +3411,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_46_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3_46">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_47_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_47">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3971,15 +4001,15 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#11150-2026-12-10" class="md-nav__link">
+  <a href="#11150-2026-12-11" class="md-nav__link">
     <span class="md-ellipsis">
       
-        [1.115.0] - 2026-12-10
+        [1.115.0] - 2026-12-11
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="[1.115.0] - 2026-12-10">
+    <nav class="md-nav" aria-label="[1.115.0] - 2026-12-11">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -9977,9 +10007,10 @@
 <p>Todos los cambios relevantes de este proyecto se documentan en este archivo.</p>
 <p>El formato sigue <a href="https://keepachangelog.com/es-ES/1.1.0/">Keep a Changelog</a>
 y el proyecto adhiere a <a href="https://semver.org/lang/es/">Versionado Semántico</a>.
-Ver también <a href="docs/VERSIONADO.md"><code>docs/VERSIONADO.md</code></a>.</p>
-<h2 id="11150-2026-12-10">[1.115.0] - 2026-12-10</h2>
+Ver también <a href="../../inicio/Versionado/"><code>inicio/Versionado.md</code></a>.</p>
+<h2 id="11150-2026-12-11">[1.115.0] - 2026-12-11</h2>
 <h3 id="added">Added</h3>
+<p><strong>Commit 4cd6c42 (2026-12-10):</strong></p>
 <ul>
 <li><strong>PCB Custom W5500 SPI Ethernet</strong> (<code>esp32-wroom-w5500</code> env): nueva variante de hardware con ESP32 clásico (4 MB) + W5500 por SPI. Pines fijos: I²C=21/22, DS18B20=27, MQ-7=34, S12SD UV=35, PMS5003 UART(15/2), WH-SP-WS01 wind speed=36, WH-SP-WD wind dir=26, WH-SP-RG rain=25, W5500 CS=15, SD CS=4, LoRa CS=5. Todos los sensores deshabilitados por defecto, configurables vía web cuando están físicamente conectados.</li>
 <li><strong>7 Publicadores de servicios meteorológicos</strong>: Wunderground, Windy, Weathercloud, OpenWeatherMap, ThingSpeak, Blynk, InfluxDB. Cada uno con conversión de unidades automática (mm/h ↔ in/h, hPa ↔ inHg, °C ↔ °F, m/s ↔ mph/km/h, W/m² ↔ UV Index). Agregados flags de compilación <code>SEMA_USE_WEATHER_*</code> para activar/desactivar por entorno.</li>
@@ -9993,11 +10024,27 @@ Ver también <a href="docs/VERSIONADO.md"><code>docs/VERSIONADO.md</code></a>.</
 <li><strong>Gestión de Energía Extendida</strong>: <code>PowerManager</code> con ULP coprocessor, múltiples wake sources (timer, GPIO/EXT0/EXT1, ULP, Touch, WiFi, BT), control WiFi/BT on/off, medición de energía (stub INA219/ADC), light sleep automático, callbacks de wake.</li>
 <li><strong>Flags de feature granulares</strong>: cada sensor/publicador/periférico tiene su flag <code>SEMA_USE_*</code> para reducir firmware en boards que no lo necesitan.</li>
 </ul>
+<p><strong>Commit 58722ba (2026-12-11):</strong></p>
+<ul>
+<li><strong>Deep Sleep Completo</strong>: ciclo completo con wake-up por GPIO de pluviómetro (<code>energy.rainPin</code>). Perfiles energéticos (Performance/Normal/LowPower/UltraLowPower) integrados con <code>PowerManager</code>.</li>
+<li><strong>ConfigManager::migrate()</strong>: migración automática de esquemas de configuración (<code>config_schema_version</code>), compatibilidad hacia atrás garantizada.</li>
+<li><strong>HistoryStore Multi-backend</strong>: almacenamiento en LittleFS / Flash / SD con interfaz unificada. <code>prune()</code> programado cada hora para retención configurable.</li>
+<li><strong>SensorModule + PublishersModule</strong>: módulos registrados con ciclo de vida completo (init/start/stop/deinit) vía <code>ModuleManager</code>.</li>
+<li><strong>Filtros ADC/PCNT</strong>: <code>debounceUs</code> para PCNT, <code>samples</code> + moving average <code>filterConfig</code> para ADC.</li>
+<li><strong>Auto-backup OTA</strong>: historial copiado de LittleFS → SD antes de actualización.</li>
+<li><strong>RBAC API</strong>: roles <code>viewer</code>, <code>operator</code>, <code>admin</code>, <code>central_server</code> con permisos granulares configurables vía <code>security.roles</code>.</li>
+<li><strong>OTA Firmado (ECDSA/P-256)</strong>: verificación de firma ASN.1 DER en header <code>X-Signature</code> con clave pública <code>security.otaPubKey</code> (PEM).</li>
+<li><strong>Dashboard Apple-style</strong>: rediseño visual dark OLED (<code>#0F172A</code>), acento teal/cyan (<code>#22d3ee</code>), tipografía SF Mono, valores numéricos en monospace, glow sutil, transición suave de tema y <code>--warn</code> ámbar.</li>
+<li><strong>Pin config access con WiFi deshabilitado</strong>: arreglado acceso a configuración de pines cuando <code>SEMA_USE_WIFI=0</code>.</li>
+<li><strong>Integración Servidor Central</strong>: documentación completa (<code>CENTRAL-SERVER-INTEGRATION.md</code>) + arquitectura de plugins (<code>central-plugins/</code>, <code>central_sdk/</code>).</li>
+<li><strong>Plugins de ejemplo</strong>: <code>weather-alerts</code> (alertas meteorológicas) y <code>station-monitor</code> (monitoreo de estaciones).</li>
+</ul>
 <h3 id="changed">Changed</h3>
 <ul>
-<li><code>ESP32-Base</code> actualizado a v0.11.0 (PowerManager, Watchdog, HttpServer OTA, mTLS, Range).</li>
+<li><code>ESP32-Base</code> actualizado a <strong>v0.12.0</strong> (PowerManager, Watchdog, HttpServer OTA, mTLS, Range, Deep Sleep, RBAC, ConfigManager migrate, HistoryStore backends, SensorModule, PublishersModule, OTA signed, Plugin SDK).</li>
 <li><code>BOARD_ESP32_WROOM_W5500</code> añadido a <code>HwProfile.hpp</code> con identidad <code>esp32-wroom-w5500</code>.</li>
 <li>Tablas de partición actualizadas: <code>partitions_4mb.csv</code>, <code>partitions_8mb.csv</code>, <code>partitions_16mb.csv</code>, <code>partitions_32mb.csv</code> incluyen factory 1 MB.</li>
+<li>Versión alineada: <strong>v1.115.0</strong> en todos los archivos (<code>Version.hpp</code>, <code>platformio.ini</code>, <code>firmware_manifest.json</code>, banner de arranque).</li>
 </ul>
 <h3 id="fixed">Fixed</h3>
 <ul>
@@ -10005,10 +10052,11 @@ Ver también <a href="docs/VERSIONADO.md"><code>docs/VERSIONADO.md</code></a>.</
 <li><code>HttpServer::onOtaStatus()</code> linkage de <code>otaStateName()</code> resuelto.</li>
 <li><code>PcntSensor</code> variables miembro faltantes añadidas.</li>
 <li>Format specifiers en <code>SemaCore.cpp</code> corregidos (%lu para uint32_t).</li>
+<li>Acceso a configuración de pines con WiFi deshabilitado.</li>
 </ul>
 <h3 id="dependencies">Dependencies</h3>
 <ul>
-<li><code>ESP32-Base</code> v0.10.1 → v0.11.0.</li>
+<li><code>ESP32-Base</code> v0.11.0 → <strong>v0.12.0</strong>.</li>
 </ul>
 <h2 id="11141-2026-11-16">[1.114.1] - 2026-11-16</h2>
 <h3 id="fixed_1">Fixed</h3>
@@ -10338,10 +10386,10 @@ Ver también <a href="docs/VERSIONADO.md"><code>docs/VERSIONADO.md</code></a>.</
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "navigation.path", "navigation.tracking", "toc.follow", "toc.integrate", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "header.autohide"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado al portapapeles", "clipboard.copy": "Copiar al portapapeles", "search.result.more.one": "1 m\u00e1s en esta p\u00e1gina", "search.result.more.other": "# m\u00e1s en esta p\u00e1gina", "search.result.none": "No se encontraron documentos", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Teclee para comenzar b\u00fasqueda", "search.result.term.missing": "Falta", "select.version": "Seleccionar versi\u00f3n"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "navigation.path", "navigation.tracking", "toc.follow", "toc.integrate", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "header.autohide"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado al portapapeles", "clipboard.copy": "Copiar al portapapeles", "search.result.more.one": "1 m\u00e1s en esta p\u00e1gina", "search.result.more.other": "# m\u00e1s en esta p\u00e1gina", "search.result.none": "No se encontraron documentos", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Teclee para comenzar b\u00fasqueda", "search.result.term.missing": "Falta", "select.version": "Seleccionar versi\u00f3n"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../../javascripts/extra.js"></script>
       

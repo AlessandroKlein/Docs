@@ -29,7 +29,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -37,10 +37,10 @@
       
     
     
-      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -1993,6 +1993,8 @@
       
         
       
+        
+      
     
     
     
@@ -3111,6 +3113,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../sema/Integracion-Servidor-Central/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integración Servidor Central
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../sema/Backup-y-restauracion/" class="md-nav__link">
         
   
@@ -3354,10 +3384,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_46" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_47" >
         
           
-          <label class="md-nav__link" for="__nav_3_46" id="__nav_3_46_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_3_47" id="__nav_3_47_label" tabindex="0">
             
   
   
@@ -3375,8 +3405,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_46_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3_46">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_47_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_47">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -9684,8 +9714,8 @@ desde <code>/wifi</code> (ver "Credenciales del Access Point" más abajo).</p>
 <li>Se genera <code>build/PicoReflex.uf2</code>.</li>
 </ol>
 <h3 id="opcion-b-linea-de-comandos">Opción B — Línea de comandos</h3>
-<div class="language-powershell highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">$env:PICO_SDK_PATH</span> <span class="p">=</span> <span class="s2">&quot;$env:USERPROFILE\.pico-sdk\sdk\2.3.0&quot;</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">$env:PICO_TOOLCHAIN_PATH</span> <span class="p">=</span> <span class="s2">&quot;$env:USERPROFILE\.pico-sdk\toolchain\15_2_Rel1&quot;</span>
+<div class="language-powershell highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">$env:PICO_SDK_PATH</span> <span class="p">=</span> <span class="s2">"$env:USERPROFILE\.pico-sdk\sdk\2.3.0"</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">$env:PICO_TOOLCHAIN_PATH</span> <span class="p">=</span> <span class="s2">"$env:USERPROFILE\.pico-sdk\toolchain\15_2_Rel1"</span>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">cmake</span> <span class="n">-G</span> <span class="n">Ninja</span> <span class="n">-B</span> <span class="n">build</span> <span class="n">-S</span> <span class="p">.</span>
 </span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">cmake</span> <span class="p">-</span><span class="n">-build</span> <span class="n">build</span>
 </span></code></pre></div>
@@ -9733,7 +9763,7 @@ seguridad (se definen por <code>#ifndef</code> en <code>include/config.hpp</code
 </tbody>
 </table>
 <div class="language-powershell highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c"># Ejemplo: activar WS2812 y cambiar el PIN</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">cmake</span> <span class="n">-B</span> <span class="n">build</span> <span class="n">-S</span> <span class="p">.</span> <span class="n">-DCMAKE_CXX_FLAGS</span><span class="p">=</span><span class="s2">&quot;-DPICOREFLEX_WS2812=1 -DWEB_PIN=\&quot;</span><span class="n">9876</span><span class="p">\</span><span class="s2">&quot;&quot;</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">cmake</span> <span class="n">-B</span> <span class="n">build</span> <span class="n">-S</span> <span class="p">.</span> <span class="n">-DCMAKE_CXX_FLAGS</span><span class="p">=</span><span class="s2">"-DPICOREFLEX_WS2812=1 -DWEB_PIN=\"</span><span class="n">9876</span><span class="p">\</span><span class="s2">""</span>
 </span></code></pre></div>
 <h2 id="flashear">Flashear</h2>
 <p>La primera vez (o tras un borrado total de la Flash) hay que grabar <strong>dos</strong>
@@ -9896,7 +9926,7 @@ de almacenar.</p>
 <code>tools/gen_font.py</code> (cada carácter son 7 líneas de 5 caracteres, <code>#</code> = píxel
 encendido). El firmware <strong>no entiende ASCII-art</strong>: necesita un array de bytes.
 El script traduce ese dibujo a un array C++ (<code>include/font5x7.hpp</code>):</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>&#39;0&#39;: [&quot;.###.&quot;, &quot;#...#&quot;, &quot;#..##&quot;, &quot;#.#.#&quot;, &quot;##..#&quot;, &quot;#...#&quot;, &quot;.###.&quot;]
+<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>'0': [".###.", "#...#", "#..##", "#.#.#", "##..#", "#...#", ".###."]
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  → {0x0E, 0x11, 0x13, 0x15, 0x19, 0x11, 0x0E}
 </span></code></pre></div>
 <p>Solo hay que ejecutar el script <strong>si se modifica un glifo o se agrega un carácter
@@ -10094,10 +10124,10 @@ como "NO EDITAR A MANO": cualquier cambio se hace en <code>gen_font.py</code> y 
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "navigation.path", "navigation.tracking", "toc.follow", "toc.integrate", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "header.autohide"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "navigation.path", "navigation.tracking", "toc.follow", "toc.integrate", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "header.autohide"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../../../javascripts/extra.js"></script>
       

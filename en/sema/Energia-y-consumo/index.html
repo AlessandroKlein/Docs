@@ -29,7 +29,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -37,10 +37,10 @@
       
     
     
-      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -1995,6 +1995,8 @@
       
         
       
+        
+      
     
     
     
@@ -3365,6 +3367,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../Integracion-Servidor-Central/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integración Servidor Central
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../Backup-y-restauracion/" class="md-nav__link">
         
   
@@ -3611,10 +3641,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_46" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_47" >
         
           
-          <label class="md-nav__link" for="__nav_3_46" id="__nav_3_46_label" tabindex="">
+          <label class="md-nav__link" for="__nav_3_47" id="__nav_3_47_label" tabindex="">
             
   
   
@@ -3632,8 +3662,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_46_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3_46">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_47_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_47">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -9715,7 +9745,7 @@ deep sleep (§4). Es hoy un valor informativo.</p>
 <p>El catálogo fijo registra la batería como un sensor <code>ADC</code> genérico
 (<code>src/core/SemaCore.cpp</code>):</p>
 <div class="language-cpp highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1">// Batería (ADC interno): divisor 11:1 para 12 V (README §37).</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">static</span><span class="w"> </span><span class="n">AdcSensor</span><span class="w"> </span><span class="n">battery</span><span class="p">(</span><span class="s">&quot;BATT&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">SEMA_PIN_BATTERY_ADC</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;voltage&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;V&quot;</span><span class="p">,</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">static</span><span class="w"> </span><span class="n">AdcSensor</span><span class="w"> </span><span class="n">battery</span><span class="p">(</span><span class="s">"BATT"</span><span class="p">,</span><span class="w"> </span><span class="n">SEMA_PIN_BATTERY_ADC</span><span class="p">,</span><span class="w"> </span><span class="s">"voltage"</span><span class="p">,</span><span class="w"> </span><span class="s">"V"</span><span class="p">,</span>
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">                         </span><span class="mf">3.3f</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">11.0f</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">4095.0f</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0f</span><span class="p">);</span>
 </span></code></pre></div>
 <table>
@@ -9806,9 +9836,9 @@ analógico (<code>sensors[]</code> con <code>"model": "ADC"</code>, <code>pin</c
 <code>scale</code> del divisor propio). El ejemplo de <code>scale</code> que trae el repo es <code>0.00887</code>, el mismo
 divisor 11:1 redondeado.</p>
 <p>La tensión se consulta por:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>curl<span class="w"> </span>-s<span class="w"> </span>http://sema.local/api/v1/sensors<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">&#39;.measurements[] | select(.sensor_id==&quot;BATT&quot;)&#39;</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># { &quot;sensor_id&quot;: &quot;BATT&quot;, &quot;channel_id&quot;: &quot;voltage&quot;, &quot;measurement&quot;: &quot;voltage&quot;,</span>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1">#   &quot;value&quot;: 13.3, &quot;unit&quot;: &quot;V&quot;, &quot;quality&quot;: &quot;VALID&quot;, &quot;sequence&quot;: 412 }</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>curl<span class="w"> </span>-s<span class="w"> </span>http://sema.local/api/v1/sensors<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.measurements[] | select(.sensor_id=="BATT")'</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># { "sensor_id": "BATT", "channel_id": "voltage", "measurement": "voltage",</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1">#   "value": 13.3, "unit": "V", "quality": "VALID", "sequence": 412 }</span>
 </span></code></pre></div>
 <p>y queda registrada en el histórico (<code>sensor: "BATT"</code>, <code>channel: "voltage"</code>).</p>
 <div class="admonition note">
@@ -9859,7 +9889,7 @@ alarma de batería baja de fábrica: hay que definirla como regla (ver
 </tbody>
 </table>
 <p><code>SemaCore::setup()</code> arma el wake por lluvia solo si hay pin configurado:</p>
-<div class="language-cpp highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">Serial</span><span class="p">.</span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;Wake reason: %u</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">PowerManager</span><span class="o">::</span><span class="n">instance</span><span class="p">().</span><span class="n">wakeReason</span><span class="p">());</span>
+<div class="language-cpp highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">Serial</span><span class="p">.</span><span class="n">printf</span><span class="p">(</span><span class="s">"Wake reason: %u</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">PowerManager</span><span class="o">::</span><span class="n">instance</span><span class="p">().</span><span class="n">wakeReason</span><span class="p">());</span>
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">config_</span><span class="p">.</span><span class="n">get</span><span class="p">().</span><span class="n">energy</span><span class="p">.</span><span class="n">rainPin</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="n">PowerManager</span><span class="o">::</span><span class="n">instance</span><span class="p">().</span><span class="n">enableRainWakeup</span><span class="p">(</span><span class="n">config_</span><span class="p">.</span><span class="n">get</span><span class="p">().</span><span class="n">energy</span><span class="p">.</span><span class="n">rainPin</span><span class="p">);</span>
 </span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="p">}</span>
@@ -9965,12 +9995,12 @@ En el arranque el valor se imprime en el serial (<code>Wake reason: N</code>) y 
 <h2 id="5-get-apiv1energy">5. <code>GET /api/v1/energy</code></h2>
 <div class="language-cpp highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kt">void</span><span class="w"> </span><span class="nf">HttpServer::onEnergy</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="n">DynamicJsonDocument</span><span class="w"> </span><span class="n">doc</span><span class="p">(</span><span class="mi">256</span><span class="p">);</span>
-</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="n">doc</span><span class="p">[</span><span class="s">&quot;profile&quot;</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">energyProfileName</span><span class="p">(</span><span class="n">core_</span><span class="o">-&gt;</span><span class="n">power</span><span class="p">().</span><span class="n">profile</span><span class="p">());</span>
-</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span><span class="n">doc</span><span class="p">[</span><span class="s">&quot;wake_reason&quot;</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">core_</span><span class="o">-&gt;</span><span class="n">power</span><span class="p">().</span><span class="n">wakeReason</span><span class="p">();</span>
-</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span><span class="n">server_</span><span class="p">.</span><span class="n">send</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;application/json&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">out</span><span class="p">);</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="n">doc</span><span class="p">[</span><span class="s">"profile"</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">energyProfileName</span><span class="p">(</span><span class="n">core_</span><span class="o">-&gt;</span><span class="n">power</span><span class="p">().</span><span class="n">profile</span><span class="p">());</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span><span class="n">doc</span><span class="p">[</span><span class="s">"wake_reason"</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">core_</span><span class="o">-&gt;</span><span class="n">power</span><span class="p">().</span><span class="n">wakeReason</span><span class="p">();</span>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span><span class="n">server_</span><span class="p">.</span><span class="n">send</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span><span class="w"> </span><span class="s">"application/json"</span><span class="p">,</span><span class="w"> </span><span class="n">out</span><span class="p">);</span>
 </span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="p">}</span>
 </span></code></pre></div>
-<div class="language-json highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="p">{</span><span class="w"> </span><span class="nt">&quot;profile&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;normal&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;wake_reason&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">}</span>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="p">{</span><span class="w"> </span><span class="nt">"profile"</span><span class="p">:</span><span class="w"> </span><span class="s2">"normal"</span><span class="p">,</span><span class="w"> </span><span class="nt">"wake_reason"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">}</span>
 </span></code></pre></div>
 <table>
 <thead>
@@ -10126,7 +10156,7 @@ autonomía es una invención: <strong>no se documenta ninguno</strong>.</p>
 </span></code></pre></div>
 <h3 id="76-wake-reason-y-diagnostico">7.6 Wake Reason y Diagnóstico</h3>
 <div class="language-cpp highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="kt">uint32_t</span><span class="w"> </span><span class="n">reason</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">power</span><span class="p">.</span><span class="n">wakeReason</span><span class="p">();</span><span class="w">  </span><span class="c1">// esp_sleep_get_wakeup_cause()</span>
-</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">power</span><span class="p">.</span><span class="n">wakeReasonName</span><span class="p">();</span><span class="w">  </span><span class="c1">// &quot;Timer RTC&quot;, &quot;GPIO EXT0&quot;, &quot;ULP&quot;, etc.</span>
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">power</span><span class="p">.</span><span class="n">wakeReasonName</span><span class="p">();</span><span class="w">  </span><span class="c1">// "Timer RTC", "GPIO EXT0", "ULP", etc.</span>
 </span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="kt">uint64_t</span><span class="w"> </span><span class="n">sleepUs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">power</span><span class="p">.</span><span class="n">sleepTimeUs</span><span class="p">();</span><span class="w"> </span><span class="c1">// Tiempo dormido (aprox)</span>
 </span></code></pre></div>
 <table>
@@ -10471,10 +10501,10 @@ autonomía es una invención: <strong>no se documenta ninguno</strong>.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "navigation.path", "navigation.tracking", "toc.follow", "toc.integrate", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "header.autohide"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "navigation.path", "navigation.tracking", "toc.follow", "toc.integrate", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "header.autohide"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../../../javascripts/extra.js"></script>
       
