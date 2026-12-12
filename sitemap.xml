@@ -470,6 +470,13 @@
         <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/CHANGELOG/"/>
     </url>
     <url>
+        <loc>https://alessandroklein.github.io/Docs/sema/CONTINUACION/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/CONTINUACION/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/CONTINUACION/"/>
+    </url>
+    <url>
         <loc>https://alessandroklein.github.io/Docs/sema/Calibracion/</loc>
         <lastmod>2026-12-12</lastmod>
         <changefreq>daily</changefreq>
@@ -526,6 +533,13 @@
         <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/Control-PID/"/>
     </url>
     <url>
+        <loc>https://alessandroklein.github.io/Docs/sema/DUDAS-Y-DECISIONES/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/DUDAS-Y-DECISIONES/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/DUDAS-Y-DECISIONES/"/>
+    </url>
+    <url>
         <loc>https://alessandroklein.github.io/Docs/sema/Decisiones/</loc>
         <lastmod>2026-12-12</lastmod>
         <changefreq>daily</changefreq>
@@ -545,6 +559,20 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/Diagramas/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/Diagramas/"/>
+    </url>
+    <url>
+        <loc>https://alessandroklein.github.io/Docs/sema/ESTANDAR-DOCUMENTACION/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/ESTANDAR-DOCUMENTACION/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/ESTANDAR-DOCUMENTACION/"/>
+    </url>
+    <url>
+        <loc>https://alessandroklein.github.io/Docs/sema/ETHERNET-Y-BUILDFLAGS/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/ETHERNET-Y-BUILDFLAGS/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/ETHERNET-Y-BUILDFLAGS/"/>
     </url>
     <url>
         <loc>https://alessandroklein.github.io/Docs/sema/Energia-y-consumo/</loc>
@@ -603,6 +631,13 @@
         <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/Futuro/"/>
     </url>
     <url>
+        <loc>https://alessandroklein.github.io/Docs/sema/GUIA/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/GUIA/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/GUIA/"/>
+    </url>
+    <url>
         <loc>https://alessandroklein.github.io/Docs/sema/Glosario/</loc>
         <lastmod>2026-12-12</lastmod>
         <changefreq>daily</changefreq>
@@ -645,6 +680,13 @@
         <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/Home/"/>
     </url>
     <url>
+        <loc>https://alessandroklein.github.io/Docs/sema/IMPLEMENTACION/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/IMPLEMENTACION/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/IMPLEMENTACION/"/>
+    </url>
+    <url>
         <loc>https://alessandroklein.github.io/Docs/sema/Identidad-y-estados/</loc>
         <lastmod>2026-12-12</lastmod>
         <changefreq>daily</changefreq>
@@ -671,6 +713,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/Limitaciones-conocidas/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/Limitaciones-conocidas/"/>
+    </url>
+    <url>
+        <loc>https://alessandroklein.github.io/Docs/sema/MEJORAS/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/MEJORAS/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/MEJORAS/"/>
     </url>
     <url>
         <loc>https://alessandroklein.github.io/Docs/sema/MQTT-y-WebSocket/</loc>
@@ -715,11 +764,53 @@
         <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/OTA-y-Actualizacion/"/>
     </url>
     <url>
+        <loc>https://alessandroklein.github.io/Docs/sema/PCB-V1-CORRECCIONES/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/PCB-V1-CORRECCIONES/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/PCB-V1-CORRECCIONES/"/>
+    </url>
+    <url>
+        <loc>https://alessandroklein.github.io/Docs/sema/PENDIENTES/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/PENDIENTES/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/PENDIENTES/"/>
+    </url>
+    <url>
+        <loc>https://alessandroklein.github.io/Docs/sema/PINES-POR-BOARD/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/PINES-POR-BOARD/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/PINES-POR-BOARD/"/>
+    </url>
+    <url>
         <loc>https://alessandroklein.github.io/Docs/sema/Pruebas-y-validacion/</loc>
         <lastmod>2026-12-12</lastmod>
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/Pruebas-y-validacion/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/Pruebas-y-validacion/"/>
+    </url>
+    <url>
+        <loc>https://alessandroklein.github.io/Docs/sema/REGLAS-DE-TRABAJO/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/REGLAS-DE-TRABAJO/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/REGLAS-DE-TRABAJO/"/>
+    </url>
+    <url>
+        <loc>https://alessandroklein.github.io/Docs/sema/REGLAS-MAESTRO-DESARROLLO/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/REGLAS-MAESTRO-DESARROLLO/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/REGLAS-MAESTRO-DESARROLLO/"/>
+    </url>
+    <url>
+        <loc>https://alessandroklein.github.io/Docs/sema/REPO-BASE-PLAN/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/REPO-BASE-PLAN/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/REPO-BASE-PLAN/"/>
     </url>
     <url>
         <loc>https://alessandroklein.github.io/Docs/sema/Referencia-API-interna/</loc>
@@ -783,6 +874,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/Tareas-y-concurrencia/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/Tareas-y-concurrencia/"/>
+    </url>
+    <url>
+        <loc>https://alessandroklein.github.io/Docs/sema/VERSIONADO/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/VERSIONADO/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/VERSIONADO/"/>
     </url>
     <url>
         <loc>https://alessandroklein.github.io/Docs/sema/Variables-modificables/</loc>
@@ -2395,6 +2493,13 @@
         <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/CHANGELOG/"/>
     </url>
     <url>
+        <loc>https://alessandroklein.github.io/Docs/en/sema/CONTINUACION/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/CONTINUACION/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/CONTINUACION/"/>
+    </url>
+    <url>
         <loc>https://alessandroklein.github.io/Docs/en/sema/Calibracion/</loc>
         <lastmod>2026-12-12</lastmod>
         <changefreq>daily</changefreq>
@@ -2451,6 +2556,13 @@
         <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/Control-PID/"/>
     </url>
     <url>
+        <loc>https://alessandroklein.github.io/Docs/en/sema/DUDAS-Y-DECISIONES/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/DUDAS-Y-DECISIONES/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/DUDAS-Y-DECISIONES/"/>
+    </url>
+    <url>
         <loc>https://alessandroklein.github.io/Docs/en/sema/Decisiones/</loc>
         <lastmod>2026-12-12</lastmod>
         <changefreq>daily</changefreq>
@@ -2470,6 +2582,20 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/Diagramas/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/Diagramas/"/>
+    </url>
+    <url>
+        <loc>https://alessandroklein.github.io/Docs/en/sema/ESTANDAR-DOCUMENTACION/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/ESTANDAR-DOCUMENTACION/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/ESTANDAR-DOCUMENTACION/"/>
+    </url>
+    <url>
+        <loc>https://alessandroklein.github.io/Docs/en/sema/ETHERNET-Y-BUILDFLAGS/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/ETHERNET-Y-BUILDFLAGS/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/ETHERNET-Y-BUILDFLAGS/"/>
     </url>
     <url>
         <loc>https://alessandroklein.github.io/Docs/en/sema/Energia-y-consumo/</loc>
@@ -2528,6 +2654,13 @@
         <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/Futuro/"/>
     </url>
     <url>
+        <loc>https://alessandroklein.github.io/Docs/en/sema/GUIA/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/GUIA/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/GUIA/"/>
+    </url>
+    <url>
         <loc>https://alessandroklein.github.io/Docs/en/sema/Glosario/</loc>
         <lastmod>2026-12-12</lastmod>
         <changefreq>daily</changefreq>
@@ -2570,6 +2703,13 @@
         <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/Home/"/>
     </url>
     <url>
+        <loc>https://alessandroklein.github.io/Docs/en/sema/IMPLEMENTACION/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/IMPLEMENTACION/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/IMPLEMENTACION/"/>
+    </url>
+    <url>
         <loc>https://alessandroklein.github.io/Docs/en/sema/Identidad-y-estados/</loc>
         <lastmod>2026-12-12</lastmod>
         <changefreq>daily</changefreq>
@@ -2596,6 +2736,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/Limitaciones-conocidas/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/Limitaciones-conocidas/"/>
+    </url>
+    <url>
+        <loc>https://alessandroklein.github.io/Docs/en/sema/MEJORAS/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/MEJORAS/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/MEJORAS/"/>
     </url>
     <url>
         <loc>https://alessandroklein.github.io/Docs/en/sema/MQTT-y-WebSocket/</loc>
@@ -2640,11 +2787,53 @@
         <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/OTA-y-Actualizacion/"/>
     </url>
     <url>
+        <loc>https://alessandroklein.github.io/Docs/en/sema/PCB-V1-CORRECCIONES/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/PCB-V1-CORRECCIONES/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/PCB-V1-CORRECCIONES/"/>
+    </url>
+    <url>
+        <loc>https://alessandroklein.github.io/Docs/en/sema/PENDIENTES/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/PENDIENTES/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/PENDIENTES/"/>
+    </url>
+    <url>
+        <loc>https://alessandroklein.github.io/Docs/en/sema/PINES-POR-BOARD/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/PINES-POR-BOARD/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/PINES-POR-BOARD/"/>
+    </url>
+    <url>
         <loc>https://alessandroklein.github.io/Docs/en/sema/Pruebas-y-validacion/</loc>
         <lastmod>2026-12-12</lastmod>
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/Pruebas-y-validacion/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/Pruebas-y-validacion/"/>
+    </url>
+    <url>
+        <loc>https://alessandroklein.github.io/Docs/en/sema/REGLAS-DE-TRABAJO/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/REGLAS-DE-TRABAJO/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/REGLAS-DE-TRABAJO/"/>
+    </url>
+    <url>
+        <loc>https://alessandroklein.github.io/Docs/en/sema/REGLAS-MAESTRO-DESARROLLO/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/REGLAS-MAESTRO-DESARROLLO/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/REGLAS-MAESTRO-DESARROLLO/"/>
+    </url>
+    <url>
+        <loc>https://alessandroklein.github.io/Docs/en/sema/REPO-BASE-PLAN/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/REPO-BASE-PLAN/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/REPO-BASE-PLAN/"/>
     </url>
     <url>
         <loc>https://alessandroklein.github.io/Docs/en/sema/Referencia-API-interna/</loc>
@@ -2708,6 +2897,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/Tareas-y-concurrencia/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/Tareas-y-concurrencia/"/>
+    </url>
+    <url>
+        <loc>https://alessandroklein.github.io/Docs/en/sema/VERSIONADO/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://alessandroklein.github.io/Docs/en/sema/VERSIONADO/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://alessandroklein.github.io/Docs/sema/VERSIONADO/"/>
     </url>
     <url>
         <loc>https://alessandroklein.github.io/Docs/en/sema/Variables-modificables/</loc>
