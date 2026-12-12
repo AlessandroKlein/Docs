@@ -29,7 +29,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
     
     
       
@@ -37,10 +37,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
       
       
 
@@ -726,6 +726,14 @@
       
         
       
+        
+      
+        
+      
+        
+      
+        
+      
     
     
     
@@ -1067,6 +1075,50 @@
     <span class="md-ellipsis">
       
         sensors/ModbusGateway
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#systemotamanager" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        system/OtaManager
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#systemotamanagerpartitioninfo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        system/OtaManager::PartitionInfo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#networknetmanager" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        network/NetManager
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#networknetmanagermode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        network/NetManager::Mode
       
     </span>
   </a>
@@ -1636,6 +1688,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../OTA-Rollback/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OTA Rollback
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../Servidor-central/" class="md-nav__link">
         
   
@@ -1644,6 +1724,90 @@
     
   
     Servidor central
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Servidor-Central-Integracion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integración Servidor Central
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Modbus-Gateway/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modbus Gateway
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PinConfig-Runtime/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuración Pines Runtime
   
 
     
@@ -9793,6 +9957,112 @@ Fuente: <code>include/**/*.hpp</code>.</p>
 <h2 id="sensorsmodbusgateway"><code>sensors/ModbusGateway</code></h2>
 <p><code>begin(ModbusRtu*, ModbusProfileRegistry*)</code> · <code>rebuild()</code> · <code>tick()</code> ·
 <code>static float convert(regs, tipo, scale, offset)</code> · <code>count()</code> · <code>snapshot(...)</code> · <code>toJson()</code></p>
+<h2 id="systemotamanager"><code>system/OtaManager</code></h2>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>void begin(hostname)</code></td>
+<td>Inicializa ArduinoOTA</td>
+</tr>
+<tr>
+<td><code>void loop()</code></td>
+<td><code>ArduinoOTA.handle()</code></td>
+</tr>
+<tr>
+<td><code>bool applyFromUrl(url, sha256, Client*)</code></td>
+<td>Descarga e instala firmware desde URL (HTTP/HTTPS)</td>
+</tr>
+<tr>
+<td><code>String checkForUpdate(url)</code></td>
+<td>Verifica actualizaciones en GitHub/releases o URL custom; retorna JSON con latest_version, update_available, firmware_url, release_notes</td>
+</tr>
+<tr>
+<td><code>bool downloadAndApply(url, sha256, Client*)</code></td>
+<td>Wrapper de applyFromUrl para consistencia</td>
+</tr>
+<tr>
+<td><code>PartitionInfo getPartitionInfo() const</code></td>
+<td>Info de particiones: running/next/otadata con label, address, size, state</td>
+</tr>
+<tr>
+<td><code>bool verifySignature(pubkey, digest, sig_b64)</code></td>
+<td>Verifica firma ECDSA P-256 (placeholder future proof)</td>
+</tr>
+<tr>
+<td><code>bool updating() const</code></td>
+<td>True si hay actualización en curso</td>
+</tr>
+</tbody>
+</table>
+<h2 id="systemotamanagerpartitioninfo"><code>system/OtaManager::PartitionInfo</code></h2>
+<div class="language-cpp highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">struct</span><span class="w"> </span><span class="nc">Partition</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">label</span><span class="p">;</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">address</span><span class="p">;</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">size</span><span class="p">;</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">type</span><span class="p">;</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">subtype</span><span class="p">;</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="n">String</span><span class="w"> </span><span class="n">state</span><span class="p">;</span><span class="w">  </span><span class="c1">// new, pending_verify, valid, invalid, aborted, undefined</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">};</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">Partition</span><span class="w"> </span><span class="n">running</span><span class="p">;</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">Partition</span><span class="w"> </span><span class="n">next</span><span class="p">;</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">Partition</span><span class="w"> </span><span class="n">otadata</span><span class="p">;</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">String</span><span class="w"> </span><span class="n">currentVersion</span><span class="p">;</span>
+</span></code></pre></div>
+<h2 id="networknetmanager"><code>network/NetManager</code></h2>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>void begin(cfg)</code></td>
+<td>Inicializa WiFi (STA/AP fallback) o Ethernet</td>
+</tr>
+<tr>
+<td><code>void loop()</code></td>
+<td>Mantiene conexión y reconecta</td>
+</tr>
+<tr>
+<td><code>bool connected() const</code></td>
+<td>True si hay enlace activo</td>
+</tr>
+<tr>
+<td><code>String ip() const</code></td>
+<td>IP de la interfaz activa</td>
+</tr>
+<tr>
+<td><code>bool isApMode() const</code></td>
+<td>True si en modo AP</td>
+</tr>
+<tr>
+<td><code>bool isEthernet() const</code></td>
+<td>True si en modo Ethernet</td>
+</tr>
+<tr>
+<td><code>Mode getMode() const</code></td>
+<td>Enum: STA, AP, ETHERNET, NONE</td>
+</tr>
+<tr>
+<td><code>String getActiveIP() const</code></td>
+<td>IP según modo (STA: local, AP: softAP, ETH: Ethernet)</td>
+</tr>
+<tr>
+<td><code>Client* client()</code></td>
+<td>Cliente de red activo (WiFi o Ethernet)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="networknetmanagermode"><code>network/NetManager::Mode</code></h2>
+<p><code>STA</code> | <code>AP</code> | <code>ETHERNET</code> | <code>NONE</code></p>
 <h2 id="sensorssensorregistry"><code>sensors/SensorRegistry</code></h2>
 <p><code>registerSensor(e)</code> · <code>buildFromConfig(cfg)</code> · <code>remove(id)</code> · <code>get(id, out)</code> · <code>has(id)</code> ·
 <code>count()</code> · <code>countEnabled()</code> · <code>snapshot(...)</code> · <code>toJson()</code> · <code>fromJson(json)</code> ·
@@ -10005,10 +10275,10 @@ Fuente: <code>include/**/*.hpp</code>.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "navigation.path", "navigation.tracking", "toc.follow", "toc.integrate", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "header.autohide"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado al portapapeles", "clipboard.copy": "Copiar al portapapeles", "search.result.more.one": "1 m\u00e1s en esta p\u00e1gina", "search.result.more.other": "# m\u00e1s en esta p\u00e1gina", "search.result.none": "No se encontraron documentos", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Teclee para comenzar b\u00fasqueda", "search.result.term.missing": "Falta", "select.version": "Seleccionar versi\u00f3n"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "navigation.path", "navigation.tracking", "toc.follow", "toc.integrate", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "header.autohide"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado al portapapeles", "clipboard.copy": "Copiar al portapapeles", "search.result.more.one": "1 m\u00e1s en esta p\u00e1gina", "search.result.more.other": "# m\u00e1s en esta p\u00e1gina", "search.result.none": "No se encontraron documentos", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Teclee para comenzar b\u00fasqueda", "search.result.term.missing": "Falta", "select.version": "Seleccionar versi\u00f3n"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
       
         <script src="../../javascripts/extra.js"></script>
       

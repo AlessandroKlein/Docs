@@ -29,7 +29,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
     
     
       
@@ -37,10 +37,10 @@
       
     
     
-      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
       
         
-        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
       
       
 
@@ -653,6 +653,14 @@
   
     
     
+      
+        
+      
+        
+      
+        
+      
+        
       
         
       
@@ -1366,6 +1374,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../invernadero/OTA-Rollback/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OTA Rollback
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../invernadero/Servidor-central/" class="md-nav__link">
         
   
@@ -1374,6 +1410,90 @@
     
   
     Servidor central
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../invernadero/Servidor-Central-Integracion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integración Servidor Central
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../invernadero/Modbus-Gateway/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modbus Gateway
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../invernadero/PinConfig-Runtime/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuración Pines Runtime
   
 
     
@@ -2761,6 +2881,78 @@
       
     </span>
   </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#15-pcb-custom-w5500-spi-ethernet-v11150" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        15. PCB Custom — W5500 SPI Ethernet (v1.115.0)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="15. PCB Custom — W5500 SPI Ethernet (v1.115.0)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#151-mapa-de-pines-completo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        15.1 Mapa de pines completo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#152-diagrama-de-conexiones" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        15.2 Diagrama de conexiones
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#153-conflictos-de-pines-conocidos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        15.3 Conflictos de pines conocidos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#154-configuracion-en-platformioini" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        15.4 Configuración en platformio.ini
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#155-flags-de-feature-granulares" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        15.5 Flags de feature granulares
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -10969,15 +11161,275 @@ libres (p. ej. SDA = 16, SCL = 17) y evitás LoRa/SD por SPI estándar, o pasás
     OUT --&gt; MCP["MCP23017 I²C (16 GPIO)"]
     OUT --&gt; SH["74HC595 (8 salidas por chip)"]</code></pre>
 <hr />
+<h2 id="15-pcb-custom-w5500-spi-ethernet-v11150">15. PCB Custom — W5500 SPI Ethernet (v1.115.0)</h2>
+<p>Nueva variante de hardware para ESP32 clásico (WROOM-32, 4 MB) con <strong>W5500 por SPI</strong> en lugar de LAN8720A RMII. Perfil: <code>BOARD_ESP32_WROOM_W5500</code>, env <code>esp32-wroom-w5500</code>.</p>
+<h3 id="151-mapa-de-pines-completo">15.1 Mapa de pines completo</h3>
+<table>
+<thead>
+<tr>
+<th>Función</th>
+<th>Pin ESP32</th>
+<th>Tipo</th>
+<th>Componente</th>
+<th>Notas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>I²C SDA</td>
+<td>GPIO 21</td>
+<td>GPIO</td>
+<td>BME280, SHT40, BH1750, AHT20</td>
+<td>Bus compartido, pull-up 4.7 kΩ</td>
+</tr>
+<tr>
+<td>I²C SCL</td>
+<td>GPIO 22</td>
+<td>GPIO</td>
+<td>BME280, SHT40, BH1750, AHT20</td>
+<td>Bus compartido, pull-up 4.7 kΩ</td>
+</tr>
+<tr>
+<td>OneWire</td>
+<td>GPIO 27</td>
+<td>GPIO</td>
+<td>DS18B20 (suelo)</td>
+<td>Pull-up 4.7 kΩ</td>
+</tr>
+<tr>
+<td>MQ-7 CO</td>
+<td>GPIO 34</td>
+<td>ADC1_CH6</td>
+<td>Solo entrada (input only)</td>
+<td>Sensor CO</td>
+</tr>
+<tr>
+<td>S12SD UV</td>
+<td>GPIO 35</td>
+<td>ADC1_CH7</td>
+<td>Solo entrada</td>
+<td>Sensor UV analógico</td>
+</tr>
+<tr>
+<td>Batería</td>
+<td>GPIO 36</td>
+<td>ADC1_CH0</td>
+<td>Solo entrada + divisor 11:1</td>
+<td>Medición 12V</td>
+</tr>
+<tr>
+<td>PMS5003 TX</td>
+<td>GPIO 15</td>
+<td>GPIO</td>
+<td>UART2 TX</td>
+<td>Sensor PM2.5/PM10</td>
+</tr>
+<tr>
+<td>PMS5003 RX</td>
+<td>GPIO 2</td>
+<td>GPIO</td>
+<td>UART2 RX</td>
+<td>Sensor PM2.5/PM10</td>
+</tr>
+<tr>
+<td>Wind Speed</td>
+<td>GPIO 36</td>
+<td>PCNT / ADC</td>
+<td>WH-SP-WS01</td>
+<td>Compartido con batería (configurar uno)</td>
+</tr>
+<tr>
+<td>Wind Dir</td>
+<td>GPIO 26</td>
+<td>ADC2_CH9</td>
+<td>WH-SP-WD</td>
+<td>ADC2 (cuidado: WiFi usa ADC2)</td>
+</tr>
+<tr>
+<td>Rain Gauge</td>
+<td>GPIO 25</td>
+<td>PCNT / EXT0</td>
+<td>WH-SP-RG</td>
+<td>Wake source deep sleep</td>
+</tr>
+<tr>
+<td>W5500 CS</td>
+<td>GPIO 15</td>
+<td>GPIO</td>
+<td>VSPI CS</td>
+<td>Chip Select Ethernet</td>
+</tr>
+<tr>
+<td>W5500 SCK</td>
+<td>GPIO 18</td>
+<td>GPIO</td>
+<td>VSPI CLK</td>
+<td>Clock SPI</td>
+</tr>
+<tr>
+<td>W5500 MISO</td>
+<td>GPIO 19</td>
+<td>GPIO</td>
+<td>VSPI Q (MISO)</td>
+<td>MISO</td>
+</tr>
+<tr>
+<td>W5500 MOSI</td>
+<td>GPIO 23</td>
+<td>GPIO</td>
+<td>VSPI D (MOSI)</td>
+<td>MOSI</td>
+</tr>
+<tr>
+<td>W5500 IRQ</td>
+<td>GPIO 4</td>
+<td>GPIO</td>
+<td>Interrupt</td>
+<td>Interrupción Ethernet</td>
+</tr>
+<tr>
+<td>W5500 RST</td>
+<td>GPIO 5</td>
+<td>GPIO</td>
+<td>Reset</td>
+<td>Reset W5500</td>
+</tr>
+<tr>
+<td>SD CS</td>
+<td>GPIO 4</td>
+<td>GPIO</td>
+<td>SPI compartido</td>
+<td><strong>Conflicto</strong>: compartido con W5500 IRQ</td>
+</tr>
+<tr>
+<td>LoRa CS</td>
+<td>GPIO 5</td>
+<td>GPIO</td>
+<td>SPI compartido</td>
+<td><strong>Conflicto</strong>: compartido con W5500 RST</td>
+</tr>
+</tbody>
+</table>
+<h3 id="152-diagrama-de-conexiones">15.2 Diagrama de conexiones</h3>
+<pre class="mermaid"><code>flowchart LR
+    subgraph ESP32["ESP32 DevKit V1 (WROOM-32, 4 MB)"]
+        direction TB
+        I2C["I²C Bus&lt;br/&gt;SDA=21 · SCL=22"]
+        ONEW["OneWire&lt;br/&gt;DS18B20=27"]
+        ADC["ADC&lt;br/&gt;MQ-7 CO=34&lt;br/&gt;S12SD UV=35&lt;br/&gt;Batería=36"]
+        UART["UART2&lt;br/&gt;PMS5003 TX=15 · RX=2"]
+        PCNT["PCNT/ADC&lt;br/&gt;Wind Speed=36 (PCNT)&lt;br/&gt;Wind Dir=26 (ADC)"]
+        EXT0["EXT0 Wake&lt;br/&gt;Rain Gauge=25"]
+        SPI_ETH["VSPI (SPI2_HOST)&lt;br/&gt;W5500 Ethernet"]
+        SPI_SD["SPI Compartido&lt;br/&gt;microSD"]
+        SPI_LORA["SPI Compartido&lt;br/&gt;LoRa SX1262"]
+    end
+
+    subgraph W5500["W5500 Ethernet (SPI)"]
+        CS["CS=15"]
+        SCK["SCK=18"]
+        MISO["MISO=19"]
+        MOSI["MOSI=23"]
+        IRQ["IRQ=4"]
+        RST["RST=5"]
+    end
+
+    subgraph SD["microSD Card"]
+        SD_CS["CS=4"]
+    end
+
+    subgraph LORA["LoRa SX1262"]
+        LORA_CS["CS=5"]
+    end
+
+    I2C --&gt;|Sensors: BME280, SHT40,&lt;br/&gt;BH1750, AHT20| SENSORS
+    ONEW --&gt;|Soil Temp| DS18B20
+    ADC --&gt;|Gas / UV / Battery| GAS_UV_BATT
+    UART --&gt;|PM2.5/PM10| PMS5003
+    PCNT --&gt;|Anemómetro / Veleta| WIND
+    EXT0 --&gt;|Pluviómetro| RAIN
+    SPI_ETH --&gt;|ETH.begin()| W5500
+    W5500 --&gt;|CS/SCK/MISO/MOSI/IRQ/RST| ETH_PHY
+    SD --&gt;|SPI shared| SD_CS
+    LORA --&gt;|SPI shared| LORA_CS</code></pre>
+<h3 id="153-conflictos-de-pines-conocidos">15.3 Conflictos de pines conocidos</h3>
+<p>⚠️ <strong>Conflictos en PCB física</strong> (requieren resolución en diseño de placa):</p>
+<table>
+<thead>
+<tr>
+<th>Pin</th>
+<th>Conflicto</th>
+<th>Solución recomendada</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GPIO 4</td>
+<td>SD CS = W5500 IRQ</td>
+<td>Usar pines separados en PCB; SD en GPIO 2 o GPIO 13</td>
+</tr>
+<tr>
+<td>GPIO 5</td>
+<td>LoRa CS = W5500 RST</td>
+<td>Usar pines separados; LoRa RST en GPIO 32, CS en GPIO 10</td>
+</tr>
+<tr>
+<td>GPIO 36</td>
+<td>Wind Speed = Batería ADC</td>
+<td>Configurar solo uno; Wind Speed usa PCNT, Batería usa ADC</td>
+</tr>
+</tbody>
+</table>
+<h3 id="154-configuracion-en-platformioini">15.4 Configuración en <code>platformio.ini</code></h3>
+<div class="language-ini highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="k">[env:esp32-wroom-w5500]</span>
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="na">extends</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">env:base</span>
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="na">board</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">esp32doit-devkit-v1</span>
+</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="na">board_upload.flash_size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">4MB</span>
+</span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="na">board_build.partitions</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">partitions_4mb.csv</span>
+</span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="na">build_flags</span><span class="w"> </span><span class="o">=</span>
+</span><span id="__span-13-7"><a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="w">    </span><span class="na">-D SEMA_FW_VERSION</span><span class="o">=</span><span class="s">&quot;1.115.0&quot;</span>
+</span><span id="__span-13-8"><a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="w">    </span><span class="na">-D SEMA_HW_VERSION</span><span class="o">=</span><span class="s">&quot;rev0&quot;</span>
+</span><span id="__span-13-9"><a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="w">    </span><span class="na">-D SEMA_CONFIG_SCHEMA_VERSION</span><span class="o">=</span><span class="s">1</span>
+</span><span id="__span-13-10"><a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="w">    </span><span class="na">-D SEMA_PROTOCOL_VERSION</span><span class="o">=</span><span class="s">1</span>
+</span><span id="__span-13-11"><a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a><span class="w">    </span><span class="na">-D BOARD_ESP32_WROOM_W5500</span>
+</span><span id="__span-13-12"><a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a><span class="w">    </span><span class="na">-D SEMA_USE_ETHERNET</span><span class="o">=</span><span class="s">1</span>
+</span><span id="__span-13-13"><a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a><span class="w">    </span><span class="na">-D SEMA_ETH_PHY_W5500</span><span class="o">=</span><span class="s">1</span>
+</span><span id="__span-13-14"><a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a><span class="w">    </span><span class="na">-D SEMA_NATIVE_ETH</span><span class="o">=</span><span class="s">0</span>
+</span><span id="__span-13-15"><a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a><span class="w">    </span><span class="na">-D SEMA_ETH_SPI_HOST</span><span class="o">=</span><span class="s">1</span>
+</span><span id="__span-13-16"><a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a><span class="w">    </span><span class="na">-D SEMA_ETH_SPI_CS</span><span class="o">=</span><span class="s">15</span>
+</span><span id="__span-13-17"><a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a><span class="w">    </span><span class="na">-D SEMA_ETH_SPI_SCK</span><span class="o">=</span><span class="s">18</span>
+</span><span id="__span-13-18"><a id="__codelineno-13-18" name="__codelineno-13-18" href="#__codelineno-13-18"></a><span class="w">    </span><span class="na">-D SEMA_ETH_SPI_MISO</span><span class="o">=</span><span class="s">19</span>
+</span><span id="__span-13-19"><a id="__codelineno-13-19" name="__codelineno-13-19" href="#__codelineno-13-19"></a><span class="w">    </span><span class="na">-D SEMA_ETH_SPI_MOSI</span><span class="o">=</span><span class="s">23</span>
+</span><span id="__span-13-20"><a id="__codelineno-13-20" name="__codelineno-13-20" href="#__codelineno-13-20"></a><span class="w">    </span><span class="na">-D SEMA_ETH_SPI_IRQ</span><span class="o">=</span><span class="s">4</span>
+</span><span id="__span-13-21"><a id="__codelineno-13-21" name="__codelineno-13-21" href="#__codelineno-13-21"></a><span class="w">    </span><span class="na">-D SEMA_ETH_SPI_RST</span><span class="o">=</span><span class="s">5</span>
+</span><span id="__span-13-22"><a id="__codelineno-13-22" name="__codelineno-13-22" href="#__codelineno-13-22"></a><span class="w">    </span><span class="na">-D SEMA_USE_LORA</span><span class="o">=</span><span class="s">1</span>
+</span><span id="__span-13-23"><a id="__codelineno-13-23" name="__codelineno-13-23" href="#__codelineno-13-23"></a><span class="w">    </span><span class="na">-D SEMA_USE_MODBUS</span><span class="o">=</span><span class="s">1</span>
+</span><span id="__span-13-24"><a id="__codelineno-13-24" name="__codelineno-13-24" href="#__codelineno-13-24"></a><span class="w">    </span><span class="na">-D SEMA_MODBUS_ISOLATED</span><span class="o">=</span><span class="s">1</span>
+</span><span id="__span-13-25"><a id="__codelineno-13-25" name="__codelineno-13-25" href="#__codelineno-13-25"></a><span class="w">    </span><span class="na">-D SEMA_USE_CAN</span><span class="o">=</span><span class="s">1</span>
+</span><span id="__span-13-26"><a id="__codelineno-13-26" name="__codelineno-13-26" href="#__codelineno-13-26"></a><span class="w">    </span><span class="na">-D SEMA_USE_ZIGBEE</span><span class="o">=</span><span class="s">1</span>
+</span><span id="__span-13-27"><a id="__codelineno-13-27" name="__codelineno-13-27" href="#__codelineno-13-27"></a><span class="w">    </span><span class="na">-D SEMA_USE_MESH_ESPNOW</span><span class="o">=</span><span class="s">1</span>
+</span><span id="__span-13-28"><a id="__codelineno-13-28" name="__codelineno-13-28" href="#__codelineno-13-28"></a><span class="w">    </span><span class="na">-D SEMA_PINS_FROM_FILE</span><span class="o">=</span><span class="s">0</span>
+</span></code></pre></div>
+<h3 id="155-flags-de-feature-granulares">15.5 Flags de feature granulares</h3>
+<div class="language-ini highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1">; Sensores específicos</span>
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="na">-D SEMA_USE_SENSOR_UV_ANALOG</span><span class="o">=</span><span class="s">1</span>
+</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="na">-D SEMA_USE_SENSOR_PCNT</span><span class="o">=</span><span class="s">1</span>
+</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="na">-D SEMA_USE_SENSOR_PMS5003</span><span class="o">=</span><span class="s">1</span>
+</span><span id="__span-14-5"><a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="na">-D SEMA_USE_SENSOR_MQ7</span><span class="o">=</span><span class="s">1</span>
+</span><span id="__span-14-6"><a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="na">-D SEMA_USE_SENSOR_WIND</span><span class="o">=</span><span class="s">1</span>
+</span><span id="__span-14-7"><a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="na">-D SEMA_USE_SENSOR_RAIN</span><span class="o">=</span><span class="s">1</span>
+</span><span id="__span-14-8"><a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>
+</span><span id="__span-14-9"><a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="c1">; Publicadores meteorológicos (activar según necesidad)</span>
+</span><span id="__span-14-10"><a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="na">-D SEMA_USE_WEATHER_WUNDERGROUND</span><span class="o">=</span><span class="s">1</span>
+</span><span id="__span-14-11"><a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="na">-D SEMA_USE_WEATHER_WINDY</span><span class="o">=</span><span class="s">1</span>
+</span><span id="__span-14-12"><a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a><span class="na">-D SEMA_USE_WEATHER_WEATHERCLOUD</span><span class="o">=</span><span class="s">1</span>
+</span><span id="__span-14-13"><a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a><span class="na">-D SEMA_USE_WEATHER_OPENWEATHERMAP</span><span class="o">=</span><span class="s">1</span>
+</span><span id="__span-14-14"><a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a><span class="na">-D SEMA_USE_WEATHER_THINGSPEAK</span><span class="o">=</span><span class="s">1</span>
+</span><span id="__span-14-15"><a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a><span class="na">-D SEMA_USE_WEATHER_BLYNK</span><span class="o">=</span><span class="s">1</span>
+</span><span id="__span-14-16"><a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a><span class="na">-D SEMA_USE_WEATHER_INFLUXDB</span><span class="o">=</span><span class="s">1</span>
+</span></code></pre></div>
+<hr />
 <h2 id="ver-tambien">Ver también</h2>
-<ul>
-<li><a href="../Sensores/">Sensores</a> · <a href="../Guia-de-pines/">Guía de pines</a> ·
-  <a href="../Actuadores-y-Salidas/">Actuadores y salidas</a> · <a href="../Materiales/">Materiales</a></li>
-<li><a href="../Buses-y-perifericos/">Buses y periféricos</a> ·
-  <a href="../Expansores-de-entrada-salida/">Expansores de entrada/salida</a> ·
-  <a href="../Compatibilidad/">Compatibilidad</a></li>
-<li><a href="../Energia-y-consumo/">Energía y consumo</a> · <a href="../Guia-de-inicio/">Guía de inicio</a></li>
-</ul>
 
 
 
@@ -11157,10 +11609,10 @@ libres (p. ej. SDA = 16, SCL = 17) y evitás LoRa/SD por SPI estándar, o pasás
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "navigation.path", "navigation.tracking", "toc.follow", "toc.integrate", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "header.autohide"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "navigation.path", "navigation.tracking", "toc.follow", "toc.integrate", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "header.autohide"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
       
         <script src="../../../javascripts/extra.js"></script>
       

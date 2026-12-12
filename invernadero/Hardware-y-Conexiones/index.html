@@ -29,7 +29,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
     
     
       
@@ -37,10 +37,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
       
       
 
@@ -726,6 +726,14 @@
       
         
       
+        
+      
+        
+      
+        
+      
+        
+      
     
     
     
@@ -1104,10 +1112,71 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-direcciones-i2c" class="md-nav__link">
+  <a href="#2-pools-de-expansores-v329-runtime-configurable" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Direcciones I²C
+        2. Pools de Expansores (v3.29+, runtime configurable)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Pools de Expansores (v3.29+, runtime configurable)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-mcp23017-i2c-pool-de-4-dispositivos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 MCP23017 (I²C) — Pool de 4 dispositivos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-mcp23s17-spi-pool-de-4-dispositivos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 MCP23S17 (SPI) — Pool de 4 dispositivos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-adc-externo-spii2c-pool-de-4-dispositivos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 ADC Externo (SPI/I²C) — Pool de 4 dispositivos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-74hc165-shift-in-spi-pool-de-4-dispositivos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 74HC165 (Shift-In SPI) — Pool de 4 dispositivos
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-direcciones-i2c" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Direcciones I²C
       
     </span>
   </a>
@@ -1659,6 +1728,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../OTA-Rollback/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OTA Rollback
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../Servidor-central/" class="md-nav__link">
         
   
@@ -1667,6 +1764,90 @@
     
   
     Servidor central
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Servidor-Central-Integracion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integración Servidor Central
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Modbus-Gateway/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modbus Gateway
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PinConfig-Runtime/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuración Pines Runtime
   
 
     
@@ -9642,7 +9823,187 @@ resistencias, capacitores, tensión, protecciones y estado seguro.</p>
 <blockquote>
 <p>Detalle editable de cada pin en <a href="../Guia-de-pines/">Guía de pines</a>.</p>
 </blockquote>
-<h2 id="2-direcciones-i2c">2. Direcciones I²C</h2>
+<h2 id="2-pools-de-expansores-v329-runtime-configurable">2. Pools de Expansores (v3.29+, runtime configurable)</h2>
+<p>El firmware soporta hasta <strong>4 dispositivos por pool</strong> (configurables en <code>/pins</code> o API <code>/api/v1/pins</code>), mapeando <strong>canales virtuales 32..95</strong> a dispositivo/pin del pool.</p>
+<h3 id="21-mcp23017-i2c-pool-de-4-dispositivos">2.1 MCP23017 (I²C) — Pool de 4 dispositivos</h3>
+<table>
+<thead>
+<tr>
+<th>Dispositivo</th>
+<th>Dirección I²C</th>
+<th>Canales Virtuales</th>
+<th>GPIOs (pins 0..15)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MCP23017 #0</td>
+<td>0x20 (configurable)</td>
+<td>32..47</td>
+<td>GPA0..7, GPB0..7</td>
+</tr>
+<tr>
+<td>MCP23017 #1</td>
+<td>0x21 (configurable)</td>
+<td>48..63</td>
+<td>GPA0..7, GPB0..7</td>
+</tr>
+<tr>
+<td>MCP23017 #2</td>
+<td>0x22 (configurable)</td>
+<td>64..79</td>
+<td>GPA0..7, GPB0..7</td>
+</tr>
+<tr>
+<td>MCP23017 #3</td>
+<td>0x23 (configurable)</td>
+<td>80..95</td>
+<td>GPA0..7, GPB0..7</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Uso:</strong> Entradas/salidas digitales, botones, LEDs, relés (via drivers)
+<strong>Direcciones por defecto:</strong> A0/A1/A2 → GND = 0x20, 0x21, 0x22, 0x23
+<strong>Pull-up I²C:</strong> 4,7 kΩ en SDA/SCL (una vez por bus)</p>
+<h3 id="22-mcp23s17-spi-pool-de-4-dispositivos">2.2 MCP23S17 (SPI) — Pool de 4 dispositivos</h3>
+<table>
+<thead>
+<tr>
+<th>Dispositivo</th>
+<th>CS GPIO</th>
+<th>Bus SPI</th>
+<th>Canales Virtuales</th>
+<th>GPIOs (pins 0..15)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MCP23S17 #0</td>
+<td>5 (configurable)</td>
+<td>0 (VSPI)</td>
+<td>32..47</td>
+<td>GPA0..7, GPB0..7</td>
+</tr>
+<tr>
+<td>MCP23S17 #1</td>
+<td>18 (configurable)</td>
+<td>0 (VSPI)</td>
+<td>48..63</td>
+<td>GPA0..7, GPB0..7</td>
+</tr>
+<tr>
+<td>MCP23S17 #2</td>
+<td>19 (configurable)</td>
+<td>0 (VSPI)</td>
+<td>64..79</td>
+<td>GPA0..7, GPB0..7</td>
+</tr>
+<tr>
+<td>MCP23S17 #3</td>
+<td>23 (configurable)</td>
+<td>0 (VSPI)</td>
+<td>80..95</td>
+<td>GPA0..7, GPB0..7</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Uso:</strong> Igual que MCP23017 pero por SPI (más rápido, menos pines I²C)
+<strong>CS único por dispositivo:</strong> Comparten bus SPI (SCK=18, MISO=19, MOSI=23)</p>
+<h3 id="23-adc-externo-spii2c-pool-de-4-dispositivos">2.3 ADC Externo (SPI/I²C) — Pool de 4 dispositivos</h3>
+<table>
+<thead>
+<tr>
+<th>Dispositivo</th>
+<th>Tipo</th>
+<th>Dirección/CS</th>
+<th>Canales Virtuales</th>
+<th>Canales ADC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ADC #0</td>
+<td>ADS1115 (I²C 0x48)</td>
+<td>0x48 (configurable)</td>
+<td>32..35</td>
+<td>AIN0..3</td>
+</tr>
+<tr>
+<td>ADC #1</td>
+<td>ADS1115 (I²C 0x49)</td>
+<td>0x49 (configurable)</td>
+<td>36..39</td>
+<td>AIN0..3</td>
+</tr>
+<tr>
+<td>ADC #2</td>
+<td>ADS1115 (I²C 0x4A)</td>
+<td>0x4A (configurable)</td>
+<td>40..43</td>
+<td>AIN0..3</td>
+</tr>
+<tr>
+<td>ADC #3</td>
+<td>ADS1115 (I²C 0x4B)</td>
+<td>0x4B (configurable)</td>
+<td>44..47</td>
+<td>AIN0..3</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Uso:</strong> Sensores analógicos (suelo, pH, EC, presión, nivel)
+<strong>Resolución:</strong> 16-bit, PGA configurable (±6.144V .. ±0.256V)</p>
+<h3 id="24-74hc165-shift-in-spi-pool-de-4-dispositivos">2.4 74HC165 (Shift-In SPI) — Pool de 4 dispositivos</h3>
+<table>
+<thead>
+<tr>
+<th>Dispositivo</th>
+<th>Data GPIO</th>
+<th>Clock GPIO</th>
+<th>Latch GPIO</th>
+<th>Canales Virtuales</th>
+<th>Entradas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HC165 #0</td>
+<td>19 (configurable)</td>
+<td>18 (configurable)</td>
+<td>17 (configurable)</td>
+<td>32..39</td>
+<td>8</td>
+</tr>
+<tr>
+<td>HC165 #1</td>
+<td>22 (configurable)</td>
+<td>18 (configurable)</td>
+<td>21 (configurable)</td>
+<td>40..47</td>
+<td>8</td>
+</tr>
+<tr>
+<td>HC165 #2</td>
+<td>25 (configurable)</td>
+<td>18 (configurable)</td>
+<td>26 (configurable)</td>
+<td>48..55</td>
+<td>8</td>
+</tr>
+<tr>
+<td>HC165 #3</td>
+<td>27 (configurable)</td>
+<td>18 (configurable)</td>
+<td>14 (configurable)</td>
+<td>56..63</td>
+<td>8</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Uso:</strong> Entradas digitales en cascada (botones, finales de carrera, sensores ON/OFF)
+<strong>Cascada:</strong> Múltiples 165 en serie usan mismo clock/latch, data en cadena</p>
+<hr />
+<h2 id="3-direcciones-i2c">3. Direcciones I²C</h2>
 <table>
 <thead>
 <tr>
@@ -10426,10 +10787,10 @@ Ver <a href="../Guia-de-pines/">Guía de pines</a> y <a href="../Materiales/">Ma
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "navigation.path", "navigation.tracking", "toc.follow", "toc.integrate", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "header.autohide"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado al portapapeles", "clipboard.copy": "Copiar al portapapeles", "search.result.more.one": "1 m\u00e1s en esta p\u00e1gina", "search.result.more.other": "# m\u00e1s en esta p\u00e1gina", "search.result.none": "No se encontraron documentos", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Teclee para comenzar b\u00fasqueda", "search.result.term.missing": "Falta", "select.version": "Seleccionar versi\u00f3n"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "navigation.path", "navigation.tracking", "toc.follow", "toc.integrate", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "header.autohide"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado al portapapeles", "clipboard.copy": "Copiar al portapapeles", "search.result.more.one": "1 m\u00e1s en esta p\u00e1gina", "search.result.more.other": "# m\u00e1s en esta p\u00e1gina", "search.result.none": "No se encontraron documentos", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Teclee para comenzar b\u00fasqueda", "search.result.term.missing": "Falta", "select.version": "Seleccionar versi\u00f3n"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
       
         <script src="../../javascripts/extra.js"></script>
       

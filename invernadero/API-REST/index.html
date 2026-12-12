@@ -29,7 +29,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
     
     
       
@@ -37,10 +37,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
       
       
 
@@ -655,6 +655,14 @@
   
     
     
+      
+        
+      
+        
+      
+        
+      
+        
       
         
       
@@ -1548,6 +1556,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../OTA-Rollback/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OTA Rollback
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../Servidor-central/" class="md-nav__link">
         
   
@@ -1556,6 +1592,90 @@
     
   
     Servidor central
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Servidor-Central-Integracion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integración Servidor Central
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Modbus-Gateway/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modbus Gateway
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PinConfig-Runtime/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuración Pines Runtime
   
 
     
@@ -9509,7 +9629,7 @@ bloqueados, <code>403</code>.</p>
 <h2 id="eventos-y-alarmas">Eventos y alarmas</h2>
 <p><code>GET /events</code> y <code>GET /alarms</code> devuelven un <strong>array plano</strong> de objetos con la
 misma forma:</p>
-<div class="language-json highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">[</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"t"</span><span class="p">:</span><span class="w"> </span><span class="mi">1730000000</span><span class="p">,</span><span class="w"> </span><span class="nt">"sev"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nt">"msg"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Tanque bajo"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">]</span>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">[</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;t&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1730000000</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;sev&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;msg&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Tanque bajo&quot;</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">]</span>
 </span></code></pre></div>
 <ul>
 <li><code>t</code>: epoch en <strong>segundos</strong> (<code>time(nullptr)</code>). No son milisegundos ni uptime.</li>
@@ -9572,7 +9692,7 @@ con <code>ts</code> = <code>millis()</code> — uptime en ms).</p>
 </table>
 <h2 id="control-de-actuadores">Control de actuadores</h2>
 <div class="language-http highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="err">POST /api/v1/actuators</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="err">{"role":"pump","index":0,"output":100}</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="err">{&quot;role&quot;:&quot;pump&quot;,&quot;index&quot;:0,&quot;output&quot;:100}</span>
 </span></code></pre></div>
 <p>Roles: <code>pump</code>, <code>valve</code>, <code>fan</code>, <code>extractor</code>, <code>heater</code>, <code>humidifier</code>, <code>light</code>,
 <code>roof</code>, <code>window</code>, <code>shade</code>, <code>alarm</code>. <code>output</code> en % (0..100).</p>
@@ -9657,12 +9777,12 @@ con <code>ts</code> = <code>millis()</code> — uptime en ms).</p>
 </table>
 <p><strong>Ejemplo — leer y escribir pines:</strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>curl<span class="w"> </span>http://192.168.1.50/api/v1/pins
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># {"locked":0,"pins":{"i2c_sda":21,...}}</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># {&quot;locked&quot;:0,&quot;pins&quot;:{&quot;i2c_sda&quot;:21,...}}</span>
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
 </span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>curl<span class="w"> </span>-X<span class="w"> </span>PUT<span class="w"> </span>http://192.168.1.50/api/v1/pins<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer &lt;token&gt;"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"i2c_sda":21,"i2c_scl":22,"onewire":4}'</span>
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># {"ok":true,"restart":true}</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer &lt;token&gt;&quot;</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Content-Type: application/json&quot;</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;i2c_sda&quot;:21,&quot;i2c_scl&quot;:22,&quot;onewire&quot;:4}&#39;</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># {&quot;ok&quot;:true,&quot;restart&quot;:true}</span>
 </span></code></pre></div>
 <h2 id="rs485-modbus">RS485 / Modbus</h2>
 <table>
@@ -9780,6 +9900,31 @@ con <code>ts</code> = <code>millis()</code> — uptime en ms).</p>
 <td><code>/firmware</code></td>
 <td>Manifest/versión de firmware</td>
 </tr>
+<tr>
+<td>POST</td>
+<td><code>/ota/rollback</code></td>
+<td>Rollback a la partición anterior (protegido)</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/ota/check</code></td>
+<td>Verifica actualizaciones en GitHub/releases</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/ota/download?url=&amp;sha256=</code></td>
+<td>Descarga firmware binario con Range support</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/ota/status</code></td>
+<td>Estado de particiones OTA (running/next/otadata)</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/firmware</code></td>
+<td>Manifest/versión de firmware</td>
+</tr>
 </tbody>
 </table>
 <h2 id="seguridad">Seguridad</h2>
@@ -9833,6 +9978,16 @@ con <code>ts</code> = <code>millis()</code> — uptime en ms).</p>
 <td>GET</td>
 <td><code>/pins</code></td>
 <td>Formulario de configuración de pines (se deshabilita si <code>GH_PINS_LOCKED=1</code>)</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/ota</code></td>
+<td>Gestión de actualizaciones OTA</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/login</code></td>
+<td>Página de inicio de sesión</td>
 </tr>
 </tbody>
 </table>
@@ -10017,10 +10172,10 @@ con <code>ts</code> = <code>millis()</code> — uptime en ms).</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "navigation.path", "navigation.tracking", "toc.follow", "toc.integrate", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "header.autohide"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado al portapapeles", "clipboard.copy": "Copiar al portapapeles", "search.result.more.one": "1 m\u00e1s en esta p\u00e1gina", "search.result.more.other": "# m\u00e1s en esta p\u00e1gina", "search.result.none": "No se encontraron documentos", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Teclee para comenzar b\u00fasqueda", "search.result.term.missing": "Falta", "select.version": "Seleccionar versi\u00f3n"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "navigation.path", "navigation.tracking", "toc.follow", "toc.integrate", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "header.autohide"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado al portapapeles", "clipboard.copy": "Copiar al portapapeles", "search.result.more.one": "1 m\u00e1s en esta p\u00e1gina", "search.result.more.other": "# m\u00e1s en esta p\u00e1gina", "search.result.none": "No se encontraron documentos", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Teclee para comenzar b\u00fasqueda", "search.result.term.missing": "Falta", "select.version": "Seleccionar versi\u00f3n"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
       
         <script src="../../javascripts/extra.js"></script>
       

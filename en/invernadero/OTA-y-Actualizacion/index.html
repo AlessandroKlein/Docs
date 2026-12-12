@@ -18,7 +18,7 @@
         <link rel="prev" href="../Estacion-meteorologica/">
       
       
-        <link rel="next" href="../Servidor-central/">
+        <link rel="next" href="../OTA-Rollback/">
       
       
         
@@ -29,7 +29,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
     
     
       
@@ -37,10 +37,10 @@
       
     
     
-      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
       
         
-        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
       
       
 
@@ -655,6 +655,14 @@
   
     
     
+      
+        
+      
+        
+      
+        
+      
+        
       
         
       
@@ -1453,6 +1461,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="5. Proceso de rollback">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-rollback-manual-via-ui" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 Rollback manual vía UI
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-rollback-automatico-en-fallo-de-arranque" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 Rollback automático en fallo de arranque
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1468,6 +1504,89 @@
       
         <li class="md-nav__item">
   <a href="#7-ota-por-ethernet-w5500-resuelto-en-v3160" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. OTA por Ethernet (W5500) — resuelto en v3.16.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-nuevos-endpoints-ota-v3300" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Nuevos endpoints OTA (v3.30.0+)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8. Nuevos endpoints OTA (v3.30.0+)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#81-verificar-actualizaciones-otacheck" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.1 Verificar actualizaciones (/ota/check)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#82-descargar-firmware-otadownload" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.2 Descargar firmware (/ota/download)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#83-estado-de-particiones-otastatus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.3 Estado de particiones (/ota/status)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-ui-web-para-ota" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. UI Web para OTA
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-ota-desde-el-servidor-central_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. OTA desde el servidor central
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-ota-por-ethernet-w5500-resuelto-en-v3160_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         7. OTA por Ethernet (W5500) — resuelto en v3.16.0
@@ -1493,6 +1612,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../OTA-Rollback/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OTA Rollback
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../Servidor-central/" class="md-nav__link">
         
   
@@ -1501,6 +1648,90 @@
     
   
     Servidor central
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Servidor-Central-Integracion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integración Servidor Central
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Modbus-Gateway/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modbus Gateway
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PinConfig-Runtime/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuración Pines Runtime
   
 
     
@@ -9432,13 +9663,13 @@
 <h2 id="3-manifest-de-firmware">3. Manifest de firmware</h2>
 <p><code>firmware_manifest.json</code> (alojado en GitHub):</p>
 <div class="language-json highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">"project"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Invernadero"</span><span class="p">,</span>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">"channel"</span><span class="p">:</span><span class="w"> </span><span class="s2">"stable"</span><span class="p">,</span>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"3.29.0"</span><span class="p">,</span>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="nt">"firmware_url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://.../firmware.bin"</span><span class="p">,</span>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="nt">"sha256"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">,</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="nt">"hardware_profile"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ESP32-GH-V1"</span><span class="p">,</span>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span><span class="nt">"config_schema"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">&quot;project&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Invernadero&quot;</span><span class="p">,</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">&quot;channel&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;stable&quot;</span><span class="p">,</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">&quot;version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;3.29.0&quot;</span><span class="p">,</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="nt">&quot;firmware_url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://.../firmware.bin&quot;</span><span class="p">,</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="nt">&quot;sha256&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;...&quot;</span><span class="p">,</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="nt">&quot;hardware_profile&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ESP32-GH-V1&quot;</span><span class="p">,</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span><span class="nt">&quot;config_schema&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span>
 </span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="p">}</span>
 </span></code></pre></div>
 <h2 id="4-canales">4. Canales</h2>
@@ -9447,6 +9678,15 @@
 <div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Descarga → Verificación SHA-256 → Instalación → Reinicio →
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Boot de prueba → Health Check → OK=CONFIRMAR / ERROR=ROLLBACK
 </span></code></pre></div>
+<h3 id="51-rollback-manual-via-ui">5.1 Rollback manual vía UI</h3>
+<p>Desde la página <strong>OTA</strong> (<code>/ota</code> o <code>/api/v1/ota/status</code>):
+1. El botón "Rollback" abre un modal de confirmación.
+2. Al confirmar: <code>POST /api/v1/ota/rollback</code> → <code>esp_ota_set_boot_partition(next)</code> → reinicio.
+3. El dispositivo arranca en la partición anterior.</p>
+<h3 id="52-rollback-automatico-en-fallo-de-arranque">5.2 Rollback automático en fallo de arranque</h3>
+<p>Si el firmware nuevo falla 3 veces consecutivas en el health check (configurable), el
+watchdog o el health monitor disparan el rollback automático marcando la partición
+actual como inválida y reiniciando.</p>
 <h2 id="6-ota-desde-el-servidor-central">6. OTA desde el servidor central</h2>
 <ol>
 <li>Subir <code>.bin</code> (<code>POST /api/v1/firmware/upload</code>), calcula SHA-256.</li>
@@ -9454,6 +9694,125 @@
 <li>El ESP32 descarga, verifica SHA-256 e instala sin perder NVS ni SPIFFS.</li>
 </ol>
 <h2 id="7-ota-por-ethernet-w5500-resuelto-en-v3160">7. OTA por Ethernet (W5500) — resuelto en v3.16.0</h2>
+<table>
+<thead>
+<tr>
+<th>Caso</th>
+<th>Implementación</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HTTP sobre WiFi</td>
+<td>GET manual sobre <code>Client*</code></td>
+<td>✅</td>
+</tr>
+<tr>
+<td>HTTP sobre Ethernet (W5500)</td>
+<td>GET manual sobre <code>Client*</code></td>
+<td>✅ v3.16.0</td>
+</tr>
+<tr>
+<td>HTTPS sobre WiFi</td>
+<td><code>HTTPClient</code> + <code>WiFiClientSecure</code></td>
+<td>✅</td>
+</tr>
+<tr>
+<td>HTTPS sobre Ethernet</td>
+<td>requiere TLS (W5500lwIP / ETH nativo)</td>
+<td>❌ pendiente</td>
+</tr>
+</tbody>
+</table>
+<p>Soporta <code>Content-Length</code> y <code>Transfer-Encoding: chunked</code> (necesario para servidores
+como GitHub/S3).</p>
+<blockquote>
+<p>El bloqueo histórico era solo de <code>HTTPClient</code> (acepta únicamente <code>WiFiClient</code>),
+no de <code>Update</code>. Ver <code>docs/MEJORAS.md</code> §10.</p>
+</blockquote>
+<h2 id="8-nuevos-endpoints-ota-v3300">8. Nuevos endpoints OTA (v3.30.0+)</h2>
+<table>
+<thead>
+<tr>
+<th>Endpoint</th>
+<th>Método</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/api/v1/ota/rollback</code></td>
+<td>POST</td>
+<td>Rollback a partición anterior (requiere auth)</td>
+</tr>
+<tr>
+<td><code>/api/v1/ota/check</code></td>
+<td>GET</td>
+<td>Verifica actualizaciones en GitHub/releases o URL configurada (<code>otaCheckUrl</code>)</td>
+</tr>
+<tr>
+<td><code>/api/v1/ota/download</code></td>
+<td>GET</td>
+<td>Stream firmware binario con soporte <code>Range</code> (resume)</td>
+</tr>
+<tr>
+<td><code>/api/v1/ota/status</code></td>
+<td>GET</td>
+<td>Info de particiones: running/next/otadata con estados (valid/pending/invalid)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="81-verificar-actualizaciones-otacheck">8.1 Verificar actualizaciones (<code>/ota/check</code>)</h3>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>curl<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;X-Auth-Token: &lt;token&gt;&quot;</span><span class="w"> </span>http://&lt;IP&gt;/api/v1/ota/check
+</span></code></pre></div>
+<p>Respuesta:
+<div class="language-json highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">{</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">&quot;current_version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;3.29.0&quot;</span><span class="p">,</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="nt">&quot;latest_version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;3.30.0&quot;</span><span class="p">,</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="nt">&quot;update_available&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span><span class="nt">&quot;firmware_url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://github.com/.../firmware.bin&quot;</span><span class="p">,</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span><span class="nt">&quot;release_notes&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Novedades...&quot;</span><span class="p">,</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span><span class="nt">&quot;published_at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-01T12:00:00Z&quot;</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="p">}</span>
+</span></code></pre></div></p>
+<p>URL configurable en <code>SystemConfig.otaCheckUrl</code> (default: GitHub releases API).</p>
+<h3 id="82-descargar-firmware-otadownload">8.2 Descargar firmware (<code>/ota/download</code>)</h3>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>curl<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;X-Auth-Token: &lt;token&gt;&quot;</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="s2">&quot;http://&lt;IP&gt;/api/v1/ota/download?url=https://.../firmware.bin&amp;sha256=abc123...&quot;</span>
+</span></code></pre></div>
+<ul>
+<li>Soporte <code>Range</code> header para descargas reanudables.</li>
+<li>Verificación SHA-256 opcional pero recomendada.</li>
+</ul>
+<h3 id="83-estado-de-particiones-otastatus">8.3 Estado de particiones (<code>/ota/status</code>)</h3>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>curl<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;X-Auth-Token: &lt;token&gt;&quot;</span><span class="w"> </span>http://&lt;IP&gt;/api/v1/ota/status
+</span></code></pre></div>
+<p>Respuesta:
+<div class="language-json highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="p">{</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="nt">&quot;running&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;app0&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;address&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="err">x</span><span class="mi">10000</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;size&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">6553600</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;state&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;valid&quot;</span><span class="w"> </span><span class="p">},</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="nt">&quot;next_update&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;label&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;app1&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;address&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="err">x</span><span class="mi">650000</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;size&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">6553600</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;state&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;pending_verify&quot;</span><span class="w"> </span><span class="p">},</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span><span class="nt">&quot;otadata&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;address&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="err">xE</span><span class="mi">000</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;size&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">8192</span><span class="w"> </span><span class="p">},</span>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span><span class="nt">&quot;current_version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;3.29.0&quot;</span>
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="p">}</span>
+</span></code></pre></div></p>
+<p>Estados: <code>new</code>, <code>pending_verify</code>, <code>valid</code>, <code>invalid</code>, <code>aborted</code>, <code>undefined</code>.</p>
+<h2 id="9-ui-web-para-ota">9. UI Web para OTA</h2>
+<p>La página <code>/ota</code> incluye:
+- Versión actual y canal
+- Estado de particiones (visual)
+- Botón "Verificar actualizaciones" → consulta GitHub
+- Botón "Descargar e instalar" → progreso streaming
+- Botón "Rollback" con confirmación modal
+- Notas de la versión disponible</p>
+<p>Accesible también en modo AP (<code>192.168.4.1/ota</code>).</p>
+<h2 id="6-ota-desde-el-servidor-central_1">6. OTA desde el servidor central</h2>
+<ol>
+<li>Subir <code>.bin</code> (<code>POST /api/v1/firmware/upload</code>), calcula SHA-256.</li>
+<li>Actualizar (<code>POST /api/v1/devices/{id}/ota</code>) → comando MQTT.</li>
+<li>El ESP32 descarga, verifica SHA-256 e instala sin perder NVS ni SPIFFS.</li>
+</ol>
+<h2 id="7-ota-por-ethernet-w5500-resuelto-en-v3160_1">7. OTA por Ethernet (W5500) — resuelto en v3.16.0</h2>
 <p><code>Update.h</code> es <strong>agnóstico al origen del stream</strong>: recibe bytes por
 <code>Update.write()</code> desde cualquier <code>Client</code>. Por eso <code>OtaManager::applyFromUrl()</code>
 hace un <strong>GET HTTP manual</strong> sobre el <code>Client*</code> activo (WiFi <strong>o</strong> <code>EthernetClient</code>)
@@ -9552,13 +9911,13 @@ no de <code>Update</code>. Ver <code>docs/MEJORAS.md</code> §10.</p>
         
         
           
-          <a href="../Servidor-central/" class="md-footer__link md-footer__link--next" aria-label="Next: Servidor central">
+          <a href="../OTA-Rollback/" class="md-footer__link md-footer__link--next" aria-label="Next: OTA Rollback">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Servidor central
+                OTA Rollback
               </div>
             </div>
             <div class="md-footer__button md-icon">
@@ -9674,10 +10033,10 @@ no de <code>Update</code>. Ver <code>docs/MEJORAS.md</code> §10.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "navigation.path", "navigation.tracking", "toc.follow", "toc.integrate", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "header.autohide"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "navigation.path", "navigation.tracking", "toc.follow", "toc.integrate", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "header.autohide"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
       
         <script src="../../../javascripts/extra.js"></script>
       

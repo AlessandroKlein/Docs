@@ -29,7 +29,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
     
     
       
@@ -37,10 +37,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
       
       
 
@@ -655,6 +655,14 @@
   
     
     
+      
+        
+      
+        
+      
+        
+      
+        
       
         
       
@@ -1377,6 +1385,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#interfaz-de-red-wifi-o-ethernet_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Interfaz de red (WiFi o Ethernet)
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1394,10 +1413,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#9-actuadores-actuators" class="md-nav__link">
+  <a href="#9-catalogos-runtime-nvs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        9. Actuadores (actuators)
+        9. Catálogos runtime (NVS)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-actuadores-actuators" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Actuadores (actuators)
       
     </span>
   </a>
@@ -1543,6 +1573,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../OTA-Rollback/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OTA Rollback
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../Servidor-central/" class="md-nav__link">
         
   
@@ -1551,6 +1609,90 @@
     
   
     Servidor central
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Servidor-Central-Integracion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integración Servidor Central
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Modbus-Gateway/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modbus Gateway
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PinConfig-Runtime/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuración Pines Runtime
   
 
     
@@ -9622,8 +9764,40 @@
 <p><code>ssid</code>, <code>pass</code>, <code>hostname</code>, <code>ap_ssid</code>, <code>ap_pass</code>, <code>mqtt_host</code>, <code>mqtt_port</code> (1883),
 <code>mqtt_user</code>, <code>mqtt_pass</code>, <code>ntp</code>, <code>tz</code> (-3), <code>timezone</code>, <code>dns1</code> (8.8.8.8),
 <code>dns2</code> (1.1.1.1), <code>central_managed</code>, <code>central_url</code>, <code>central_port</code>, <code>central_token</code>,
-<code>rs485_baud</code> (9600), <code>rs485_parity</code> (0), <code>rs485_stop</code> (1).</p>
+<code>ota_check_url</code> (GitHub releases API), <code>rs485_baud</code> (9600), <code>rs485_parity</code> (0), <code>rs485_stop</code> (1).</p>
 <h3 id="interfaz-de-red-wifi-o-ethernet">Interfaz de red (WiFi o Ethernet)</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Default</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>net_interface</code></td>
+<td><code>wifi</code></td>
+<td><code>wifi</code> | <code>ethernet</code> (W5500)</td>
+</tr>
+<tr>
+<td><code>eth_cs</code></td>
+<td>5</td>
+<td>pin CS del W5500</td>
+</tr>
+<tr>
+<td><code>eth_dhcp</code></td>
+<td>true</td>
+<td>DHCP o IP estática</td>
+</tr>
+<tr>
+<td><code>eth_ip</code> / <code>eth_gateway</code> / <code>eth_mask</code> / <code>eth_dns</code></td>
+<td>""</td>
+<td>IP estática</td>
+</tr>
+</tbody>
+</table>
+<h3 id="interfaz-de-red-wifi-o-ethernet_1">Interfaz de red (WiFi o Ethernet)</h3>
 <table>
 <thead>
 <tr>
@@ -9658,7 +9832,50 @@
 <h2 id="8-sensores-habilitados-sensors">8. Sensores habilitados (<code>sensors</code>)</h2>
 <p><code>sht31</code>, <code>ds18b20</code>, <code>soil</code>, <code>light</code>, <code>co2</code>, <code>rain</code>, <code>wind</code>, <code>tank</code>, <code>flow</code>, <code>ph</code>,
 <code>ec</code>, <code>exterior</code> (bool). Default: <code>sht31/ds18b20/soil/light/tank/flow=true</code>.</p>
-<h2 id="9-actuadores-actuators">9. Actuadores (<code>actuators</code>)</h2>
+<h2 id="9-catalogos-runtime-nvs">9. Catálogos runtime (NVS)</h2>
+<table>
+<thead>
+<tr>
+<th>Catálogo</th>
+<th>Clave NVS</th>
+<th>Endpoint</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pines</td>
+<td><code>ghpins</code></td>
+<td><code>/api/v1/pins</code></td>
+<td>Mapeo GPIO, pools MCP23017/23S17/ADC/HC165</td>
+</tr>
+<tr>
+<td>Sensores</td>
+<td><code>ghsensors</code></td>
+<td><code>/api/v1/sensors/catalog</code></td>
+<td>enabled, address, zone, bus_index, interval</td>
+</tr>
+<tr>
+<td>Hardware</td>
+<td><code>ghhw</code></td>
+<td><code>/api/v1/hardware</code></td>
+<td>Expansores: HC595, HC165, MCP23017, MCP23S17, ADC</td>
+</tr>
+<tr>
+<td>Actuadores</td>
+<td><code>ghactuators</code></td>
+<td><code>/api/v1/actuators/catalog</code></td>
+<td>enabled, channel, zone, kind, safe_state</td>
+</tr>
+<tr>
+<td>Modbus</td>
+<td><code>ghmodbus</code></td>
+<td><code>/api/v1/modbus/profiles</code></td>
+<td>Perfiles e instancias gateway RS485</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-actuadores-actuators">10. Actuadores (<code>actuators</code>)</h2>
 <p><code>pump</code> (bool), <code>valves</code> (4), <code>fans</code> (2), <code>extractors</code> (1), <code>lights</code> (1),
 <code>heater</code>/<code>humidifier</code>/<code>roof</code>/<code>window</code>/<code>shade</code> (bool, <code>false</code>).</p>
 <h2 id="10-zonas-zones">10. Zonas (<code>zones</code>)</h2>
@@ -9842,10 +10059,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "navigation.path", "navigation.tracking", "toc.follow", "toc.integrate", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "header.autohide"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado al portapapeles", "clipboard.copy": "Copiar al portapapeles", "search.result.more.one": "1 m\u00e1s en esta p\u00e1gina", "search.result.more.other": "# m\u00e1s en esta p\u00e1gina", "search.result.none": "No se encontraron documentos", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Teclee para comenzar b\u00fasqueda", "search.result.term.missing": "Falta", "select.version": "Seleccionar versi\u00f3n"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "navigation.path", "navigation.tracking", "toc.follow", "toc.integrate", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "header.autohide"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado al portapapeles", "clipboard.copy": "Copiar al portapapeles", "search.result.more.one": "1 m\u00e1s en esta p\u00e1gina", "search.result.more.other": "# m\u00e1s en esta p\u00e1gina", "search.result.none": "No se encontraron documentos", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Teclee para comenzar b\u00fasqueda", "search.result.term.missing": "Falta", "select.version": "Seleccionar versi\u00f3n"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
       
         <script src="../../javascripts/extra.js"></script>
       

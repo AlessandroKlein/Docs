@@ -29,7 +29,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
     
     
       
@@ -37,10 +37,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
       
       
 
@@ -726,6 +726,14 @@
       
         
       
+        
+      
+        
+      
+        
+      
+        
+      
     
     
     
@@ -1081,6 +1089,17 @@
     <span class="md-ellipsis">
       
         Notas de compatibilidad
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tabla-de-particiones-por-target" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tabla de particiones por target
       
     </span>
   </a>
@@ -1510,6 +1529,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../OTA-Rollback/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OTA Rollback
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../Servidor-central/" class="md-nav__link">
         
   
@@ -1518,6 +1565,90 @@
     
   
     Servidor central
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Servidor-Central-Integracion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integración Servidor Central
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Modbus-Gateway/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modbus Gateway
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PinConfig-Runtime/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuración Pines Runtime
   
 
     
@@ -9424,6 +9555,7 @@ con el firmware.</p>
 <th>CAN/TWAI</th>
 <th>Temp. interna</th>
 <th>Flash típica</th>
+<th>PSRAM</th>
 </tr>
 </thead>
 <tbody>
@@ -9436,6 +9568,7 @@ con el firmware.</p>
 <td>✅</td>
 <td>✅</td>
 <td>4–16 MB</td>
+<td>—</td>
 </tr>
 <tr>
 <td><code>esp32-s3-devkitc-1</code></td>
@@ -9446,6 +9579,18 @@ con el firmware.</p>
 <td>✅</td>
 <td>✅</td>
 <td>8–16 MB</td>
+<td>8 MB (opcional)</td>
+</tr>
+<tr>
+<td><code>esp32-s3r8</code></td>
+<td>ESP32-S3R8</td>
+<td>2</td>
+<td>240 MHz</td>
+<td>802.11 b/g/n + BLE</td>
+<td>✅</td>
+<td>✅</td>
+<td>16 MB</td>
+<td>8 MB</td>
 </tr>
 <tr>
 <td><code>esp32-s2-saola-1</code></td>
@@ -9456,6 +9601,7 @@ con el firmware.</p>
 <td>✅</td>
 <td>❌</td>
 <td>4 MB</td>
+<td>—</td>
 </tr>
 <tr>
 <td><code>esp32-c3-devkitm-1</code></td>
@@ -9466,6 +9612,7 @@ con el firmware.</p>
 <td>❌</td>
 <td>✅</td>
 <td>4 MB</td>
+<td>—</td>
 </tr>
 <tr>
 <td><code>esp32-c6-devkitc-1</code></td>
@@ -9476,6 +9623,40 @@ con el firmware.</p>
 <td>❌</td>
 <td>✅</td>
 <td>8 MB</td>
+<td>320 KB</td>
+</tr>
+<tr>
+<td><code>esp32-h2-devkitm-1</code></td>
+<td>ESP32-H2</td>
+<td>1</td>
+<td>96 MHz (RISC-V)</td>
+<td>—</td>
+<td>❌</td>
+<td>✅</td>
+<td>4 MB</td>
+<td>320 KB</td>
+</tr>
+<tr>
+<td><code>esp32-p4-function-ev-board</code></td>
+<td>ESP32-P4</td>
+<td>2</td>
+<td>360 MHz</td>
+<td>WiFi 6 + BLE</td>
+<td>✅</td>
+<td>✅</td>
+<td>16–32 MB (ext.)</td>
+<td>16–32 MB</td>
+</tr>
+<tr>
+<td><code>esp32-c61-devkitc-1</code></td>
+<td>ESP32-C61</td>
+<td>1</td>
+<td>160 MHz (RISC-V)</td>
+<td>WiFi 6 + BLE + 802.15.4</td>
+<td>❌</td>
+<td>✅</td>
+<td>4–8 MB</td>
+<td>320 KB</td>
 </tr>
 <tr>
 <td>ESP32-C5 (cuando el core lo exponga)</td>
@@ -9486,21 +9667,87 @@ con el firmware.</p>
 <td>❌</td>
 <td>✅</td>
 <td>—</td>
+<td>—</td>
 </tr>
 </tbody>
 </table>
 <h3 id="notas-de-compatibilidad">Notas de compatibilidad</h3>
 <ul>
-<li><strong>CAN/TWAI</strong> solo existe en ESP32, ESP32-S2 y ESP32-S3. En C3/C5/C6 el driver
+<li><strong>CAN/TWAI</strong> solo existe en ESP32, ESP32-S2, ESP32-S3 y ESP32-P4. En C3/C5/C6/H2 el driver
   queda inerte (<code>GH_HAS_TWAI=0</code>).</li>
 <li><strong>Sensor interno de temperatura</strong> no existe en ESP32-S2; en los demás se usa
   solo como diagnóstico del silicio (nunca como medición ambiental).</li>
 <li><strong>UART/RS485</strong>: los pines por defecto (16/17/14) son de la ESP32 clásica; en
-  S2/S3/C3/C6 los pines deben reasignarse según el mapeo de cada placa.</li>
-<li><strong>Flash</strong>: el firmware completo (~1,25 MB) solo entra en particiones de 8 MB o
-  16 MB. Los módulos de 4 MB (S2/C3 devkit) requieren recortar funciones o usar
-  N8/N16.</li>
+  S2/S3/C3/C6/H2/P4 los pines deben reasignarse según el mapeo de cada placa.</li>
+<li><strong>Flash</strong>: el firmware completo (~1,5 MB con minificación gzip) entra en particiones
+  de 8 MB o mayores. Los módulos de 4 MB requieren recortar funciones o usar N8/N16.</li>
+<li><strong>PSRAM</strong>: ESP32-S3R8 (8 MB), ESP32-P4 (16–32 MB), ESP32-C6/H2/C61 (320 KB) requieren
+  <code>BOARD_HAS_PSRAM</code> y <code>PSRAM_SIZE</code> en build_flags.</li>
+<li><strong>Thread/Matter</strong>: ESP32-H2 y ESP32-C61 tienen radio 802.15.4 nativa para Thread/Matter.</li>
 </ul>
+<h3 id="tabla-de-particiones-por-target">Tabla de particiones por target</h3>
+<table>
+<thead>
+<tr>
+<th>Target</th>
+<th>Flash</th>
+<th>Particiones</th>
+<th>app0/app1</th>
+<th>SPIFFS</th>
+<th>coredump</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ESP32 (4 MB)</td>
+<td>4 MB</td>
+<td><code>default.csv</code></td>
+<td>1.25 MB</td>
+<td>1.375 MB</td>
+<td>64 KB</td>
+</tr>
+<tr>
+<td>ESP32 (8 MB)</td>
+<td>8 MB</td>
+<td><code>default_8MB.csv</code></td>
+<td>3.19 MB</td>
+<td>1.5 MB</td>
+<td>64 KB</td>
+</tr>
+<tr>
+<td>ESP32-S3R8</td>
+<td>16 MB</td>
+<td><code>default_16MB.csv</code></td>
+<td>6.25 MB</td>
+<td>3.375 MB</td>
+<td>64 KB</td>
+</tr>
+<tr>
+<td>ESP32-P4</td>
+<td>32 MB</td>
+<td><code>default_32MB.csv</code></td>
+<td>15 MB</td>
+<td>3 MB</td>
+<td>960 KB</td>
+</tr>
+<tr>
+<td>ESP32-H2</td>
+<td>4 MB</td>
+<td><code>default.csv</code></td>
+<td>1.25 MB</td>
+<td>1.375 MB</td>
+<td>64 KB</td>
+</tr>
+<tr>
+<td>ESP32-C61</td>
+<td>8 MB</td>
+<td><code>default_8MB.csv</code></td>
+<td>3.19 MB</td>
+<td>1.5 MB</td>
+<td>64 KB</td>
+</tr>
+</tbody>
+</table>
 <h2 id="2-buses-soportados">2. Buses soportados</h2>
 <table>
 <thead>
@@ -9944,10 +10191,10 @@ dedicado.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "navigation.path", "navigation.tracking", "toc.follow", "toc.integrate", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "header.autohide"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado al portapapeles", "clipboard.copy": "Copiar al portapapeles", "search.result.more.one": "1 m\u00e1s en esta p\u00e1gina", "search.result.more.other": "# m\u00e1s en esta p\u00e1gina", "search.result.none": "No se encontraron documentos", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Teclee para comenzar b\u00fasqueda", "search.result.term.missing": "Falta", "select.version": "Seleccionar versi\u00f3n"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.indexes", "navigation.top", "navigation.footer", "navigation.path", "navigation.tracking", "toc.follow", "toc.integrate", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "header.autohide"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado al portapapeles", "clipboard.copy": "Copiar al portapapeles", "search.result.more.one": "1 m\u00e1s en esta p\u00e1gina", "search.result.more.other": "# m\u00e1s en esta p\u00e1gina", "search.result.none": "No se encontraron documentos", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Teclee para comenzar b\u00fasqueda", "search.result.term.missing": "Falta", "select.version": "Seleccionar versi\u00f3n"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
       
         <script src="../../javascripts/extra.js"></script>
       
