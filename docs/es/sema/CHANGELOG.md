@@ -6,6 +6,38 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 Ver también [`docs/VERSIONADO.md`](docs/VERSIONADO.md).
 
+## [1.116.0] - 2026-12-13
+
+### Added
+
+- **Configuración maestra unificada (`config_master.h`)**: Archivo único para pines, direcciones I²C, feature flags y validaciones compile-time. Validaciones de colisión de pines y direcciones I²C con `static_assert` que fallan en compilación si hay conflictos. Template `config_master.h.template` en ESP32-Base para que proyectos consumidores (Invernadero, etc.) copien y adapten.
+- **SensorFactory universal en ESP32-Base**: Patrón `base::SensorFactoryBase<DomainFactory>` + interfaz `base::IDomainSensorFactory` con catálogo de modelos, validación de specs individuales y de grupos mutuamente excluyentes (BME280/BMP280, SHT31/SHT40, AHT10/AHT20). SEMA implementa `SemaSensorFactory` con catálogo dinámico para web.
+- **IForecast interface en ESP32-Base**: Interfaz genérica `base::IForecast` con 9 magnitudes (temperature, humidity, pressure, wind_speed, wind_direction, rain, co2, pm25, pm10), persistencia NVS opcional, hook `periodicHourly` en `SemaCore` para guardado automático.
+- **ForecastEngine mejorado en SEMA**: 9 magnitudes, modelos específicos por magnitud (tendencia + diurno + residual AR(1) para temp/hum/pressure, persistencia + Weibull para viento, media circular para dirección, decaimiento estacional 6h para lluvia), confianza bayesiana basada en varianza residual, persistencia NVS.
+- **DerivedCalculator extensiones**: Nuevas magnitudes derivadas: `absolute_humidity` (g/m³), `mixing_ratio` (g/kg), `enthalpy` (kJ/kg), `humidex`, `thi`, `apparent_temperature` (Steadman), `uvi` desde VEML6075 (UVA/UVB). Propagación de `Quality` de entradas a derivadas. Fix crítico en `rain_accumulated` (acumula solo incremento, no valor total). `convertUnit` completado para todas las magnitudes (light→fc, solar_radiation→BTU/ft²/h, absolute_humidity→gr/ft³, mixing_ratio→gr/lb, enthalpy→BTU/lb, lightning_distance→mi, etc.).
+- **Validación compile-time de sensores mutuamente excluyentes**: `SemaSensorFactory::validateSensorGroup()` detecta BME280+BMP280, SHT31+SHT40, AHT10+AHT20 y colisiones I²C en configuración completa.
+- **Script de validación pre-build**: `scripts/validate_config_master.py` en ESP32-Base integrable en `platformio.ini` via `extra_scripts = pre:scripts/validate_config_master.py`.
+
+### Changed
+
+- **HwProfile.hpp simplificado**: Pines y flags mapeados desde `config_master.h`; código hardcodeado eliminado. Origen de pines único (`config_master.h`).
+- **ESP32-Base v0.12.0**: `config_master.h.template`, `SensorFactory.hpp`, `IForecast.hpp`, `core_hooks.h` (hook `getForecast`, `periodicHourly`), `validate_config_master.py`, `SemaCore` storage accessor, `scheduler` hourly task.
+- **catálogo web dinámico**: `sensorCatalogJson()` generado desde `SemaSensorFactory::getModelCatalog()`.
+- **`measurementLabelsJson` actualizado**: Incluye etiquetas para nuevas magnitudes derivadas.
+
+### Fixed
+
+- **Bug lluvia acumulada**: `rainTotal_` ahora suma solo incremento desde última lectura, no valor total del contador.
+- **Quality propagada**: Derivadas heredan peor `Quality` de sus entradas (antes siempre `Valid`).
+- **Conflictos I²C conocidos**: BME280/BMP280 (0x76/0x77), SHT31/SHT40 (0x44), AHT10/AHT20 (0x38), PCF8574/HDC1080 (0x40), PCF8574/AHT20 (0x38), MCP23017/SHT31/SHT40 (0x44), CCS811/SGP30 (0x58/0x5A), BME280/SHT31/SHT40 validados en `config_master.h` y `SemaSensorFactory`.
+- **`convertUnit` completado**: Todas las magnitudes soportadas (light, solar_radiation, absolute_humidity, mixing_ratio, enthalpy, apparent_temperature, humidex, thi, wind_direction, co2/eco2, pm25/pm10, tvoc, uva/uvb, uvi, lightning_distance, vpd, aqi).
+- **`strcmp` en IForecast**: Añadido `#include <cstring>`.
+- **`NAN` en ForecastEngine**: Reemplazado por `std::numeric_limits<float>::quiet_NaN()` con `<limits>`.
+
+### Dependencies
+
+- `ESP32-Base` v0.11.0 → v0.12.0.
+
 ## [1.115.0] - 2026-12-11
 
 ### Added
@@ -298,519 +330,1228 @@ Ver también [`docs/VERSIONADO.md`](docs/VERSIONADO.md).
 ### Changed
 
 - Nombres de tarjetas en espanol con tooltip (?).
+- Mas cadenas traducidas (botones y nav).
 
 ## [1.85.0] - 2026-10-08
 
 ### Changed
 
-- Gridstack embebido en PROGMEM, con gzip.
+- /config/network separado: WiFi y mDNS con botones de guardado independientes.
+- Etiqueta de temperatura aclarada (Temp chip, interna).
 
 ## [1.84.0] - 2026-10-08
 
 ### Fixed
 
-- Pines reservados por Ethernet RMII ocultados en UI de pines.
+- Datos WiFi (SSID/IP/mDNS) no aparecian: el JSON de /api/v1/system era demasiado chico y descartaba esos campos.
 
 ## [1.83.0] - 2026-10-08
 
 ### Fixed
 
-- BLE Mesh: callbacks de provisioning ahora usan `static_cast` en vez de `reinterpret_cast`.
+- Temperatura interna del ESP corregida (-10 C aproximado).
+### Added
+
+- Toggle mDNS en /config/network (funciona con el flag config.network.mdns).
+- Estilo del boton ojo de contrasena y de configuracion avanzada.
 
 ## [1.82.0] - 2026-10-08
 
 ### Added
 
-- **BLE Mesh** (`SEMA_USE_BLE_MESH`): relay/proxy/friend, 2 modelos (Generic OnOff Server + Light Lightness Server) y 1 modelo vendor (Sensor Data) para publicar mediciones por BLE Mesh. Flags + web config + `/api/v1/blemesh`.
+- Boton ojo para ver contrasena WiFi y config avanzada (IP/gateway/mascara/DNS) plegable.
+- Datos WiFi (SSID, IP, mDNS) en /config/system.
+- Bus I2C compartido (SDA/SCL) como elemento unico; pines unicos sin repetir (PIN/RX/TX/CS).
 
 ## [1.81.0] - 2026-10-08
 
 ### Added
 
-- Selector de PHY Ethernet en web: `SEMA_ETH_PHY_LAN8720A` / `SEMA_ETH_PHY_W5500` (SPI) / `SEMA_ETH_PHY_NONE`.
+- Demo con magnitudes derivadas (rocio, indice de calor, QNH, VPD, AQI, etc).
+- Datos del ESP en /config/system: temperatura interna, reinicios y motivo de reset.
 
 ## [1.80.0] - 2026-10-08
 
 ### Added
 
-- FSM de estado WiFi (`connecting` → `connected` → `disconnected` → `ap_fallback`) con tiempo configurable, expuesto en `/api/v1/wifi/status`.
+- Selectores de pines GPIO: solo muestran pines libres y una opcion sin asignar.
 
 ## [1.79.0] - 2026-10-08
 
-### Added
+### Changed
 
-- Pines reservados por hardware (Ethernet RMII) no aparecen en los selectores de pines.
+- Demo mas completa: agrega bateria, radiacion solar, PM10 y rafagas de viento.
 
 ## [1.78.0] - 2026-10-08
 
 ### Fixed
 
-- Pines SPI (SCK/MISO/MOSI) no reservados en WROOM32.
+- Demo: al cambiar unidades se convierten los valores numericos (no solo la etiqueta).
 
 ## [1.77.0] - 2026-10-08
 
-### Added
+### Changed
 
-- Sensores soportados en la web: MAX31855 (termopar tipo K, SPI), SHT31 (temperatura/humedad, I²C), BME280/BME680 (I²C), DS18B20 (OneWire), LM35 (analógico), MAX44009 (luz, I²C), BH1750 (luz, I²C), VEML7700 (luz, I²C).
+- Menu unificado (dashboard y config usan el mismo nav) y traduccion de titulos de seccion (es/en).
 
 ## [1.76.0] - 2026-10-08
 
-### Added
+### Fixed
 
-- Endpoint `/api/v1/wifi/scan` y botón "Escanear" en WiFi de la web.
+- Guardado de config: NVS sin espacio. Se quito el respaldo config_bak y se agrego recuperacion automatica (limpiar y reintentar).
 
 ## [1.75.0] - 2026-10-08
 
 ### Added
 
-- Configuración WiFi persistente en NVS y expuesta en `/api/v1/wifi/config`.
+- Multi-idioma es/en en la navegacion y selector de idioma en /config/system.
 
 ## [1.74.0] - 2026-10-08
 
-### Added
-
-- Panel "Sistema" en la web: versión firmware, uptime, heap libre, heap mínimo, CPU %, temperatura chip.
-
-## [1.73.0] - 2026-10-08
-
-### Added
-
-- Logger circular en RAM (`LogBuffer`, 4 KB) expuesto en `/api/v1/logs`.
-
-## [1.72.0] - 2026-10-08
-
 ### Fixed
 
-- Publicador MQTT: `clientId` único por MAC (`SEMA-<MAC>`), LWT `offline`, retain en `available`.
+- Tema claro/oscuro ahora funciona en todas las paginas de configuracion (faltaba incluir kThemeJs).
 
-## [1.71.0] - 2026-10-08
-
-### Added
-
-- Publicador HTTP: POST JSON a endpoint configurable, intervalo configurable, reintentos con backoff exponencial.
-
-## [1.70.0] - 2026-10-08
+## [1.73.0] - 2026-10-07
 
 ### Added
 
-- Publicador MQTT: broker, puerto, usuario, contraseña, topic base, QoS, retain, LWT, intervalo.
+- Selector de unidades (metrico/imperial) en /config/system.
 
-## [1.69.0] - 2026-10-08
-
-### Fixed
-
-- Dashboard web: predicción de lluvia ahora usa `weather.rain_1h` (no `rain_3h`).
-
-## [1.68.0] - 2026-10-08
+## [1.72.0] - 2026-10-07
 
 ### Added
 
-- **Predicción de lluvia a 1 h** con modelo Heaviside: `P(lluvia) = 1/(1+exp(-k*(lluvia_acum - theta)))`.
+- Paginas por seccion: /sensors (lecturas en vivo) y /events (eventos).
 
-## [1.67.0] - 2026-10-08
+## [1.71.0] - 2026-10-07
+
+### Removed
+
+- Seccion Salidas/entradas GPIO de /config/sensors.
+
+## [1.70.0] - 2026-10-07
 
 ### Added
 
-- Acumulador de lluvia `weather.rain_1h` / `weather.rain_24h` expuesto en `/api/v1/sensors`.
+- Agregacion por niveles del historico: promedios horarios de lo mas viejo (serie /api/v1/history?series=aggregated).
 
-## [1.66.0] - 2026-10-08
+## [1.69.0] - 2026-10-07
 
 ### Changed
 
-- Catálogo de sensores en web: nombres en español, unidades, y tooltips con `?`.
+- Registros de desplazamiento (cascada) deshabilitados por defecto (flag SEMA_USE_SHIFT, beta).
 
-## [1.65.0] - 2026-10-08
-
-### Changed
-
-- WebSocket: mensaje `sensors` único con todas las mediciones (antes uno por sensor).
-
-## [1.64.0] - 2026-10-08
+## [1.68.0] - 2026-10-07
 
 ### Added
 
-- **SemaCore**: bucle principal unificado (`install` → `configure` → `enable` → `start` → `loop` → `stop`).
+- microSD (SPI) configurable desde la web: habilitar/deshabilitar + chip-select.
+- Historico guardado en microSD; sin SD las graficas quedan vacias (sin gastar memoria interna).
 
-## [1.63.0] - 2026-10-08
+## [1.67.0] - 2026-10-07
+
+### Added
+
+- Watchdog jerarquico por tarea: cada tarea late con su timeout y se expone en /api/v1/health.
+
+## [1.66.0] - 2026-10-07
+
+### Changed
+
+- Pines de buses por board: Ethernet RMII (WROOM) vs W5500 SPI (S3).
+- MicroSD documentada por SPI (no SDMMC) con su chip-select.
+
+## [1.65.0] - 2026-10-07
+
+### Added
+
+- Zona horaria en timestamps (configTzTime + epoch local).
+- Config fail-safe: respaldo config_bak y restauracion automatica.
+
+## [1.64.0] - 2026-10-07
+
+### Added
+
+- Registros de desplazamiento en cascada: agregar varios 74HC595/74HC165, cada uno con LATCH y sus 8 pines.
+- Tooltips (?) de expansores con tipo de datos y voltajes.
+
+## [1.63.0] - 2026-10-07
+
+### Changed
+
+- Ethernet LAN8720A: pines RMII oficiales Espressif documentados en HwProfile y visibles en Pines de buses.
+
+## [1.62.0] - 2026-10-07
+
+### Changed
+
+- MCP23017 -> MCP23S17 (SPI) con CS y configuracion de los 16 pines.
+- Registro de desplazamiento: usa MOSI/SCLK del bus SPI y solo LATCH por chip.
+
+## [1.61.0] - 2026-10-07
+
+### Changed
+
+- Expansores separados: MCP23017 (direccion), 74HC595/74HC165 (tipo+pines) y GPIO, cada uno con su entrada.
+
+## [1.60.0] - 2026-10-07
+
+### Changed
+
+- ADS1115: el canal A0-A3 se elige desde cada sensor analogico (FUENTE=ADS1115), no desde el chip.
+
+## [1.59.0] - 2026-10-07
+
+### Added
+
+- ADS1115: canal A0-A3 y magnitud (que mide) configurables.
+
+## [1.58.0] - 2026-10-07
+
+### Added
+
+- DS18B20: lectura por direccion ROM (getTempC por DeviceAddress).
+
+## [1.57.0] - 2026-10-07
+
+### Changed
+
+- DS18B20: un unico pin de bus 1-Wire y direccion ROM por sensor.
+
+## [1.56.0] - 2026-10-07
+
+### Added
+
+- Fuente ADC (ESP32 nativo o ADS1115) para sensores analogicos.
+- Multiples DS18B20 (agregar/eliminar con nombre).
+
+## [1.55.0] - 2026-10-07
+
+### Changed
+
+- Sensores especificos: Veleta, Bateria, Anemometro y Pluviometro (cada uno con su entrada/canal).
+
+## [1.54.0] - 2026-10-07
+
+### Changed
+
+- Sensores con descripcion (tooltip ?) y nombres aclarados (veleta, pluviometro, anemometro).
+
+## [1.53.0] - 2026-10-07
 
 ### Fixed
 
-- Watchdog TWDT: se inicializa con timeout configurable (default 10 s) y se reconfigura si ya existe.
-
-## [1.62.0] - 2026-10-08
-
-### Changed
-
-- Todos los módulos usan `SEMA_LOG_*` macros (niveles: ERROR, WARN, INFO, DEBUG, VERBOSE).
-
-## [1.61.0] - 2026-10-08
-
-### Changed
-
-- `ConfigManager`: getters por sección (`wifi()`, `mqtt()`, `http()`, etc.) en vez de getters individuales.
-
-## [1.60.0] - 2026-10-08
+- Switches de sensores (toggle) ahora conmutan (label).
 
 ### Added
 
-- Configuración persistente en NVS (`ConfigManager`) con esquema JSON y validación.
+- Seccion Expansores y salidas: registro 74HC595/74HC165 + GPIO (nativo o MCP23017).
+- Endpoint POST /api/v1/config/io.
 
-## [1.59.0] - 2026-10-08
+## [1.52.0] - 2026-10-07
 
 ### Changed
 
-- `SemaCore` expone `getVersion()` y `getBuildInfo()`; `/api/v1/system` incluye build info.
+- Sensores: deshabilitados por defecto (seguridad), toggle con estilo y selector de direccion I2C.
+- Guardar solo los sensores habilitados (evita error de tamano NVS).
 
-## [1.58.0] - 2026-10-08
+## [1.51.0] - 2026-10-07
+
+### Added
+
+- Pagina /config/sensors: configurar habilitacion y pines de los 17 sensores soportados.
+- Endpoint POST /api/v1/config/sensors.
+
+## [1.50.0] - 2026-10-07
+
+### Added
+
+- Dashboard publico sin sesion (solo tema + login, sin menu ni edicion).
+- Footer con nombre/version/board (adaptable).
+- Ruta GET /login.
+
+## [1.49.0] - 2026-10-07
+
+### Changed
+
+- Layout: posiciones preservadas al recargar (sin compact).
+- Botones de edicion/borrar solo visibles en modo Editar.
+- Graficas con altura fija.
+
+### Debug
+
+- Log serial de fallo al guardar config (putString).
+
+## [1.48.0] - 2026-10-07
 
 ### Fixed
 
-- LoRa: SF/CR/BW persisten en NVS.
+- Tarjetas duplicadas por colision de clave (mkey incluye measurement).
+- Guardar layout en clave NVS separada (arregla 500 por tamano).
+- Graficas demo con historico ficticio + refresco mas lento (60s).
 
-## [1.57.0] - 2026-10-08
-
-### Added
-
-- LoRa: `SX127x` configurable (SF 7–12, CR 5–8, BW 125/250/500 kHz, potencia 2–20 dBm).
-
-## [1.56.0] - 2026-10-08
-
-### Added
-
-- **LoRa** (`SEMA_USE_LORA`): SX1276/77/78/79 via RadioLib, pines configurables, web config + `/api/v1/lora`.
-
-## [1.55.0] - 2026-10-08
+## [1.47.0] - 2026-10-07
 
 ### Fixed
 
-- CAN: `can_id` 29-bit extendido opcional.
+- Dashboard: arreglo del bug que dejaba la pagina en Cargando (IIFE de veleta huérfana).
+- OTA: barra de progreso y redireccion al dashboard.
 
-## [1.54.0] - 2026-10-08
-
-### Added
-
-- **CAN** (`SEMA_USE_CAN`): TWAI driver, pines TX/RX, bitrate, loopback, web config + `/api/v1/can`.
-
-## [1.53.0] - 2026-10-08
+## [1.46.0] - 2026-10-07
 
 ### Fixed
 
-- Modbus RTU: esclavo multi-registro (holding registers contiguos).
+- Buffer JSON ampliado (8 KB) en endpoints (posible truncado de mediciones demo).
+- /config/sensors muestra los pines (I2C, Modbus, CAN, LoRa, Zigbee, Ethernet).
 
-## [1.52.0] - 2026-10-08
-
-### Added
-
-- **Modbus RTU** (`SEMA_USE_MODBUS`): maestro/esclavo, RS-485 (MAX3485), web config + `/api/v1/modbus`.
-
-## [1.51.0] - 2026-10-08
+## [1.45.0] - 2026-10-07
 
 ### Fixed
 
-- Ethernet W5500: `ETH.begin(type, ...)` con `ETH_W5500_DEFAULT_CONFIG`.
+- Guardar login/estacion: PUT /api/v1/config usa webAuthed() (antes authorized()).
+- Tarjeta de reloj (hora NTP) en el dashboard.
 
-## [1.50.0] - 2026-10-08
-
-### Added
-
-- **Ethernet W5500 (SPI)** (`SEMA_ETH_PHY_W5500`): SPI host, CS, INT, RST, velocidad, web config.
-
-## [1.49.0] - 2026-10-08
+## [1.44.0] - 2026-10-07
 
 ### Added
 
-- **Ethernet LAN8720A (RMII)** (`SEMA_ETH_PHY_LAN8720A`): pines RMII, reloj, PHY addr, web config.
-
-## [1.48.0] - 2026-10-08
-
-### Added
-
-- **Zigbee** (`SEMA_USE_ZIGBEE`): CC2530/CC2531 via Z-Stack, pines configurables, web config + `/api/v1/zigbee`.
-
-## [1.47.0] - 2026-10-08
-
-### Added
-
-- **BLE** (`SEMA_USE_BLE`): GATT server, servicio battery + device info + vendor (Sensor Data), web config.
-
-## [1.46.0] - 2026-10-08
-
-### Added
-
-- **Publicador InfluxDB** (`SEMA_USE_INFLUXDB`): HTTP API v2, bucket, org, token, precision, intervalo.
-
-## [1.45.0] - 2026-10-08
-
-### Added
-
-- **Publicador ThingSpeak** (`SEMA_USE_THINGSPEAK`): write API key, channel ID, intervalo, campos 1-8.
-
-## [1.44.0] - 2026-10-08
-
-### Added
-
-- **Publicador Prometheus** (`SEMA_USE_PROMETHEUS`): `/metrics` endpoint, pushgateway opcional.
-
-## [1.43.0] - 2026-10-08
+- Modo demo (SEMA_DEMO): valores ficticios para probar la web sin sensores.
+- Pagina /config/sensors (listado + origen de pines).
+- Enlace mDNS en /config/network y OTA check via firmware_manifest.json.
 
 ### Changed
 
-- Todos los publicadores usan interfaz común `Publisher::publish(const JsonDocument&)`.
+- mDNS: hostname saneado (corroborado contra ESPmDNS core 3.x).
 
-## [1.42.0] - 2026-10-08
+## [1.43.0] - 2026-10-07
 
 ### Changed
 
-- Todos los sensores usan interfaz común `Sensor::read(JsonDocument&)`.
+- CSS unificado: dashboard usa las mismas variables/navbar que /config.
+- mDNS: saneamiento del hostname (solo alfanumerico y guiones).
 
-## [1.41.0] - 2026-10-08
+## [1.42.0] - 2026-10-07
 
-### Added
+### Fixed
 
-- Sensor **wind_speed** (anemómetro de copas, PCNT + reed/pulsos).
+- Autenticacion de las paginas /config/*: acceso web unificado (sin login configurado = abierto).
+- Paginas de config ahora muestran y guardan valores correctamente.
 
-## [1.40.0] - 2026-10-08
+### Changed
 
-### Added
+- NTP/zona horaria con listados (offsets + servidores + personalizado).
+- Dashboard: navbar compartida + boton tema en el header.
 
-- Sensor **wind_dir** (veleta WH-SP-WD, ADC + divisor resistivo 8 direcciones).
+## [1.41.0] - 2026-10-07
 
-## [1.39.0] - 2026-10-08
+### Changed
 
-### Added
-
-- Sensor **rain** (pluviómetro de basculante, PCNT + reed).
-
-## [1.38.0] - 2026-10-08
-
-### Added
-
-- Sensor **soil_moisture** (capacitivo, ADC, calibración min/max).
-
-## [1.37.0] - 2026-10-08
+- Rutas /config/network, /config/security, /config/system, /config/wind.
+- Dashboard limpio (solo grid + graficos).
+- CSS centrado + navbar mejorada.
 
 ### Added
 
-- Sensor **soil_temp** (DS18B20 OneWire, múltiples sondas).
+- Config NTP (servidor + zona horaria) en /config/system.
+- Comprobar actualizacion desde GitHub.
 
-## [1.36.0] - 2026-10-08
-
-### Added
-
-- Sensor **battery** (ADC, divisor resistivo, moving average).
-
-## [1.35.0] - 2026-10-08
+## [1.40.0] - 2026-10-07
 
 ### Added
 
-- Sensor **light** (BH1750/VEML7700/MAX44009, I²C, lux).
+- Multi-pagina: rutas /network, /security, /system con navbar compartida.
+- IP estatica/DNS/gateway en la config de red.
+- Claves API adicionales con nombre (generar/revocar).
 
-## [1.34.0] - 2026-10-08
+## [1.39.0] - 2026-10-07
 
-### Added
+### Fixed
 
-- Sensor **pressure** (BME280/BME680, I²C, hPa, QNH opcional).
+- Dashboard: sin parpadeo al refrescar (construccion unica + actualizacion de valores).
+- Escaneo WiFi: reintento y respuesta valida ante fallo.
 
-## [1.33.0] - 2026-10-08
+## [1.38.0] - 2026-10-07
 
-### Added
+### Fixed
 
-- Sensor **humidity** (SHT31/HDC1080/AHT20, I²C, %).
+- Dashboard Gridstack: arreglo de superposicion al anadir/eliminar tarjetas (removeAll + compact).
 
-## [1.32.0] - 2026-10-08
-
-### Added
-
-- Sensor **temperature** (SHT31/HDC1080/AHT20/BME280/DS18B20/LM35, °C).
-
-## [1.31.0] - 2026-10-08
+## [1.37.0] - 2026-10-07
 
 ### Added
 
-- **SensorManager**: registro, lectura periódica, magnitudes derivadas (dew_point, heat_index, qnh, vpd).
+- Escaneo WiFi + autocompletado de SSID (GET /api/v1/wifi/scan).
+- Login por usuario/contrasena (security.username/password).
+- Navbar y auto-reinicio al guardar la red.
 
-## [1.30.0] - 2026-10-08
+## [1.36.0] - 2026-10-07
 
-### Added
+### Fixed
 
-- **HistoryStore**: JSONL rotativo en LittleFS/SD, retención por días, agregados horarios/diarios.
+- Config: buffer JSON ampliado (16 KB) — arregla el error al guardar.
 
-## [1.29.0] - 2026-10-08
+### Changed
 
-### Added
+- Red WiFi separada de la config de estacion/seguridad (POST /api/v1/config/network).
 
-- **NTP** con timezone IANA (`America/Argentina/Buenos_Aires`), sync periódico, expuesto en `/api/v1/time`.
-
-## [1.28.0] - 2026-10-08
-
-### Added
-
-- **WiFi Manager**: STA + AP fallback, credenciales en NVS, `/api/v1/wifi/*`.
-
-## [1.27.0] - 2026-10-08
+## [1.35.0] - 2026-10-07
 
 ### Added
 
-- **Web Server** (`SEMA_USE_WEB`): API REST + WebSocket + dashboard embebido en PROGMEM.
+- Verificación de integridad OTA (cabecera X-SHA256).
 
-## [1.26.0] - 2026-10-08
-
-### Added
-
-- **OTA** (`SEMA_USE_OTA`): HTTPS, SHA-256, rollback automático, `/api/v1/update/*`.
-
-## [1.25.0] - 2026-10-08
+## [1.34.0] - 2026-10-07
 
 ### Added
 
-- **LittleFS** para persistencia (config, logs, history, OTA backup).
+- Tema claro/oscuro persistente en el dashboard (botón 🌓).
 
-## [1.24.0] - 2026-10-08
-
-### Added
-
-- **SD Card** (SPI, 1-bit/4-bit, hot-plug, `/api/v1/sd/*`).
-
-## [1.23.0] - 2026-10-08
+## [1.33.0] - 2026-10-06
 
 ### Added
 
-- **Watchdog** TWDT + HWDT, timeout configurable, feed en loop principal.
+- Export CSV del histórico (`/api/v1/history?format=csv` + botón en el dashboard).
+- Retención por tiempo del histórico (`storage.retention_days`).
 
-## [1.22.0] - 2026-10-08
-
-### Added
-
-- **PowerManager**: deep sleep, light sleep, wake sources, batería.
-
-## [1.21.0] - 2026-10-08
+## [1.32.0] - 2026-10-06
 
 ### Added
 
-- **I2C Scanner** en web y `/api/v1/i2c/scan`.
+- Gráficos del dashboard: series múltiples, ejes con tiempo/unidad y rangos 1h/24h/7d.
+- Documentación `docs/ETHERNET-Y-BUILDFLAGS.md` (Ethernet dual-chip + build_flags).
 
-## [1.20.0] - 2026-10-08
+### Changed
 
-### Added
+- `/api/v1/history` acepta hasta 3000 registros.
 
-- **SPI bus** compartido (host, pines, velocidad, modo).
-
-## [1.19.0] - 2026-10-08
-
-### Added
-
-- **I2C bus** compartido (SDA, SCL, velocidad, scanner).
-
-## [1.18.0] - 2026-10-08
+## [1.31.0] - 2026-10-06
 
 ### Added
 
-- **Pin map** v1: reservas por hardware, pines disponibles en web.
+- Dashboard: añadir/eliminar tarjetas y tarjetas de gráficos (última hora) por magnitud.
 
-## [1.17.0] - 2026-10-08
+## [1.30.0] - 2026-10-06
 
-### Added
+### Changed
 
-- **Board profiles** (`SEMA_BOARD_*`) en `board_config.h`.
+- Gridstack.js servido localmente desde LittleFS (sin CDN): dashboard offline.
+- `data/` con `gridstack-all.min.js` + `gridstack.min.css` (flashear con `uploadfs`).
 
-## [1.16.0] - 2026-10-08
-
-### Added
-
-- **PlatformIO** multi-env: `esp32-wroom32u`, `esp32-c3-devkitm-1`, `esp32-s2-saola-1`, `esp32-p4`.
-
-## [1.15.0] - 2026-10-08
+## [1.29.0] - 2026-10-06
 
 ### Added
 
-- **CMake** build (alternativa a PlatformIO).
+- Dashboard con Gridstack.js (layout editable, global, guardado en config).
+- Calibración de la veleta WH-SP-WD por tabla de 8 resistencias (web).
+- `POST /api/v1/wind/resistors` y `POST /api/v1/dashboard/layout`.
 
-## [1.14.0] - 2026-10-08
+### Changed
 
-### Added
+- Dirección de viento calculada por tabla de resistencias (16 posiciones: 8 directas + 8 en paralelo).
 
-- **GitHub Actions** CI: build, test, release.
-
-## [1.13.0] - 2026-10-08
-
-### Added
-
-- **clang-format** + **cppcheck** en CI.
-
-## [1.12.0] - 2026-10-08
+## [1.28.0] - 2026-10-06
 
 ### Added
 
-- **Doxygen** docs generadas en CI.
+- Unidades métricas/imperiales (config `system.units`).
+- Magnitudes derivadas: punto de rocío, índice de calor, sensación térmica, QNH, VPD, AQI, altitud barométrica, tasa de lluvia, dirección de viento.
+- Calibración de norte de la veleta (`POST /api/v1/wind/north`).
+- `sensors[].enabled` para apagar sensores desde la web.
 
-## [1.11.0] - 2026-10-08
+### Changed
 
-### Added
+- `/api/v1/sensors` devuelve magnitudes derivadas + conversión de unidades.
 
-- **License** MIT + headers en todos los fuentes.
-
-## [1.10.0] - 2026-10-08
-
-### Added
-
-- **README** con badges, quickstart, arquitectura.
-
-## [1.9.0] - 2026-10-08
+## [1.27.0] - 2026-10-06
 
 ### Added
 
-- **CONTRIBUTING** con guía de PR, convenciones.
+- Binarios por board + `firmware_manifest.json` multi-chip (OTA por chip).
+- Tablas de particiones 4/8/16 MB.
+- Board futura ESP32-WROOM-32U (16 MB) en `platformio.ini` y `HwProfile.hpp`.
 
-## [1.8.0] - 2026-10-08
+### Changed
 
-### Added
+- `/api/v1/system` expone `board` y `flash_mb`.
 
-- **CODE_OF_CONDUCT** Contributor Covenant.
-
-## [1.7.0] - 2026-10-08
-
-### Added
-
-- **SECURITY** policy (reportar vuln privadamente).
-
-## [1.6.0] - 2026-10-08
+## [1.26.0] - 2026-10-06
 
 ### Added
 
-- **CHANGELOG** Keep a Changelog en español.
+- Perfil de hardware centralizado (`include/hw/HwProfile.hpp`) con `build_flags`: features (`SEMA_USE_*`), transceiver Modbus (`SEMA_MODBUS_ISOLATED`) y origen de pines (`SEMA_PINS_FROM_FILE`).
 
-## [1.5.0] - 2026-10-08
+### Changed
 
-### Added
+- Compilación condicional de los buses; W5500 en periférico SPI dedicado (CS propio), separado del SPI de LoRa.
 
-- **VERSIONADO** SemVer en español.
+## [1.25.0] - 2026-10-06
 
-## [1.4.0] - 2026-10-08
+### Changed
 
-### Added
+- Ethernet W5500 (ESP32-S3): de pila separada a driver ESP-IDF `esp_eth` integrado a lwIP. El WebServer ahora sirve sobre W5500.
 
-- **ADR** 0001-0005: arquitectura, NVS, OTA, publicadores, sensores.
-
-## [1.3.0] - 2026-10-08
+## [1.24.0] - 2026-10-06
 
 ### Added
 
-- **Estructura** `src/`, `include/`, `test/`, `docs/`.
+- Ethernet con dos variantes por `build_flags`: LAN8720A nativo (`BOARD_ESP32_WROOM`) y W5500 SPI (`BOARD_ESP32_S3`).
 
-## [1.2.0] - 2026-10-08
-
-### Added
-
-- **PlatformIO** `platformio.ini` base.
-
-## [1.1.0] - 2026-10-08
+## [1.23.0] - 2026-10-06
 
 ### Added
 
-- **Git** init, `.gitignore`, `LICENSE`.
+- Zigbee (RF-BM-2652P2 / CC2652P2, ZNP por UART) — config `zigbee` + API `/api/v1/zigbee`.
 
-## [1.0.0] - 2026-10-08
+## [1.22.0] - 2026-10-06
 
 ### Added
 
-- Proyecto SEMA inicial: firmware ESP32 para estación meteorológica modular.
+- LoRa (SX1262) envío/recepción de paquetes (config `lora` + API `/api/v1/lora`).
+
+## [1.21.0] - 2026-10-06
+
+### Added
+
+- CAN 2.0 (TWAI) envío/recepción de tramas (config `can` + API `/api/v1/can`).
+
+## [1.20.0] - 2026-10-06
+
+### Added
+
+- RS485/Modbus RTU maestro (config `modbus` + API `/api/v1/modbus`).
+
+## [1.19.0] - 2026-10-06
+
+### Added
+
+- Sensor SOLAR (radiación solar, piranómetro analógico) — 17º tipo de sensor.
+
+## [1.18.0] - 2026-10-06
+
+### Added
+
+- Sensor CO (monóxido de carbono, analógico) — 16º tipo de sensor.
+
+## [1.17.0] - 2026-10-06
+
+### Added
+
+- Shift registers 74HC595/74HC165 (config `shift_register` + API `/api/v1/shift`).
+
+## [1.16.0] - 2026-10-06
+
+### Security
+
+- Cookie de sesión con `SameSite=Strict` (mitiga CSRF contra `PUT /config`).
+
+## [1.15.0] - 2026-10-06
+
+### Added
+
+- Sensor ADS1115 (ADC externo 16 bits, 4 canales) sobre I²C (15º tipo de sensor).
+
+## [1.14.0] - 2026-10-06
+
+### Added
+
+- Expansor MCP23017 en GPIO (`expander_addr`): 16 GPIO extra por I²C.
+
+## [1.13.0] - 2026-10-06
+
+### Added
+
+- Sensor AS3935 (detección de rayos) sobre I²C (14º tipo de sensor).
+
+## [1.12.0] - 2026-10-06
+
+### Added
+
+- Expiración de sesión del login web (1 h, deslizante).
+
+## [1.11.0] - 2026-10-06
+
+### Added
+
+- Autenticación MQTT (usuario/contraseña) desde configuración (`mqtt_user`/`mqtt_pass`).
+
+## [1.10.0] - 2026-10-06
+
+### Added
+
+- Sensor SGP30 (eCO₂ y TVOC) sobre I²C (13º tipo de sensor).
+
+## [1.9.0] - 2026-10-06
+
+### Added
+
+- Hot reload de sensores: `PUT /config` re-crea el catálogo de sensores sin reinicio.
+
+## [1.8.0] - 2026-10-06
+
+### Added
+
+- Hot reload de publicadores: `PUT /config` re-aplica webhook y MQTT sin reinicio.
+
+## [1.7.0] - 2026-10-06
+
+### Added
+
+- GPIO standalone configurable (D-0050): entradas/salidas digitales por config +
+  API `/api/v1/gpio` (GET lee, POST escribe) y hot reload.
+
+## [1.6.0] - 2026-10-06
+
+### Added
+
+- Rate limiting en el login (D-0048): bloquea tras 5 intentos fallidos durante 60 s.
+
+## [1.5.0] - 2026-10-04
+
+### Added
+
+- Edición de configuración desde la UI: formulario en el dashboard (nombre, WiFi,
+  hostname, claves) + botón cerrar sesión.
+
+## [1.4.0] - 2026-10-04
+
+### Added
+
+- Gráfico de temperatura en el dashboard (canvas, últimas 100 muestras).
+
+## [1.3.0] - 2026-10-04
+
+### Added
+
+- Dashboard avanzado: sección de histórico en la web (últimas 20 mediciones con
+  fecha/hora).
+
+## [1.2.0] - 2026-10-04
+
+### Added
+
+- Re-aplicar configuración sin reinicio: reglas y calibración se re-aplican al
+  hacer `PUT /config` (sensores/publicadores aún requieren reinicio).
+
+## [1.1.0] - 2026-10-04
+
+### Added
+
+- Rotación del `EventLog` (D-0057): el archivo de eventos conserva los últimos N al
+  superar 2× el límite, en lugar de crecer sin límite.
+
+## [1.0.0] - 2026-10-04
+
+### Primera versión estable
+
+Base completa de SEMA, lista para su alcance principal:
+
+- **Core modular**: `SemaCore`, `EventBus`, `ConfigManager` (schema=1), Storage
+  (NVS + LittleFS), `Scheduler`, `CapabilityManager`, `Watchdog`, `HealthMonitor`,
+  `PowerManager`.
+- **Sensores (12 tipos / 5 interfaces)**: I²C (BME280, BMP280, SHT40, SHT31, AHT20,
+  BH1750, VEML6075, SCD30), 1-Wire (DS18B20 multi-dispositivo), ADC, PCNT
+  (lluvia/viento), UART (PMS5003). Catálogo configurable por factoría (D-0042) y
+  Board Profile (D-0050) para PCBs.
+- **Datos**: flujo MEDIR→VALIDAR→PROCESAR→ALMACENAR→PUBLICAR, derivadas (punto de
+  rocío, índice de calor, presión de vapor, humedad absoluta), histórico con
+  rotación y NTP/RTC (epoch UTC).
+- **Web/API**: dashboard con login por sesión, REST `/api/v1` completa, WebSocket,
+  eventos/alarmas persistentes.
+- **Operación**: OTA con rollback, mDNS, reconexión WiFi, energía (deep sleep +
+  wake), backup/restore, diagnóstico y Health Monitor.
+
+## [0.56.0] - 2026-10-03
+
+### Added
+
+- Login web con sesión (cookie): página de acceso para el dashboard y protección
+  de `GET /config` y `GET /backup` (claves). Sin claves configuradas queda abierto.
+
+## [0.55.0] - 2026-10-03
+
+### Added
+
+- NTP/RTC (D-0044): sincronización de reloj por NTP y timestamps epoch UTC reales
+  en las mediciones (`nowEpoch()` con fallback a uptime).
+
+## [0.54.0] - 2026-10-03
+
+### Added
+
+- Board Profile (D-0050): `include/core/BoardProfile.hpp` con `SEMA_FIXED_HARDWARE`
+  y pines fijos para PCB personalizada (deshabilita la configuración de pines por web).
+
+## [0.53.0] - 2026-10-03
+
+### Added
+
+- Rotación del histórico (D-0057): `HistoryStore` conserva la mitad más reciente y
+  reescribe al alcanzar el límite (ya no descarta las mediciones nuevas).
+
+## [0.52.0] - 2026-10-03
+
+### Added
+
+- Cálculos derivados adicionales (D-0044/§83): presión de vapor (hPa) y humedad
+  absoluta (g/m³).
+
+## [0.51.0] - 2026-10-03
+
+### Added
+
+- Detección 1-Wire (`README.md` §12): `Ds18b20Sensor` lee todos los DS18B20 del
+  bus (multi-dispositivo, ids `SOIL`, `SOIL_1`, …).
+
+## [0.50.0] - 2026-10-03
+
+### Added
+
+- Driver `Pms5003Sensor` (PM1/PM2.5/PM10) por UART (Fase 5); `SensorSpec` con
+  pines `rx`/`tx`.
+
+## [0.49.0] - 2026-10-03
+
+### Added
+
+- Driver `Scd30Sensor` (CO₂, temperatura y humedad) sobre I²C (Fase 5).
+
+## [0.48.0] - 2026-10-03
+
+### Added
+
+- Driver `Veml6075Sensor` (radiación UV: UVA/UVB/índice UV) sobre I²C (Fase 4).
+
+## [0.47.0] - 2026-10-03
+
+### Added
+
+- Sensor `PcntSensor` (conteo de pulsos por PCNT, D-0051/§21): pluviómetro,
+  anemómetro, etc. Integrado en la factoría (`model: "PCNT"`).
+
+## [0.46.0] - 2026-10-03
+
+### Added
+
+- Respaldo/restauración (D-0044/D-0046): `GET/POST /api/v1/backup` con artefacto
+  autodescriptivo (config + metadatos).
+
+## [0.45.0] - 2026-10-03
+
+### Added
+
+- Calibración configurable (D-0055): `calibrations` en `schema=1` (gain/offset/rango
+  por canal).
+
+## [0.44.0] - 2026-10-03
+
+### Added
+
+- Reglas de alarma configurables (D-0059): `rules` en `schema=1`; `Rule` ahora usa
+  `String` (sin riesgo de punteros colgantes).
+
+## [0.43.0] - 2026-10-03
+
+### Added
+
+- Publicadores configurables (D-0010): `publishers` en `schema=1` (webhook URL,
+  MQTT host/puerto/topic).
+
+## [0.42.0] - 2026-10-03
+
+### Added
+
+- `/api/v1/diagnostics` enriquecido: firmware/hw, salud, tareas, módulos, eventos
+  y heap.
+
+## [0.41.0] - 2026-10-03
+
+### Added
+
+- Health Monitor (D-0020): estado de salud agregado (`HEALTHY`/`DEGRADED`/`ERROR`)
+  y `/api/v1/health` con métricas (liveness + sensores + heap).
+
+## [0.40.0] - 2026-10-03
+
+### Added
+
+- `security.server_key` (D-0048): clave API del Servidor Central → SEMA para
+  configuración de riesgo por API; la web local usa `api_key`.
+
+## [0.39.0] - 2026-10-03
+
+### Added
+
+- Drivers `Sht31Sensor` y `Bmp280Sensor` (I²C) + entradas en la factoría; completa
+  el catálogo de Fase 2 (`README.md` §9-10).
+
+## [0.38.0] - 2026-10-03
+
+### Added
+
+- Catálogo de sensores configurable (D-0042): `sensors` en `schema=1` y
+  `SensorFactory`; la configuración define qué drivers se instancian.
+
+## [0.37.0] - 2026-10-03
+
+### Added
+
+- Política de reconexión WiFi con backoff exponencial (`README.md` §183).
+
+## [0.36.0] - 2026-10-03
+
+### Added
+
+- Watchdog jerárquico (D-0019): task watchdog del ESP32 para el bucle principal.
+
+## [0.35.0] - 2026-10-03
+
+### Added
+
+- Dashboard web (UI): página HTML servida en `/` que consume la API local y
+  muestra estado + mediciones con auto-refresco.
+
+## [0.34.0] - 2026-10-03
+
+### Added
+
+- Wake-up por GPIO de lluvia (D-0022): `PowerManager::enableRainWakeup()`.
+- `energy.rain_pin` en `schema=1`.
+
+## [0.33.0] - 2026-10-03
+
+### Added
+
+- `PowerManager` (D-0054): perfiles energéticos y deep sleep con wake por timer RTC.
+- `GET /api/v1/energy` (perfil y motivo de wake).
+
+## [0.32.0] - 2026-10-03
+
+### Added
+
+- mDNS (`README.md` §61): la estación se resuelve como `<hostname>.local`.
+- `WiFiManager::mdnsStarted()`.
+
+## [0.31.0] - 2026-10-03
+
+### Added
+
+- `EventLog` generalizado (D-0008/§205): registra y persiste todos los tipos de
+  evento; evento de arranque `system/boot`.
+- `GET /api/v1/events` (todos los eventos); `/api/v1/alarms` filtra alarmas.
+
+## [0.30.0] - 2026-10-03
+
+### Added
+
+- Sensor analógico `AdcSensor` (ADC interno, D-0051/§32-33): escala/offset.
+- Medición de tensión de batería (D-0021/§37) con divisor resistivo.
+
+## [0.29.0] - 2026-10-03
+
+### Added
+
+- OTA con rollback (D-0049): `POST /api/v1/ota` (multipart/form-data, protegido)
+  actualiza el firmware sobre las particiones OTA redundantes mediante `Update`.
+
+## [0.28.0] - 2026-10-03
+
+### Added
+
+- `GET /api/v1/capabilities` (lista de capacidades de la plataforma, D-0051).
+- `GET /api/v1/network` (modo, conexión, IP, RSSI).
+
+## [0.27.0] - 2026-10-03
+
+### Added
+
+- `GET /api/v1/sensors` expone el catálogo (`catalog`: id, model, interface,
+  healthy) junto a las mediciones (README §48).
+
+## [0.26.0] - 2026-10-03
+
+### Added
+
+- Driver `Aht20Sensor` (temperatura y humedad) sobre I²C (`README.md` §9-10).
+- Dependencia Adafruit AHTx0.
+
+## [0.25.0] - 2026-10-03
+
+### Added
+
+- Persistencia de alarmas (D-0041/§87): `AlarmLog` guarda los eventos `Alarm` en
+  LittleFS (JSONL) y los recarga al arrancar.
+
+## [0.24.0] - 2026-10-03
+
+### Added
+
+- Driver `Bh1750Sensor` (luminosidad, lux) sobre I²C (`README.md` §13).
+
+## [0.23.0] - 2026-10-03
+
+### Added
+
+- Autenticación de API (D-0048): `security.api_key` en `schema=1`; las
+  operaciones de escritura (`PUT /api/v1/config`, `POST /api/v1/restart`)
+  exigen el header `X-API-Key` cuando la clave está configurada.
+- Endpoint `POST /api/v1/restart`.
+
+## [0.22.0] - 2026-10-03
+
+### Added
+
+- WebSocket en `/ws` (puerto 81): difunde las mediciones en tiempo real a los
+  clientes conectados (D-0041/§226). Dependencia WebSockets.
+
+## [0.21.0] - 2026-10-03
+
+### Added
+
+- Configuración desde la web (D-0042): `PUT /api/v1/config` aplica la
+  configuración de forma transaccional (validar → aplicar → persistir → rollback).
+- `ConfigManager::applyJson()`.
+
+## [0.20.0] - 2026-10-03
+
+### Added
+
+- Publicador MQTT (D-0010/§56): `MqttPublisher` que publica el Modelo Canónico
+  como JSON en un topic. Dependencia PubSubClient.
+
+## [0.19.0] - 2026-10-03
+
+### Added
+
+- `AlarmLog`: registro acotado de alarmas alimentado desde el Event Bus.
+- Endpoint `GET /api/v1/alarms` (D-0041) para consultar las alarmas recientes.
+- `Event` ahora es propietario de sus cadenas (String), evitando punteros colgantes.
+
+## [0.18.0] - 2026-10-03
+
+### Added
+
+- Motor de reglas y alarmas (D-0059): `RuleEngine` con operadores `>`, `<`, `>=`, `<=`.
+- Las reglas publican eventos `Alarm` en el Event Bus (D-0045); suscriptor de
+  ejemplo que registra alarmas en serial.
+
+## [0.17.0] - 2026-10-03
+
+### Added
+
+- Infraestructura de publicadores (D-0010): `Publisher`, `PublisherManager`.
+- `HttpPublisher` (webhook genérico, D-0047/§113): POST JSON del Modelo Canónico.
+- Los publicadores se ejecutan tras el almacenamiento de cada medición.
+
+## [0.16.0] - 2026-10-03
+
+### Added
+
+- Driver `Ds18b20Sensor` (temperatura) sobre 1-Wire (`README.md` §12).
+- Dependencias OneWire y DallasTemperature.
+
+## [0.15.0] - 2026-10-03
+
+### Added
+
+- Calibración y validación de rango (D-0055/§84): `Calibration` + `applyCalibration`.
+- `SensorManager::setCalibration()` por canal; las mediciones fuera de rango se
+  marcan `OUT_OF_RANGE` (D-0056).
+
+## [0.14.0] - 2026-10-03
+
+### Added
+
+- Cálculos derivados (`README.md` §83): `DerivedEngine` con punto de rocío e
+  índice de calor, calculados a partir de temperatura y humedad.
+
+## [0.13.0] - 2026-10-03
+
+### Added
+
+- Detección I²C (D-0058): `I2cScanner` con catálogo de modelos por dirección.
+- Dispositivos detectados expuestos en `/api/v1/diagnostics` (`i2c_devices`).
+
+## [0.12.0] - 2026-10-03
+
+### Added
+
+- Driver `Sht40Sensor` (temperatura y humedad) sobre I²C (D-0002/D-0043).
+- Dependencia Adafruit SHT4x.
+
+## [0.11.0] - 2026-10-03
+
+### Added
+
+- Endpoint `GET /api/v1/history?limit=N` (`README.md` §110) para consultar el histórico.
+- `HistoryStore::readRecent()` y `parseQuality()` (deserialización de Quality Flags).
+
+## [0.10.0] - 2026-10-03
+
+### Added
+
+- Histórico persistente (D-0046/D-0057): `HistoryStore` JSONL sobre LittleFS.
+- Tabla de particiones propia (`partitions.csv`) con partición `spiffs` de datos.
+- Las mediciones se guardan tras cada lectura; `/api/v1/diagnostics` expone el
+  conteo de entradas del histórico.
+
+## [0.9.0] - 2026-10-03
+
+### Added
+
+- Fase 2 — Sensor Engine (primera iteración):
+  - `Sensor` (interfaz de driver por magnitud) y `SensorManager` (registro + lectura).
+  - Driver `Bme280Sensor` (temperatura, humedad, presión) sobre I²C.
+  - Endpoint `GET /api/v1/sensors` y contadores reales en `/api/v1/health`.
+- Dependencias Adafruit BME280 (+ Unified Sensor, BusIO).
+
+## [0.8.0] - 2026-10-03
+
+### Added
+
+- `Scheduler` (D-0018): tareas periódicas por intervalo.
+- `WiFiManager`: conexión STA o Access Point de emergencia (`README.md` §59-60).
+- `HttpServer`: REST local `/api/v1/status·health·system·config·diagnostics` (D-0041).
+- `NetworkConfig.password` y `ConfigManager::toJson()`.
+
+## [0.7.0] - 2026-10-03
+
+### Added
+
+- `include/core/Measurement.hpp`: Modelo Canónico de Mediciones (D-0044) con
+  Quality Flags (D-0056).
+- Event Bus tipado (D-0045): `Event` con `id`, `severity`, `correlation_id` y
+  `target`; enum `Severity`.
+- `docs/IMPLEMENTACION.md` §13: especificación técnica de D-0041, D-0042, D-0044,
+  D-0045 y D-0046.
+
+## [0.6.0] - 2026-10-03
+
+### Added
+
+- Núcleo de la Fase 1:
+  - `ConfigManager` (schema=1, NVS transaccional con rollback).
+  - Storage API + backend `NvsStore` (Preferences).
+  - `CapabilityManager` + enumeración `Capability`.
+  - `Task` (abstracción de tarea sobre FreeRTOS, afinidad `AUTO`).
+- Dependencia `ArduinoJson@6` para serialización de configuración.
+
+## [0.5.0] - 2026-10-03
+
+### Changed
+
+- `docs/DUDAS-Y-DECISIONES.md`: las 20 dudas (Q-0001…Q-0020) resueltas y
+  convertidas en decisiones D-0041…D-0060. La sección 5 pasa a ser
+  "Resolución de dudas abiertas".
+- Contrato arquitectónico completo: 60 decisiones cerradas (D-0001…D-0060).
+
+## [0.4.0] - 2026-10-03
+
+### Added
+
+- Decisiones de implementación D-0041…D-0045 que cierran las primeras dudas:
+  - D-0041: endpoints REST mínimos de Fase 1 (`/api/v1/*`).
+  - D-0042: JSON Schema de configuración `schema=1`.
+  - D-0043: Modelo Canónico de Mediciones.
+  - D-0044: estructura del Event Bus.
+  - D-0045: esquema de almacenamiento local (Storage API).
+
+## [0.3.0] - 2026-10-03
+
+### Changed
+
+- `docs/DUDAS-Y-DECISIONES.md` llevado a contrato arquitectónico: 40 decisiones
+  (D-0001…D-0040) y 20 dudas (Q-0001…Q-0020).
+- `docs/IMPLEMENTACION.md` incorpora la compatibilidad por perfiles
+  (Capability / Resource / Runtime Manager + HAL) y el Storage API.
+- Corrección D-0003: almacenamiento y protocolos como abstracciones del Core.
+
+## [0.2.0] - 2026-10-03
+
+### Added
+
+- Documentación de planificación y arquitectura:
+  - `docs/IMPLEMENTACION.md` (arquitectura e implementación).
+  - `docs/MEJORAS.md` (roadmap por fases).
+  - `docs/DUDAS-Y-DECISIONES.md` (decisiones de arquitectura).
+- Núcleo modular del firmware (inicio de la Fase 1):
+  - `include/core/Module.hpp` (contrato de módulo y ciclo de vida).
+  - `include/core/ModuleRegistry.hpp` (registro de módulos).
+  - `include/core/EventBus.hpp` (bus interno de eventos).
+  - `include/core/SemaCore.hpp` (orquestador del Core).
+- `src/main.cpp` reducido a arrancar el Core.
+
+## [0.1.0] - 2026-10-03
+
+### Added
+
+- Arranque inicial del proyecto **SEMA** (Sistema de Estación Meteorológica Autónoma).
+- Estructura base del firmware con PlatformIO (`esp32doit-devkit-v1`, framework Arduino).
+- Constantes de versión del firmware en `include/core/Version.hpp`.
+- Convenciones de arranque del proyecto:
+  - `docs/REGLAS-DE-TRABAJO.md`
+  - `docs/ESTANDAR-DOCUMENTACION.md`
+  - `docs/VERSIONADO.md`
+  - `DESIGN-SYSTEM.md`
+  - `SECURITY.md`
+
+[1.103.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.103.0
+[1.102.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.102.0
+[1.101.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.101.0
+[1.100.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.100.0
+[1.99.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.99.0
+[1.98.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.98.0
+[1.97.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.97.0
+[1.96.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.96.0
+[1.95.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.95.0
+[1.94.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.94.0
+[1.93.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.93.0
+[1.92.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.92.0
+[1.91.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.91.0
+[1.90.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.90.0
+[1.89.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.89.0
+[1.88.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.88.0
+[1.87.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.87.0
+[1.86.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.86.0
+[1.85.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.85.0
+[1.84.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.84.0
+[1.83.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.83.0
+[1.82.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.82.0
+[1.81.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.81.0
+[1.80.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.80.0
+[1.79.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.79.0
+[1.78.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.78.0
+[1.77.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.77.0
+[1.76.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.76.0
+[1.75.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.75.0
+[1.74.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.74.0
+[1.73.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.73.0
+[1.72.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.72.0
+[1.71.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.71.0
+[1.70.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.70.0
+[1.69.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.69.0
+[1.68.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.68.0
+[1.67.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.67.0
+[1.66.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.66.0
+[1.65.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.65.0
+[1.64.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.64.0
+[1.63.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.63.0
+[1.62.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.62.0
+[1.61.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.61.0
+[1.60.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.60.0
+[1.59.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.59.0
+[1.58.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.58.0
+[1.57.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.57.0
+[1.56.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.56.0
+[1.55.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.55.0
+[1.54.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.54.0
+[1.53.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.53.0
+[1.52.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.52.0
+[1.51.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.51.0
+[1.50.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.50.0
+[1.49.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.49.0
+[1.48.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.48.0
+[1.47.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.47.0
+[1.46.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.46.0
+[1.45.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.45.0
+[1.44.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.44.0
+[1.43.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.43.0
+[1.42.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.42.0
+[1.41.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.41.0
+[1.40.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.40.0
+[1.39.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.39.0
+[1.38.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.38.0
+[1.37.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.37.0
+[1.36.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.36.0
+[1.35.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.35.0
+[1.34.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.34.0
+[1.33.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.33.0
+[1.32.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.32.0
+[1.31.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.31.0
+[1.30.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.30.0
+[1.29.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.29.0
+[1.28.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.28.0
+[1.27.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.27.0
+[1.26.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.26.0
+[1.25.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.25.0
+[1.24.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.24.0
+[1.23.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.23.0
+[1.22.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.22.0
+[1.21.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.21.0
+[1.20.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.20.0
+[1.19.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.19.0
+[1.18.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.18.0
+[1.17.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.17.0
+[1.16.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.16.0
+[1.15.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.15.0
+[1.14.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.14.0
+[1.13.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.13.0
+[1.12.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.12.0
+[1.11.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.11.0
+[1.10.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.10.0
+[1.9.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.9.0
+[1.8.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.8.0
+[1.7.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.7.0
+[1.6.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.6.0
+[1.5.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.5.0
+[1.4.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.4.0
+[1.3.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.3.0
+[1.2.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.2.0
+[1.1.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.1.0
+[1.0.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.0.0
+[0.56.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.56.0
+[0.55.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.55.0
+[0.54.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.54.0
+[0.53.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.53.0
+[0.52.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.52.0
+[0.51.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.51.0
+[0.50.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.50.0
+[0.49.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.49.0
+[0.48.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.48.0
+[0.47.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.47.0
+[0.46.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.46.0
+[0.45.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.45.0
+[0.44.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.44.0
+[0.43.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.43.0
+[0.42.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.42.0
+[0.41.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.41.0
+[0.40.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.40.0
+[0.39.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.39.0
+[0.38.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.38.0
+[0.37.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.37.0
+[0.36.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.36.0
+[0.35.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.35.0
+[0.34.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.34.0
+[0.33.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.33.0
+[0.32.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.32.0
+[0.31.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.31.0
+[0.30.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.30.0
+[0.29.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.29.0
+[0.28.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.28.0
+[0.27.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.27.0
+[0.26.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.26.0
+[0.25.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.25.0
+[0.24.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.24.0
+[0.23.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.23.0
+[0.22.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.22.0
+[0.21.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.21.0
+[0.20.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.20.0
+[0.19.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.19.0
+[0.18.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.18.0
+[0.17.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.17.0
+[0.16.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.16.0
+[0.15.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.15.0
+[0.14.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.14.0
+[0.13.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.13.0
+[0.12.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.12.0
+[0.11.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.11.0
+[0.10.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.10.0
+[0.9.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.9.0
+[0.8.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.8.0
+[0.7.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.7.0
+[0.6.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.6.0
+[0.5.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.5.0
+[0.4.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.4.0
+[0.3.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.3.0
+[0.2.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.2.0
+[0.1.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v0.1.0

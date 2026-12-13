@@ -1,6 +1,6 @@
 # Arquitectura e implementación — SEMA
 
-> **Tipo:** Concepto | **Estado:** Planificación | **Fecha:** 2026-11-15 | **Versión:** 1.114.1
+> **Tipo:** Concepto | **Estado:** Planificación | **Fecha:** 2026-12-13 | **Versión:** 1.116.0
 
 Consolida la arquitectura de SEMA a partir de la especificación del `README.md`.
 Es la referencia para implementar el firmware de forma modular. El estado de qué
@@ -142,6 +142,77 @@ CAPACIDADES / INTERFACES (implementaciones, no módulos que contaminan el Core)
 El Core conoce el concepto de almacenamiento y de cada capacidad, pero las
 implementaciones concretas se registran por interfaz (`DUDAS-Y-DECISIONES.md`
 D-0003).
+
+---
+
+## 14. Nuevas funcionalidades v1.116.0
+
+### 14.1 Configuración Maestra (`config_master.h`)
+
+Archivo único `include/config_master.h` (copiado de `ESP32-Base/include/config_master.h.template`) que centraliza:
+
+- **Pines GPIO** con validaciones `static_assert` compile-time
+- **Direcciones I²C** con validaciones de colisión
+- **Feature Flags** para sensores, periféricos, comunicación
+- **Configuración avanzada** (PHY Ethernet, transceptor RS485, origen pines)
+
+Las validaciones `static_assert` fallan en compilación si hay conflictos de pines o direcciones I²C, evitando errores runtime.
+
+### 14.2 SensorFactory Universal (ESP32-Base)
+
+```cpp
+// base/core/sensors/SensorFactory.hpp
+template <typename DomainFactory>
+class SensorFactoryBase { ... };
+
+class IDomainSensorFactory {
+  virtual Sensor* create(const SensorSpec& spec) = 0;
+  virtual const SensorModelInfo* getModelCatalog(uint8_t& count) const = 0;
+  virtual bool validateSpec(const SensorSpec&, String*) const = 0;
+  virtual bool validateSensorGroup(const vector<SensorSpec>&, String*) const = 0;
+};
+```
+
+SEMA implementa `SemaSensorFactory` con catálogo de 28 modelos y validación de grupos mutuamente excluyentes.
+
+### 14.3 IForecast Interface + ForecastEngine
+
+```cpp
+// base/core/prediction/IForecast.hpp
+class IForecast {
+  virtual void addSample(const char*, uint32_t, float) = 0;
+  virtual bool predict(const char*, uint32_t, float&, float&) = 0;
+  virtual bool saveState() = 0;
+  virtual bool loadState() = 0;
+};
+
+// SEMA: ForecastEngine implementa 9 magnitudes
+// - Temperatura/Humedad/Presión: tendencia + diurno + AR(1)
+// - Viento: persistencia + diurno + Weibull / media circular
+// - Lluvia: decaimiento estacional (6h)
+// - CO2/PM: tendencia + diurno + persistencia
+```
+
+Confianza bayesiana: `conf = 1/(1+var*0.1) * exp(-0.15*h) * min(1, N/32)`.
+
+Persistencia NVS automática cada hora via hook `periodicHourly`.
+
+### 14.4 DerivedCalculator Extensiones
+
+Nuevas magnitudes:
+- `absolute_humidity` (g/m³), `mixing_ratio` (g/kg), `enthalpy` (kJ/kg)
+- `humidex`, `thi`, `apparent_temperature` (Steadman)
+- `uvi` desde VEML6075 (UVA/UVB)
+
+Propagación de `Quality`: derivada hereda peor calidad de entradas.
+
+Fix `rain_accumulated`: acumula solo incremento desde última lectura.
+
+`convertUnit` completado para todas las magnitudes (métrico/imperial).
+
+### 14.3 Configuración Maestra en Hardware Profile
+
+`HwProfile.hpp` simplificado: pines y flags mapeados desde `config_master.h` vía `#define SEMA_PIN_X PIN_X`. Código hardcodeado eliminado.
 
 ---
 

@@ -1,6 +1,6 @@
 # Mejoras y roadmap — SEMA
 
-> **Tipo:** Roadmap | **Estado:** Estable | **Fecha:** 2026-12-11 | **Versión:** 1.115.0
+> **Tipo:** Roadmap | **Estado:** Estable | **Fecha:** 2026-12-13 | **Versión:** 1.116.0
 
 Estado del desarrollo de SEMA. Las 9 fases provienen de `README.md` §104.
 Estado de cada ítem: ✅ hecho · 🔄 en curso/parcial · ⬜ pendiente.
@@ -13,13 +13,14 @@ Estado de cada ítem: ✅ hecho · 🔄 en curso/parcial · ⬜ pendiente.
 ```text
 ESP32 · Web · Configuración · NVS · Diagnóstico
 ```
-✅ esencial completa (v1.115.0): ConfigManager+NVS con migración schema, Storage API (LittleFS/SD/Flash backend), Capability/Runtime Manager, Scheduler, Web/REST `/api/v1`, WebSocket, mDNS, autenticación (API key + login web + RBAC), OTA con verificación SHA-256 y firma ECDSA. Diagnóstico completo (health monitor, tasks, endpoints `/api/v1/mdns`, `/api/v1/health/reset`, `/api/v1/health/reeval`).
+✅ esencial completa (v1.116.0): ConfigManager+NVS con migración schema, Storage API (LittleFS/SD/Flash backend), Capability/Runtime Manager, Scheduler, Web/REST `/api/v1`, WebSocket, mDNS, autenticación (API key + login web + RBAC), OTA con verificación SHA-256 y firma ECDSA. **Configuración maestra unificada (`config_master.h`) con validaciones compile-time de pines y direcciones I²C**. Diagnóstico completo (health monitor, tasks, endpoints `/api/v1/mdns`, `/api/v1/health/reset`, `/api/v1/health/reeval`).
 
 ### Fase 2 — Sensores básicos
 ```text
 DS18B20 · AHT20/AHT21/AHT30 · SHT31/SHT40 · BME280 · BMP280 · BH1750
 ```
 ✅ (v0.39.0): BME280, SHT40, SHT31, DS18B20, BH1750, AHT20 y BMP280 + detección I²C.
+✅ (v1.116.0): **SensorFactory universal en ESP32-Base** con catálogo dinámico, validación de specs individuales y grupos mutuamente excluyentes (BME280/BMP280, SHT31/SHT40, AHT10/AHT20). SEMA implementa `SemaSensorFactory` con catálogo web dinámico.
 
 ### Fase 3 — Expansión
 ```text
@@ -33,12 +34,14 @@ Viento · Lluvia · Radiación · UV · Rayos
 ```
 ✅ (v1.13–v1.19): lluvia/viento por PCNT, UV (VEML6075), rayos (AS3935) y
 radiación (SOLAR).
+✅ (v1.116.0): **ForecastEngine mejorado** — 9 magnitudes (temp, hum, presión, viento velocidad/dirección, lluvia, CO2, PM2.5, PM10), modelos específicos por magnitud (tendencia + diurno + AR(1), persistencia + Weibull, media circular, decaimiento estacional 6h), confianza bayesiana, persistencia NVS automática cada hora.
 
 ### Fase 5 — Calidad ambiental
 ```text
 CO₂ · PM · CO
 ```
 ✅ (v1.18–v1.19): CO₂ (SCD30), PM (PMS5003) y CO.
+✅ (v1.116.0): **DerivedCalculator extensiones** — Nuevas magnitudes: `absolute_humidity`, `mixing_ratio`, `enthalpy`, `humidex`, `thi`, `apparent_temperature` (Steadman), `uvi` desde VEML6075. Propagación de `Quality` de entradas a derivadas. Fix crítico `rain_accumulated` (acumula solo incremento). `convertUnit` completado para todas las magnitudes (light→fc, solar_radiation→BTU/ft²/h, etc.).
 
 ### Fase 6 — Industrial
 ```text
