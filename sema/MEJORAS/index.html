@@ -10046,7 +10046,7 @@
 
 <h1 id="mejoras-y-roadmap-sema">Mejoras y roadmap — SEMA</h1>
 <blockquote>
-<p><strong>Tipo:</strong> Roadmap | <strong>Estado:</strong> Estable | <strong>Fecha:</strong> 2026-12-11 | <strong>Versión:</strong> 1.115.0</p>
+<p><strong>Tipo:</strong> Roadmap | <strong>Estado:</strong> Estable | <strong>Fecha:</strong> 2026-12-13 | <strong>Versión:</strong> 1.116.0</p>
 </blockquote>
 <p>Estado del desarrollo de SEMA. Las 9 fases provienen de <code>README.md</code> §104.
 Estado de cada ítem: ✅ hecho · 🔄 en curso/parcial · ⬜ pendiente.</p>
@@ -10055,11 +10055,12 @@ Estado de cada ítem: ✅ hecho · 🔄 en curso/parcial · ⬜ pendiente.</p>
 <h3 id="fase-1-core">Fase 1 — Core</h3>
 <p><div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ESP32 · Web · Configuración · NVS · Diagnóstico
 </span></code></pre></div>
-✅ esencial completa (v1.115.0): ConfigManager+NVS con migración schema, Storage API (LittleFS/SD/Flash backend), Capability/Runtime Manager, Scheduler, Web/REST <code>/api/v1</code>, WebSocket, mDNS, autenticación (API key + login web + RBAC), OTA con verificación SHA-256 y firma ECDSA. Diagnóstico completo (health monitor, tasks, endpoints <code>/api/v1/mdns</code>, <code>/api/v1/health/reset</code>, <code>/api/v1/health/reeval</code>).</p>
+✅ esencial completa (v1.116.0): ConfigManager+NVS con migración schema, Storage API (LittleFS/SD/Flash backend), Capability/Runtime Manager, Scheduler, Web/REST <code>/api/v1</code>, WebSocket, mDNS, autenticación (API key + login web + RBAC), OTA con verificación SHA-256 y firma ECDSA. <strong>Configuración maestra unificada (<code>config_master.h</code>) con validaciones compile-time de pines y direcciones I²C</strong>. Diagnóstico completo (health monitor, tasks, endpoints <code>/api/v1/mdns</code>, <code>/api/v1/health/reset</code>, <code>/api/v1/health/reeval</code>).</p>
 <h3 id="fase-2-sensores-basicos">Fase 2 — Sensores básicos</h3>
 <p><div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>DS18B20 · AHT20/AHT21/AHT30 · SHT31/SHT40 · BME280 · BMP280 · BH1750
 </span></code></pre></div>
-✅ (v0.39.0): BME280, SHT40, SHT31, DS18B20, BH1750, AHT20 y BMP280 + detección I²C.</p>
+✅ (v0.39.0): BME280, SHT40, SHT31, DS18B20, BH1750, AHT20 y BMP280 + detección I²C.
+✅ (v1.116.0): <strong>SensorFactory universal en ESP32-Base</strong> con catálogo dinámico, validación de specs individuales y grupos mutuamente excluyentes (BME280/BMP280, SHT31/SHT40, AHT10/AHT20). SEMA implementa <code>SemaSensorFactory</code> con catálogo web dinámico.</p>
 <h3 id="fase-3-expansion">Fase 3 — Expansión</h3>
 <p><div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>MCP23017 · 74HC595 · 74HC165 · ADS1115
 </span></code></pre></div>
@@ -10068,11 +10069,13 @@ Estado de cada ítem: ✅ hecho · 🔄 en curso/parcial · ⬜ pendiente.</p>
 <p><div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Viento · Lluvia · Radiación · UV · Rayos
 </span></code></pre></div>
 ✅ (v1.13–v1.19): lluvia/viento por PCNT, UV (VEML6075), rayos (AS3935) y
-radiación (SOLAR).</p>
+radiación (SOLAR).
+✅ (v1.116.0): <strong>ForecastEngine mejorado</strong> — 9 magnitudes (temp, hum, presión, viento velocidad/dirección, lluvia, CO2, PM2.5, PM10), modelos específicos por magnitud (tendencia + diurno + AR(1), persistencia + Weibull, media circular, decaimiento estacional 6h), confianza bayesiana, persistencia NVS automática cada hora.</p>
 <h3 id="fase-5-calidad-ambiental">Fase 5 — Calidad ambiental</h3>
 <p><div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>CO₂ · PM · CO
 </span></code></pre></div>
-✅ (v1.18–v1.19): CO₂ (SCD30), PM (PMS5003) y CO.</p>
+✅ (v1.18–v1.19): CO₂ (SCD30), PM (PMS5003) y CO.
+✅ (v1.116.0): <strong>DerivedCalculator extensiones</strong> — Nuevas magnitudes: <code>absolute_humidity</code>, <code>mixing_ratio</code>, <code>enthalpy</code>, <code>humidex</code>, <code>thi</code>, <code>apparent_temperature</code> (Steadman), <code>uvi</code> desde VEML6075. Propagación de <code>Quality</code> de entradas a derivadas. Fix crítico <code>rain_accumulated</code> (acumula solo incremento). <code>convertUnit</code> completado para todas las magnitudes (light→fc, solar_radiation→BTU/ft²/h, etc.).</p>
 <h3 id="fase-6-industrial">Fase 6 — Industrial</h3>
 <p><div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>RS485 · Modbus · CAN
 </span></code></pre></div>

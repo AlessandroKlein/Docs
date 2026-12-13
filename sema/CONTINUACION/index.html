@@ -3290,10 +3290,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#0-estado-actual-2026-12-11" class="md-nav__link">
+  <a href="#0-estado-actual-2026-11-16" class="md-nav__link">
     <span class="md-ellipsis">
       
-        0. Estado actual (2026-12-11)
+        0. Estado actual (2026-11-16)
       
     </span>
   </a>
@@ -10019,16 +10019,14 @@
 
 <h1 id="continuacion-sema">Continuación — SEMA</h1>
 <blockquote>
-<p><strong>Tipo:</strong> Guía de continuación | <strong>Fecha:</strong> 2026-11-15 | <strong>Firmware:</strong> v1.115.0 | <strong>Releases:</strong> 96</p>
+<p><strong>Tipo:</strong> Guía de continuación | <strong>Fecha:</strong> 2026-11-15 | <strong>Firmware:</strong> v1.114.1 | <strong>Releases:</strong> 96</p>
 </blockquote>
 <p>Documento de <strong>retorno</strong>: resume el estado actual, lo pendiente y el flujo para
 retomar el trabajo después de corroborar. Leer de principio a fin antes de seguir.</p>
 <hr />
-<h2 id="0-estado-actual-2026-12-11">0. Estado actual (2026-12-11)</h2>
+<h2 id="0-estado-actual-2026-11-16">0. Estado actual (2026-11-16)</h2>
 <ul>
-<li><strong>v1.115.0</strong> — <strong>ConfigManager migrate, Health endpoints, HistoryStore multi-backend, Módulos reales (SensorModule/PublishersModule), Drivers SPI/I2C expandidos (MAX14830, SC18IS602B, MCP23S17), Filtros de señal por sensor, Deep Sleep automático, Auto-backup antes de OTA, RBAC (Roles) para API, OTA firmado (ECDSA/P-256)</strong>. Vía ESP32-Base v0.12.0.</li>
-<li><strong>v1.114.1</strong> — <strong>Fix Watchdog TWDT timeout</strong>: reconfigura <code>esp_task_wdt_reconfigure</code> si ya inicializado. Vía ESP32-Base v0.10.1.</li>
-<li><strong>v1.114.0</strong> — <strong>Dashboard limpio</strong> (sin Gridstack, solo sensores conectados + predicciones), <strong>guardado de config en LittleFS</strong> (<code>/config.json</code>, D-0046), <strong>reloj UTC</strong> (<code>nowEpoch</code>), <strong>fix memoria</strong> en <code>/config/sensors</code>. Vía ESP32-Base v0.10.0.</li>
+<li><strong>v1.114.1</strong> — <strong>correcciones</strong>: dashboard limpio (sin Gridstack, solo sensores conectados + predicciones), guardado de config en LittleFS (<code>/config.json</code>, D-0046), reloj UTC (<code>nowEpoch</code>) y fix de memoria en <code>/config/sensors</code>. Vía ESP32-Base v0.10.0.</li>
 <li><strong>v1.113.0</strong> — <strong>Fase 2b</strong>: firmware esclavo ligero — flag <code>SEMA_USE_WEB</code> (compila fuera el servidor web + assets PROGMEM, −211 KB flash) + envs <code>esp32-c3-devkitm-1</code> y <code>esp32-s2-saola-1</code> (web/Ethernet off, mesh ESP-NOW on). Vía ESP32-Base v0.9.0.</li>
 <li><strong>v1.112.0</strong> — <strong>Fase 2a</strong>: mesh ESP-NOW (<code>MeshManager</code> maestro/esclavo: ANNOUNCE/SENSOR_DATA/COMMAND/ACK/HEARTBEAT; flag <code>SEMA_USE_MESH_ESPNOW</code>) + <strong>selector de PHY Ethernet por flag</strong> (<code>SEMA_ETH_PHY_LAN8720A</code> / <code>SEMA_ETH_PHY_W5500</code>, gana sobre el default de board) con driver SPI custom para W5500 (honra <code>SEMA_ETH_SPI_*</code>). Vía ESP32-Base v0.8.0.</li>
 <li><strong>v1.111.0</strong> — <strong>Fase 1</strong>: Modbus TCP (sockets lwIP) + BACnet/IP (UDP 47808, autocontenido) + transceivers RS-485/CAN. Flags <code>SEMA_USE_MODBUS_TCP</code> / <code>SEMA_USE_BACNET</code>. Sin dependencia GPL (librería evaluada era client-only). Vía ESP32-Base v0.6.0 + v0.7.0.</li>
