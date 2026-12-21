@@ -1,6 +1,6 @@
 # SEMA — Plugin del Servidor Central (Webs)
 
-> **Tipo:** Implementación técnica | **Versión:** 1.115.0 | **Estado:** En desarrollo
+> **Tipo:** Implementación técnica | **Versión:** 1.117.0 | **Estado:** En desarrollo
 > **Fuente:** `H:/Webs/plugins/sema/` (proyecto `AlessandroKlein/Webs`)
 
 Este documento describe la **implementación real del plugin SEMA en el Servidor Central** (proyecto Webs), complementando `CENTRAL-SERVER-INTEGRATION.md` que define el contrato desde la perspectiva de la estación SEMA.

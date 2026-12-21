@@ -107,7 +107,7 @@ QNH = P × (1 + 0.0065×H/(T+273.15))^5.257
 
 ### Humedad Absoluta
 ```
-AH = 216.7 × e / (T + 273.15)  [g/m³]
+AH = 2167 × e / (T + 273.15)  [g/m³]
 e = 0.6108 × exp(17.27×T/(T+237.3)) × RH/100  [kPa]
 ```
 
@@ -144,7 +144,7 @@ e en kPa, V en m/s
 ### UVI (VEML6075)
 ```
 UVI = (UVA×0.001461 + UVB×0.002591) / 2
-(UVA, UVB en W/m²)
+(UVA, UVB en cuentas compensadas del sensor)
 ```
 
 ### AQI (PM2.5)
@@ -208,7 +208,7 @@ float convertUnit(value, measurement, unit, imperial, outUnit)
 | `co2`, `eco2` | ppm → ppm | sin conversión |
 | `pm25`, `pm10` | µg/m³ → µg/m³ | sin conversión |
 | `tvoc` | ppb → ppb | sin conversión |
-| `uva`, `uvb` | W/m² → W/m² | sin conversión |
+| `uva`, `uvb` | count → count | sin conversión |
 | `uvi` | índice → índice | sin conversión |
 | `lightning_distance` | km → mi | /1.60934 |
 | `vpd`, `aqi` | sin conversión | sin conversión |

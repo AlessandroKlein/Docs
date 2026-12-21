@@ -1,6 +1,6 @@
 # Dudas y decisiones — SEMA
 
-> **Tipo:** Convención | **Estado:** Planificación | **Fecha:** 2026-10-03 | **Versión:** 0.5.0
+> **Tipo:** Convención | **Estado:** Vigente con registro histórico | **Fecha:** 2026-12-15 | **Versión:** 1.117.0
 
 Registro de decisiones de arquitectura (ADR) y resolución de dudas. Este documento
 es el **contrato arquitectónico** previo al desarrollo del Core de SEMA.
@@ -72,6 +72,7 @@ Formato basado en `ESTANDAR-DOCUMENTACION.md` §6.
 | D-0058 | Descubrimiento de sensores | Cerrada |
 | D-0059 | Motor de reglas y alarmas | Cerrada |
 | D-0060 | Interfaz de módulos externos | Cerrada |
+| D-0061 | Base posee infraestructura; SEMA posee dominio/configuración; GitHub con `gh` | Cerrada |
 
 ---
 
@@ -274,6 +275,13 @@ Esto es especialmente relevante para **FreeRTOS/SMP/Task Pinning**: SEMA usa
 - **D-0060 — Interfaz de módulos externos.** Interfaz común de módulos/capabilities
   con lifecycle `AVAILABLE → INSTALLED → CONFIGURED → ENABLED → RUNNING`; cada
   módulo comunica sus capacidades y recursos al Core (`README.md` §52-53).
+- **D-0061 — Frontera ESP32-Base y operaciones GitHub.** ESP32-Base posee la
+  infraestructura genérica y `src/core/EthernetManager.cpp`; SEMA posee sensores,
+  derivadas, pronóstico, publicadores meteorológicos, `HwProfile.hpp`,
+  `Version.hpp` y `config_master.h`. SEMA conserva los flags `SEMA_*` y los traduce
+  a `BASE_*` en la frontera. La dependencia se fija al tag `v0.14.1` y todas las
+  operaciones GitHub del flujo usan `gh`. Ver
+  [ADR 0015](adr/0015-esp32-base-v0-14-y-publicacion-con-gh.md).
 
 ---
 

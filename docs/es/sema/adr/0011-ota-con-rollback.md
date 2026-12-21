@@ -8,7 +8,13 @@ tags:
 # 0011. OTA con particiones redundantes y rollback
 
 > **Tipo:** Convención (ADR) | **Estado:** Aceptada | **Fecha:** 2026-10-03
-> **Firmware:** v1.115.0 | **Decisión origen:** D-0031, D-0049
+> **Firmware:** v1.117.0 | **Decisión origen:** D-0031, D-0049
+
+## Seguimiento en 1.117.0
+
+Además de A/B y SHA-256, OTA admite verificación ECDSA/P-256 con `security.otaPubKey`
+y `X-Signature`. La firma es opcional en el código y se calcula sobre el hash de la
+partición, por lo que el procedimiento de release debe exigirla explícitamente.
 
 ## Contexto
 
@@ -52,8 +58,9 @@ Particiones por tamaño de flash: `partitions_4mb.csv` (WROOM),
 - ⚠️ El check de actualización usa `WiFiClientSecure::setInsecure()` (sin validar
   certificado); el comentario del código lo justifica porque el OTA real se valida por
   SHA-256, pero el **manifiesto** puede ser falsificado y mostrar una versión falsa.
-- ⚠️ **OTA firmado pendiente**: no hay firma criptográfica del binario ni verificación
-  de origen; el SHA-256 es opcional y lo aporta el cliente.
+- ⚠️ La verificación ECDSA/P-256 está implementada pero es opcional: sin
+  `security.otaPubKey` y `X-Signature`, el binario no queda autenticado por firma. El
+  procedimiento de release debe exigirla y el transporte local sigue siendo HTTP.
 - ⚠️ El rollback automático depende del mecanismo de ESP-IDF y del `otadata`; no hay
   contador de arranques fallidos propio ni "modo recuperación" explícito.
 

@@ -8,7 +8,14 @@ tags:
 # 0013. Perfiles energéticos y wake-up por lluvia
 
 > **Tipo:** Convención (ADR) | **Estado:** Aceptada | **Fecha:** 2026-10-03
-> **Firmware:** v1.115.0 | **Decisión origen:** D-0021, D-0022, D-0054
+> **Firmware:** v1.117.0 | **Decisión origen:** D-0021, D-0022, D-0054
+
+## Seguimiento en 1.117.0
+
+`SemaCore` sí invoca `PowerManager::sleep()` tras leer sensores cuando el perfil es
+LowPower/UltraLowPower, no está en AP, hay sensores y la duración es positiva. Timer y
+wake por lluvia están implementados; la activación del perfil y el consumo real se validan
+por separado.
 
 ## Contexto
 
@@ -44,12 +51,11 @@ Implementación verificable (`include/core/PowerManager.hpp`,
   de pulsos sigue en PCNT.
 - ✅ `GET /api/v1/energy` devuelve `profile` y `wake_reason`; el `wake_reason` también
   se imprime en el arranque por serie.
-- ⚠️ **Ningún módulo llama a `sleep()`**: no hay planificador de sueño, ni paso a
-  deep sleep por inactividad o por perfil. El "deep sleep" existe como primitiva
-  disponible, no como comportamiento automático.
-- ⚠️ El perfil energético **no cambia** la frecuencia de lectura ni la conectividad: el
-  scheduler siempre lee cada 10 s y el Wi-Fi queda activo. Cambiar `profile()` solo
-  cambia el valor que informa la API.
+- ✅ `SemaCore` llama a `PowerManager::sleep()` en `LowPower`/`UltraLowPower` cuando no
+  está en AP, hay sensores y la duración es positiva. Timer y wake por lluvia son rutas
+  implementadas.
+- ⚠️ La activación efectiva del perfil, el wake físico y el consumo real requieren
+  validación en hardware; la existencia de estas rutas no demuestra autonomía eléctrica.
 - ⚠️ `energy.rain_pin` usa un GPIO RTC-capable y `ext0` (un solo pin, nivel HIGH);
   requiere que el pin elegido soporte RTC y no esté ocupado por otro periférico.
 

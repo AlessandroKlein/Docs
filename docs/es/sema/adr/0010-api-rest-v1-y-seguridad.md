@@ -9,7 +9,13 @@ tags:
 # 0010. API REST `/api/v1` en el Core y seguridad por claves
 
 > **Tipo:** Convención (ADR) | **Estado:** Aceptada | **Fecha:** 2026-10-03
-> **Firmware:** v1.115.0 | **Decisión origen:** D-0006, D-0027, D-0035, D-0041, D-0048
+> **Firmware:** v1.117.0 | **Decisión origen:** D-0006, D-0027, D-0035, D-0041, D-0048
+
+## Seguimiento en 1.117.0
+
+La API implementa RBAC con `viewer`, `operator`, `admin` y `central_server` mediante
+`HttpServer::authorized(ApiRole)` y `security.roles`. HTTP sin TLS y la telemetría pública
+siguen siendo límites operativos; la decisión original no se reescribe.
 
 ## Contexto
 
@@ -50,9 +56,8 @@ Implementación verificable:
 - ✅ Un cliente externo se integra con una sola clave y sin sesión.
 - ✅ La web local sigue funcionando sin Internet y sin servidor.
 - ⚠️ **Sin TLS/HTTPS**: la clave viaja en claro si la red no es de confianza.
-- ⚠️ **RBAC real pendiente**: no hay roles ni permisos por endpoint más allá de
-  "autenticado / no autenticado"; `server_key` hoy da los mismos permisos que
-  `api_key`.
+- ✅ RBAC está implementado con `viewer`, `operator`, `admin` y `central_server`;
+  `HttpServer::authorized(ApiRole)` aplica permisos por endpoint según `security.roles`.
 - ⚠️ **OpenAPI/JSON Schema no generado**: la referencia viva es `API-REST.md` y el
   propio `HttpServer.cpp`.
 - ⚠️ `extra_keys` permite revocar borrando la entrada, pero no hay endpoint dedicado

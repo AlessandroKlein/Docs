@@ -6,10 +6,10 @@ tags:
 
 # Glosario
 
-> **Tipo:** Referencia | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.115.0
+> **Tipo:** Referencia | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.117.0
 
 Todos los términos que aparecen en la documentación de SEMA, en lenguaje simple. Los
-que describen algo **no implementado** en v1.103.0 están marcados con ⚠️ y se indica
+que describen algo **no implementado** en v1.117.0 están marcados con ⚠️ y se indica
 qué existe hoy.
 
 ## 1. Proyecto y arquitectura
@@ -18,18 +18,18 @@ qué existe hoy.
 |---------|-------------|
 | **SEMA** | Sistema de Estación Meteorológica Autónoma: plataforma modular sobre ESP32 que se configura desde el navegador sin recompilar. |
 | **Core** | Núcleo de software que orquesta todo (`SemaCore`): storage, configuración, sensores, red, web, scheduler, módulos y eventos. No depende de módulos opcionales. |
-| **Módulo** | Unidad funcional con ciclo de vida propio (`Module` en `include/core/Module.hpp`). ⚠️ La interfaz y el registro existen, pero no hay módulos reales todavía. |
+| **Módulo** | Unidad funcional con ciclo de vida propio (`Module` en `include/core/Module.hpp`). `SensorModule` y `PublishersModule` usan `ModuleRegistry`; la carga dinámica de binarios queda fuera de alcance. |
 | **Ciclo de vida de módulo** | `AVAILABLE → INSTALLED → CONFIGURED → ENABLED → RUNNING`, con `DISABLED`, `UNINSTALLED` y los errores `INSTALL_ERROR`, `CONFIG_ERROR`, `RUNTIME_ERROR`, `UPDATE_ERROR`. |
 | **Capability (capacidad)** | Función que la plataforma declara tener (ADC, PCNT, Wi-Fi, CAN, PSRAM, dual core…). El código pregunta capacidades en lugar de preguntar por modelo de chip. |
 | **Capability Manager** | Punto único de consulta de capacidades (`CapabilityManager::has()`). |
-| **Resource Manager** | Componente que asigna y valida recursos (GPIO, periféricos, buses) detectando conflictos. ⚠️ Especificado; no existe como clase en v1.103.0. |
+| **Resource Manager** | Componente que asigna y valida recursos (GPIO, periféricos, buses) detectando conflictos. ⚠️ Especificado; no existe como clase en v1.117.0. |
 | **Runtime Manager** | Componente que administra tareas y afinidad sobre FreeRTOS. ⚠️ Existe la abstracción `runtime/Task.hpp`, no un manager. |
 | **HAL** | *Hardware Abstraction Layer*: capa que aísla al resto del código del hardware concreto; se apoya en el perfil de placa/chip. |
 | **Board / Chip Profile** | Perfil que declara qué puede hacer una placa o chip concreto (pines, features, capacidades). En el código: `include/hw/HwProfile.hpp` y `include/core/BoardProfile.hpp`. |
 | **Resource / Capability Matrix** | Tabla que cruza cada placa/chip con las capacidades que ofrece (GPIO, ADC, PCNT, PWM, UART, I²C, SPI, TWAI, Wi-Fi, Bluetooth, 802.15.4, PSRAM, RTC GPIO, deep sleep, flash). |
 | **Offline-first** | Principio de diseño: la estación funciona completa sin Internet ni servidor; la nube es complementaria. |
 | **Publishers / publicador** | Módulo que envía cada medición a un servicio externo (webhook HTTP, MQTT). Se ejecuta después del almacenamiento y no puede bloquear la adquisición. |
-| **Store & Forward** | Encolar datos localmente y reenviarlos al recuperar la conexión. ⚠️ Especificado; no implementado en v1.103.0. |
+| **Store & Forward** | Encolar datos localmente y reenviarlos al recuperar la conexión. Base tiene cola asíncrona en memoria; persistencia y reenvío uniforme tras cortes siguen pendientes. |
 | **Servidor Central** | Componente multiestación externo que agrega varias SEMA. ❌ Fuera del alcance de SEMA: solo comparte `security.server_key` y `SEMA_PROTOCOL_VERSION`. |
 | **Schema version** | Versión del formato del JSON de configuración. Hoy `SEMA_CONFIG_SCHEMA_VERSION = 1`. |
 | **Protocol version** | Versión del protocolo de diálogo con el Servidor Central. Hoy `SEMA_PROTOCOL_VERSION = 1`. |
@@ -37,7 +37,7 @@ qué existe hoy.
 | **Safe Mode** | Modo de recuperación (AP + web básica) cuando la configuración es inválida o el arranque falla. ⚠️ Especificado; no implementado como modo de arranque. |
 | **Hot reload** | Re-aplicar configuración **sin reiniciar**: sensores, reglas, calibración, GPIO, publicadores y buses. |
 | **ADR** | *Architecture Decision Record*: ficha de una decisión con contexto, decisión y consecuencias. Ver [Decisiones](Decisiones.md). |
-| **SemVer** | Versionado `MAJOR.MINOR.PATCH` (`1.103.0`). Los tags y releases de Git usan el prefijo `v` minúscula (`v1.103.0`); la constante del firmware va sin `v`. |
+| **SemVer** | Versionado `MAJOR.MINOR.PATCH` (`1.117.0`). Los tags y releases de Git usan el prefijo `v` minúscula (`v1.117.0`); la constante del firmware va sin `v`. |
 | **DoD** | *Definition of Done*: lista de requisitos que debe cumplir una versión para considerarse completa. |
 | **Demo (modo)** | Build `-D SEMA_DEMO=1` que genera valores ficticios y un catálogo simulado para probar la web sin sensores conectados. |
 
@@ -60,12 +60,12 @@ qué existe hoy.
 | **RMII** | *Reduced Media Independent Interface*: interfaz de 50 MHz entre el MAC Ethernet interno del ESP32 y la PHY externa. Sus pines son fijos y no reasignables. |
 | **PHY** | Chip que adapta la señal Ethernet al medio físico. Con ESP32 clásico se usa **LAN8720A** por RMII; en placas sin MAC nativa, **W5500** por SPI. |
 | **MCP23017** | Expansor de 16 GPIO por I²C. SEMA lo usa desde `GpioManager` cuando un pin declara `expander_addr`. |
-| **MCP23S17** | Expansor de 16 GPIO por SPI (pines A0-A7, B0-B7). ⚠️ En v1.103.0 se configura (CS y modo de cada pin) y se muestra en la web; **no hay driver propio**. |
+| **MCP23S17** | Expansor de 16 GPIO por SPI (A0-A7/B0-B7), con driver Base, IRQ y selección multi-chip según flags. |
 | **74HC595** | Registro de desplazamiento de salida (8 bits, encadenable por SPI). Requiere un pin LATCH (RCLK) por chip. |
 | **74HC165** | Registro de desplazamiento de entrada (8 bits, encadenable por SPI). Requiere un pin LATCH (SH/LD) por chip. |
 | **ADS1115** | ADC externo de 16 bits y 4 canales por I²C (dirección 0x48), para señales que el ADC interno no resuelve. |
-| **MAX14830** | Expansor SPI a 4 UART (puertos U0-U3). ⚠️ SEMA solo configura su chip-select y el puerto; no hay driver propio. |
-| **SC18IS602B** | Expansor SPI a I²C. ⚠️ SEMA solo configura su chip-select; no hay driver propio. |
+| **MAX14830** | Expansor SPI a 4 UART (puertos U0-U3), con manager en ESP32-Base cuando se habilita su flag. |
+| **SC18IS602B** | Puente I²C→SPI con manager en ESP32-Base cuando se habilita su flag. |
 | **Pull-up** | Resistencia que lleva una línea al nivel alto cuando nadie la maneja (por ejemplo 4,7 kΩ en I²C y 1-Wire). |
 | **Divisor resistivo** | Dos resistencias que reducen una tensión para medirla (por ejemplo 11:1 para leer una batería de 12 V con el ADC de 3,3 V). |
 | **RTC GPIO** | Pin que sigue funcionando durante el deep sleep y puede despertar al chip. Necesario para el wake por lluvia. |
@@ -80,7 +80,7 @@ qué existe hoy.
 
 | Término | Significado |
 |---------|-------------|
-| **Firmware** | Programa que corre en el ESP32. Versión actual: **1.103.0** (`include/core/Version.hpp`). |
+| **Firmware** | Programa que corre en el ESP32. Versión actual: **1.117.0** (`include/core/Version.hpp`). |
 | **Driver (de sensor)** | Clase que sabe hablarle a un modelo concreto y devuelve `Measurement`; implementa `Sensor` (`id()`, `model()`, `interface()`, `begin()`, `measure()`, `healthy()`). |
 | **SensorManager** | Registra los sensores, los inicializa, lee todos y aplica calibración por canal. |
 | **SensorFactory** | Crea un driver a partir del campo `model` de la configuración. Si el modelo es desconocido devuelve `nullptr`. |
@@ -109,14 +109,14 @@ qué existe hoy.
 | **Severidad** | Nivel del evento: `DEBUG`, `INFO`, `NOTICE`, `WARNING`, `ERROR`, `CRITICAL`. |
 | **Event Bus** | Bus interno que desacopla quien detecta un hecho de quien reacciona. Sincrónico: el handler corre en el hilo que publica. |
 | **EventLog** | Registro persistente de eventos en LittleFS (`/events.jsonl`), con buffer de 100 en RAM y rotación al superar 200 líneas. |
-| **HistoryStore** | Almacén del histórico de mediciones en **microSD** (`/history.jsonl` + `/history.jsonl.agg`). Sin microSD no guarda. |
+| **HistoryStore** | Histórico JSONL (`/history.jsonl` + `.agg`) en LittleFS/Flash/microSD según `storage.backend`, con rotación, agregación y poda. |
 | **JSONL** | Formato de una línea JSON por registro, usado para histórico y eventos. |
 | **Rotación** | Cuando el archivo crece demasiado, se conserva la parte reciente y se descarta la vieja (histórico: la mitad; eventos: las últimas 100 líneas). |
 | **Retención** | Cuánto tiempo se conservan los datos. `storage.retention_days`, default 30. |
 | **Agregación** | Bajar la resolución de lo viejo: se guardan promedios por hora en el archivo `.agg` en lugar de descartarlos. |
 | **NVS** | *Non-Volatile Storage*: memoria clave-valor de ESP-IDF. SEMA guarda ahí el contador `boots` (namespace `sema`). |
 | **LittleFS** | Sistema de archivos en la partición `spiffs` del flash; SEMA lo usa para la config (`/config.json`) y los eventos. |
-| **microSD** | Tarjeta por SPI (CS configurable, default GPIO 4) donde vive el histórico. Es **opcional**. |
+| **microSD** | Tarjeta SPI opcional para el backend `sd`; LittleFS/Flash permiten histórico interno sin tarjeta. |
 | **SPIFFS** | Sistema de archivos antecesor de LittleFS; la partición conserva ese nombre en `partitions_*.csv` aunque se monte LittleFS. |
 | **Gridstack** | Biblioteca web de tarjetas arrastrables usada por el dashboard hasta v1.113.0; eliminada en v1.114.0 (dashboard limpio, sin tablero editable). |
 | **mDNS** | Resolución de nombres `<hostname>.local` sin servidor DNS. Por defecto `http://sema-001.local/`. |

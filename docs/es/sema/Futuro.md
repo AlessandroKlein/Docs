@@ -1,78 +1,66 @@
+---
+tags:
+  - sema
+  - futuro
+---
+
 # Mejoras opcionales y futuras — SEMA
 
-> **Tipo:** Catálogo de ideas opcionales | **Fecha:** 2026-10-03 | **Firmware:** v1.103.0
+> **Tipo:** Catálogo de ideas | **Fecha:** 2026-12-15 | **Firmware:** v1.117.0
 
-Registro de ítems **opcionales** (no forman parte de la Definition of Done §103).
-Sirve para tener todo anotado por si en el futuro se quiere implementar. Organizado
-por área; cada ítem es una idea, no un compromiso.
-
----
+Ideas no comprometidas. No repite capacidades ya implementadas: RBAC, claves revocables,
+OTA SHA-256/ECDSA, deep sleep, histórico multi-backend, retención, agregación, export CSV,
+módulos reales, RTC, drivers de expansión, dashboard multi-idioma/tema y watchdog por tarea.
 
 ## 1. Seguridad
 
-| Ítem | Nota |
-|------|------|
-| TLS/HTTPS (certificado) | Cifrar la web local y la API |
-| OTA con firma/checksum | Verificar integridad antes de aplicar |
-| Tokens/API keys revocables | Más de una clave por actor, con rotación |
+| Idea | Resultado buscado |
+|---|---|
+| TLS/HTTPS local | Cifrar web, API y login sin depender de proxy |
+| Gestión multiusuario | Sesiones independientes y auditoría por actor |
+| Rotación asistida de claves | Renovación sin interrumpir integraciones |
+| Política OTA obligatoria | Rechazar imágenes sin firma válida y verificar board/versión antes de escribir |
 
-## 2. Dashboard y web
+## 2. Comunicaciones
 
-| Ítem | Nota |
-|------|------|
-| Páginas por sección | Sensores, red, alarmas, energía, OTA |
-| Multi-idioma (es/en) | Selección de idioma en la web |
-| Tema claro/oscuro persistente | Guardar preferencia |
+| Idea | Resultado buscado |
+|---|---|
+| LoRaWAN | Red sobre el driver LoRa existente |
+| Zigbee multi-dispositivo | Gestión de red y dispositivos remotos |
+| BLE | Configuración y concentradores |
+| CoAP / MQTT-SN | Protocolos ligeros adicionales |
+| Thread/Matter en targets compatibles | Integración con el stack adecuado y validación real |
 
-## 3. Almacenamiento y datos
+## 3. Energía
 
-| Ítem | Nota |
-|------|------|
-| Agregación por niveles | Alta resolución reciente + resumen a largo plazo |
-| Export CSV/JSON | Descargar el histórico en un archivo |
-| Retención por tiempo | Descartar por antigüedad, no solo por cantidad |
+| Idea | Resultado buscado |
+|---|---|
+| MPPT y carga solar | Telemetría/control del cargador |
+| Químicas de batería | Curvas de descarga y estado de carga |
+| Corriente y energía | Medición A/Wh y autonomía estimada |
+| Perfiles por horario | Programación de consumo y wake |
 
-## 4. Comunicaciones
+## 4. Datos y confiabilidad
 
-| Ítem | Nota |
-|------|------|
-| LoRaWAN (red) | Protocolo de red sobre LoRa |
-| Red Zigbee multi-dispositivo | Sensores/actuadores Zigbee remotos |
-| BLE | Configuración por Bluetooth |
-| CoAP / MQTT-SN | Protocolos ligeros |
+| Idea | Resultado buscado |
+|---|---|
+| Store & Forward persistente uniforme | Reenvío tras recuperar conectividad sin pérdida |
+| Diagnóstico por sensor | Causa, último contacto y recuperación por driver |
+| Safe Mode completo | Recuperación mínima ante fallos de arranque/configuración |
+| CI y cobertura | Matriz automática, contratos API y pruebas nativas de lógica pura |
+| Validación HIL | Buses y sensores reales en un banco repetible |
 
-## 5. Energía
+## 5. Plataforma
 
-| Ítem | Nota |
-|------|------|
-| Gestión de panel solar | MPPT, voltaje de carga |
-| Batería LiFePO4 / Li-ion | Curvas de descarga |
-| Perfiles energéticos por horario | Ahorro programado |
-| Wake por RTC (alarmas de hora) | Despertar a horas fijas |
-
-## 6. Fiabilidad y operación
-
-| Ítem | Nota |
-|------|------|
-| RTC hardware (DS3231) con batería | Hora real sin NTP |
-| Config de respaldo (fail-safe) | Recuperar si la config se corrompe |
-| Watchdog jerárquico por tarea | Un watchdog por cada tarea crítica |
-
-## 7. Plataforma
-
-| Ítem | Nota |
-|------|------|
-| Multi-estación | Varias SEMA en un dashboard |
-| Zona horaria en timestamps | Hoy los timestamps son UTC |
-| Health por sensor | Estado individual en la API |
-
----
+| Idea | Resultado buscado |
+|---|---|
+| Coordinador domótico árbol | Casa→Habitación→Dispositivo→Capacidad |
+| Multiestación central | Dashboard agregado, mapas y alertas en el proyecto Servidor Central |
+| Módulos instalables con permisos | Instalación/desinstalación real y recuperación de errores |
 
 ## Regla de actualización
 
-Este archivo se actualiza al **retirar** un ítem (cuando se implementa y pasa al
-`CHANGELOG`) o al **agregar** nuevas ideas opcionales. No requiere release
-(docs-only, ver `VERSIONADO.md`).
-
-Ver también: [`CONTINUACION.md`](CONTINUACION.md) (pendientes activos) y
-[`MEJORAS.md`](MEJORAS.md) (Definition of Done).
+Una idea sale de esta página cuando existe implementación y evidencia en
+[CHANGELOG](CHANGELOG.md). Los compromisos accionables van en
+[Mejoras y roadmap](Mejoras-y-roadmap.md); el estado histórico, en
+[Evolución](Evolucion.md).

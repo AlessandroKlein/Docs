@@ -11,7 +11,7 @@ tags:
 
 > **Tipo:** Referencia | **Estado:** En desarrollo
 > **Fecha:** 2026-10-08
-> **Firmware:** v1.115.0
+> **Firmware:** v1.117.0
 
 Buses y radios de SEMA más allá del WiFi: **Modbus RTU** (RS485), **CAN/TWAI**,
 **LoRa** (SX1262) y **Zigbee** (CC2652P2), más los **publicadores** salientes
@@ -57,7 +57,7 @@ sobre la librería **ModbusMaster 2.0.1** (`4-20ma/ModbusMaster@^2.0.1`).
 | `slave_id` | `1` | Esclavo Modbus |
 | `register` | `0` | Dirección del primer registro holding |
 | `count` | `4` | Cantidad de registros a leer |
-| `uart` / `uart_port` | `0` / `0` | ⚠️ **Ignorados**: el código siempre usa `Serial2` (no hay driver MAX14830) |
+| `uart` / `uart_port` | `0` / `0` | Nativo por defecto; Base incluye `Max14830Manager`, pero el manager Modbus concreto debe consumir estos campos para usar el expansor |
 
 - **UART fijo `Serial2`** e interfaz `SERIAL_8N1`. No hay paridad ni stop bits
   configurables (8N1, como manda Modbus RTU).
@@ -261,7 +261,7 @@ detalles de payload, timeout y limitaciones están en
 
 ❌ **No hay publicadores en la nube implementados** (ThingSpeak, Windy, etc.): la
 interfaz `Publisher` (`include/core/publishers/Publisher.hpp`) está pensada para
-agregarlos, pero en v1.103.0 solo se registran `webhook` y `mqtt`.
+agregarlos; el runtime Base registra `webhook` y `mqtt`, mientras los publishers meteorológicos de SEMA requieren registro explícito.
 
 ## 7. Relación con el "Servidor Central"
 

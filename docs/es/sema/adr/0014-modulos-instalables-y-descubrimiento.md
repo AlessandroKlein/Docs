@@ -8,7 +8,13 @@ tags:
 # 0014. Módulos instalables, selección de drivers y descubrimiento
 
 > **Tipo:** Convención (ADR) | **Estado:** Aceptada | **Fecha:** 2026-10-03
-> **Firmware:** v1.115.0 | **Decisión origen:** D-0029, D-0043, D-0058, D-0060
+> **Firmware:** v1.117.0 | **Decisión origen:** D-0029, D-0043, D-0058, D-0060
+
+## Seguimiento en 1.117.0
+
+`SemaGlue.cpp` registra `SensorModule` y `PublishersModule` en `ModuleRegistry`. Esto
+prueba el uso real del ciclo de vida, no carga dinámica de binarios. MCP23S17, MAX14830,
+SC18IS602B y cascada 74HC165 tienen managers en Base 0.14.1.
 
 ## Contexto
 
@@ -38,7 +44,7 @@ Implementación verificable:
 - `I2cScanner::scan()` recorre las direcciones `0x01…0x7E` al arrancar y sugiere
   modelo por dirección; el resultado se imprime por serie y se expone en
   `GET /api/v1/diagnostics` (`i2c_devices`).
-- `SensorFactory::create()` mapea el `model` de la configuración a un driver; un
+- `SemaSensorFactory::create()` mapea el `model` de la configuración a un driver; un
   modelo desconocido devuelve `nullptr` y se informa por serie.
 - `SEMA_DEMO=1` simula catálogo y mediciones sin hardware.
 
@@ -46,17 +52,16 @@ Implementación verificable:
 
 - ✅ Los drivers externos viven encapsulados: el Core solo ve `Sensor`, `Publisher`,
   `Module` y `Storage`.
-- ✅ Agregar un sensor es una rama más en `SensorFactory` (ver
+- ✅ Agregar un sensor extiende el catálogo y los hooks de `SemaSensorFactory` (ver
   [Guía de desarrollo](../Guia-de-desarrollo.md)).
 - ✅ El descubrimiento I²C sugiere `BH1750` (0x23), `AHT20` (0x38/0x39),
   `SHT31/HTU21D` (0x40), `SHT40/SHT3x` (0x44/0x45), `AM2320` (0x5C), `SCD30` (0x61),
   `SCD40/SCD41` (0x62), `MPU6050/DS3231` (0x68) y `BME280/BMP280` (0x76/0x77).
-- ⚠️ **No hay módulos reales**: el registro existe y se recorre, pero ningún módulo
-  implementa `Module` todavía; la instalación/desinstalación y los permisos quedan
-  pendientes.
+- ✅ `SensorModule` y `PublishersModule` usan el ciclo de vida real de `ModuleRegistry`.
+  La carga dinámica de binarios, desinstalación y permisos externos queda fuera de alcance.
 - ⚠️ El descubrimiento es **solo I²C**: no hay descubrimiento por 1-Wire (el DS18B20
   enumera dispositivos del bus, pero no se autoregistran) ni por Modbus.
-- ⚠️ El campo `address` de `sensors[]` se parsea pero **no se usa**: `SensorFactory` no
+- ⚠️ El campo `address` de `sensors[]` se parsea pero **no se usa**: `SemaSensorFactory` no
   lo pasa a los drivers, que quedan con la dirección por defecto de su librería.
 
 ## Ver también

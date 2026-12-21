@@ -7,7 +7,7 @@ tags:
 
 # Actuadores y salidas
 
-> **Tipo:** Referencia | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.115.0
+> **Tipo:** Referencia | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.117.0
 
 SEMA controla **salidas digitales** (relés, LEDs, válvulas, sirenas, bombas) con el
 subsistema de **GPIO standalone** (`GpioManager`), que maneja pines nativos del ESP32,
@@ -61,7 +61,7 @@ Detalles de implementación (`GpioManager::apply`):
 | Digital (ON/OFF) | ✅ Implementado | `pinMode(pin, OUTPUT)` + `digitalWrite(pin, value ? HIGH : LOW)` | REPO |
 | Entrada digital | ✅ Implementado | `input`, `input_pullup`, `input_pulldown` | REPO |
 | Salida por MCP23017 | ✅ Implementado | `mcp_.pinMode()` / `mcp_.digitalWrite()` (pines 0–15) | REPO |
-| Salida por MCP23S17 (SPI) | ⚠️ Solo configuración | `mcp23s17_cs` + `mcp23s17_pins[16]` se guardan; no hay driver que los escriba | REPO |
+| Salida por MCP23S17 (SPI) | ✅ Según flag | `Mcp23s17Manager` en Base 0.14.1 escribe/lee los 16 pines; requiere perfil y CS válidos | BASE |
 | PWM por LEDC | ❌ **No implementado** | Existe la capacidad declarada `ledc_pwm` (`include/core/Capability.hpp`) y el README §29 lo plantea como objetivo, pero **no hay `ledcSetup`/`ledcWrite` en el firmware** | REPO |
 | Soft-PWM por 74HC595 | ❌ No implementado | README §29 lo describe como arquitectura futura (buffer + DMA/timer) | REPO |
 | Control PID | ❌ No implementado | Ver [Control PID](Control-PID.md) | REPO |
@@ -134,10 +134,10 @@ Content-Type: application/json
 | Expansor | Interfaz | Direcciones | Pines | Estado | Origen |
 |----------|----------|-------------|-------|--------|--------|
 | **MCP23017** | I²C | 0x20–0x27 (config `expander_addr` en decimal: 32 = 0x20) | 16 (0–15) | ✅ Implementado en `GpioManager` | REPO |
-| **MCP23S17** | SPI | CS configurable (`mcp23s17_cs`) | 16 (A0–A7 / B0–B7) | ⚠️ Solo configuración (sin driver de escritura) | REPO |
-| **74HC595** | SPI bit-banged (MOSI + SCK + LATCH propio) | — | 8 por chip, encadenables | ⚠️ `SEMA_USE_SHIFT` **deshabilitado** en los 3 entornos | REPO |
-| **74HC165** | SPI bit-banged | — | 8 entradas por chip | ⚠️ Idem | REPO |
-| **MAX14830 / SC18IS602B** | SPI | CS configurable | 4 UART / bus I²C | ⚠️ Solo configuración (el sensor puede apuntar con `uart`/`bus`, pero ningún driver lo usa) | REPO |
+| **MCP23S17** | SPI | CS configurable (`mcp23s17_cs`) | 16 (A0–A7 / B0–B7) | ✅ Driver Base con IRQ/multi-chip según flags | BASE |
+| **74HC595** | SPI bit-banged (MOSI + SCK + LATCH propio) | — | 8 por chip | ✅ Driver Base; requiere `SEMA_USE_SHIFT=1` | BASE |
+| **74HC165** | SPI bit-banged | — | 8 entradas por chip, cascada 1…8 | ✅ Driver Base con cascada según flags | BASE |
+| **MAX14830 / SC18IS602B** | SPI / I²C | CS/dirección configurable | 4 UART / puente I²C→SPI | ✅ Managers Base; su uso depende del driver consumidor y flags | BASE |
 
 ### 4.1 MCP23017 (I²C)
 

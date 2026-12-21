@@ -6,7 +6,7 @@ tags:
 
 # Estadísticas y métricas
 
-> **Tipo:** Referencia | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.115.0
+> **Tipo:** Referencia | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.117.0
 
 Dos familias de métricas: las **del proyecto** (tamaño del código, releases,
 artefactos) y las que el **firmware expone en ejecución** para monitoreo y
@@ -16,7 +16,7 @@ diagnóstico.
 
 | Métrica | Valor |
 |---------|-------|
-| Versión de firmware | `1.103.0` |
+| Versión de firmware | `1.117.0` |
 | Revisión de hardware | `rev0` |
 | `SEMA_CONFIG_SCHEMA_VERSION` | `1` |
 | `SEMA_PROTOCOL_VERSION` | `1` |
@@ -27,10 +27,10 @@ diagnóstico.
 | Líneas de código | 10 952 (10 989 contando `include/README`) |
 | Rutas HTTP registradas | 53 |
 | Modelos de sensor | 17 |
-| Entornos PlatformIO | 6 (`esp32doit-devkit-v1`, `esp32-s3-devkitc-1`, `esp32-c6-devkitc-1`, `esp32-wroom-32u`, `esp32-wroom-32u-32mb`, `demo`) |
+| Entornos PlatformIO | 10 (`esp32doit-devkit-v1`, `esp32-s3-devkitc-1`, `esp32-c6-devkitc-1`, `esp32-c3-devkitm-1`, `esp32-s2-saola-1`, `esp32-wroom-32u`, `demo`, `esp32-wroom-w5500`, `esp32-wroom-32u-32mb`, `esp32-wroom-pcb-w5500`) |
 
 > El repositorio avanza a un ritmo de un release por incremento lógico: casi cada
-> commit relevante genera versión, tag y release (ver [Versionado](../inicio/Versionado.md)).
+> commit relevante genera versión, tag y release (ver [Versionado](VERSIONADO.md)).
 
 ## 2. Tamaño del código por área
 

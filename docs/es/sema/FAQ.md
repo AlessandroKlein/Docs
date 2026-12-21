@@ -6,9 +6,9 @@ tags:
 
 # Preguntas frecuentes (FAQ)
 
-> **Tipo:** Soporte | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.115.0
+> **Tipo:** Soporte | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.117.0
 
-Respuestas verificadas contra el código de `v1.103.0`. Lo que no está implementado se
+Respuestas verificadas contra el código de `v1.117.0`. Lo que no está implementado se
 dice explícitamente.
 
 ## 1. General
@@ -33,7 +33,7 @@ por configuración y no por código. Ver [Arquitectura](Arquitectura.md).
 
 ### ¿Qué licencia tiene?
 
-A la fecha (`v1.103.0`) el repositorio **no incluye un archivo `LICENSE`**: no hay
+A la fecha (`v1.117.0`) el repositorio **no incluye un archivo `LICENSE`**: no hay
 licencia declarada. Antes de reutilizarlo, consultá con el autor.
 
 ### ¿Cómo contribuyo?
@@ -52,10 +52,9 @@ sensores vacío.
 
 ### ¿Qué placas soporta?
 
-Tres entornos listos: `esp32doit-devkit-v1` (ESP32-WROOM, Ethernet nativa LAN8720A),
-`esp32-s3-devkitc-1` (ESP32-S3, W5500 por SPI) y `esp32-wroom-32u` (16 MB, PCB futura
-con pines fijos). Además el entorno `demo` con datos ficticios. Ver
-[Compatibilidad](Compatibilidad.md).
+Hay diez entornos: WROOM 4 MB, S3, C6, C3, S2, WROOM-32U 16/32 MB, WROOM W5500,
+PCB WROOM W5500 y `demo`. C3/S2 son nodos ESP-NOW sin web/Ethernet; las PCB usan
+pines fijos. La tabla completa está en [Compatibilidad](Compatibilidad.md).
 
 ### ¿Cuántos sensores puedo conectar?
 
@@ -91,9 +90,9 @@ vacío se usa el catálogo por defecto. Ver [Referencia de configuración](Refer
 
 ### ¿Qué sensores soporta?
 
-**17 modelos** en 5 interfaces: I²C (BME280, BMP280, SHT40, SHT31, AHT20, BH1750,
-VEML6075, SCD30, SGP30, AS3935, ADS1115), 1-Wire (DS18B20), ADC (ADC, CO, SOLAR),
-PCNT (pulsos) y UART (PMS5003). Detalle en [Sensores](Sensores.md).
+**21 modelos** en 5 interfaces: I²C (incluidos BME280/BMP280, SHT, AHT, CCS811,
+HDC1080, sensores UV/CO₂/partículas y ADS1115), 1-Wire (DS18B20), ADC (ADC, CO,
+SOLAR, S12SD), PCNT (pulsos) y UART (PMS5003). Detalle en [Sensores](Sensores.md).
 
 ### ¿Cómo publica los datos?
 
@@ -164,10 +163,11 @@ externos (MQTT/webhook).
 
 ### ¿Es seguro?
 
-Tiene `api_key`/`server_key` (y `extra_keys` revocables), login web con cookie,
-rate limiting (5 intentos/60 s) y expiración de sesión (1 h). **Limitación importante:
-la web local usa HTTP sin TLS** y el OTA no está firmado. No la expongas directamente
-a Internet: usá red de confianza, VLAN o VPN. Ver [Seguridad](Seguridad.md).
+Tiene claves revocables, login con rate limiting, RBAC (`viewer`, `operator`,
+`admin`, `central_server`) y OTA con SHA-256 más firma ECDSA/P-256 opcional.
+**Limitación importante: la web local usa HTTP sin TLS** y la firma solo se verifica
+cuando hay clave pública y `X-Signature`. No la expongas directamente a Internet:
+usá red de confianza, VLAN o VPN. Ver [Seguridad](Seguridad.md).
 
 ### ¿Por qué se reinició solo?
 

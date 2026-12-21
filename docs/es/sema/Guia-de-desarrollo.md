@@ -6,28 +6,33 @@ tags:
 
 # Guía de desarrollo (extender SEMA)
 
-> **Tipo:** Guía | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.115.0
+> **Tipo:** Guía | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.117.0
 
 Cómo extender SEMA **de verdad**: agregar un sensor, un publicador, una regla, una
 magnitud derivada, un endpoint REST o un módulo, con las rutas reales del repositorio,
 las convenciones que se verifican en cada cambio y el flujo obligatorio de release.
 
-Repo: <https://github.com/AlessandroKlein/SEMA> · Firmware: **v1.103.0**
+Repo: <https://github.com/AlessandroKlein/SEMA> · Firmware: **v1.117.0**
 
 ## 1. Mapa rápido: dónde vive cada cosa
+
+La infraestructura (`SemaCore`, ConfigManager, SensorManager, EventBus, storage, red, web,
+PowerManager y ModuleRegistry) está en el repositorio **ESP32-Base 0.14.1**. Los drivers,
+`SemaSensorFactory`, `SemaLocalSensorFactory`, DerivedCalculator, ForecastEngine y el glue
+están en **SEMA**. No edites una copia local de infraestructura dentro de SEMA.
 
 | Quiero tocar… | Cabecera | Implementación |
 |---------------|----------|----------------|
 | Arranque y orquestación | `include/core/SemaCore.hpp` | `src/core/SemaCore.cpp` |
 | Configuración (claves JSON) | `include/core/ConfigManager.hpp` | `src/core/ConfigManager.cpp` |
 | Sensores (interfaz y registro) | `include/core/sensors/Sensor.hpp` · `SensorManager.hpp` | `src/core/sensors/SensorManager.cpp` |
-| Fábrica de drivers | `include/core/sensors/SensorFactory.hpp` | `src/core/sensors/SensorFactory.cpp` |
+| Fábrica de drivers | `include/core/sensors/SemaSensorFactory.hpp` · `SemaLocalSensorFactory.hpp` | `src/core/sensors/SemaSensorFactory.cpp` · `SemaLocalSensorFactory.cpp` |
 | Un driver concreto | `include/core/sensors/<Modelo>Sensor.hpp` | `src/core/sensors/<Modelo>Sensor.cpp` |
 | Detección I²C | `include/core/sensors/I2cScanner.hpp` | `src/core/sensors/I2cScanner.cpp` |
 | Modelo de datos | `include/core/Measurement.hpp` | — (solo cabecera) |
 | Eventos | `include/core/EventBus.hpp` | `src/core/EventBus.cpp` |
 | Reglas y alarmas | `include/core/alarms/Rule.hpp` · `RuleEngine.hpp` | `src/core/alarms/RuleEngine.cpp` |
-| Derivadas | `include/core/derived/DerivedEngine.hpp` · `DerivedCalculator.hpp` | `src/core/derived/*.cpp` |
+| Derivadas | `include/core/derived/DerivedCalculator.hpp` | `src/core/derived/DerivedCalculator.cpp` |
 | Publicadores | `include/core/publishers/Publisher.hpp` · `PublisherManager.hpp` | `src/core/publishers/*.cpp` |
 | API/web/dashboard | `include/core/web/HttpServer.hpp` | `src/core/web/HttpServer.cpp` |
 | Almacenamiento | `include/core/storage/Storage.hpp` · `HistoryStore.hpp` | `src/core/storage/*.cpp` |
@@ -37,8 +42,9 @@ Repo: <https://github.com/AlessandroKlein/SEMA> · Firmware: **v1.103.0**
 | Perfil de hardware | `include/hw/HwProfile.hpp` · `include/core/BoardProfile.hpp` | — (macros de build) |
 | Versión | `include/core/Version.hpp` | — |
 
-`src/main.cpp` son **18 líneas**: `setup()` y `loop()` llaman a `SemaCore::instance()`.
-Toda la lógica va en módulos.
+`src/main.cpp` registra `sema::registerDomainHooks()` y llama a
+`base::SemaCore::instance()`; sus entry points quedan protegidos por `PIO_UNIT_TESTING`.
+La lógica meteorológica vive en el dominio SEMA y la infraestructura en Base.
 
 ## 2. Convenciones del repositorio
 
@@ -70,7 +76,7 @@ Toda la lógica va en módulos.
 
 namespace sema {
 
-class MiSensor : public Sensor {
+class MiSensor : public base::Sensor {
 public:
   MiSensor(const char* id, uint8_t sda, uint8_t scl);
 
@@ -78,7 +84,7 @@ public:
   const char* model() const override;      // "MI_SENSOR" (valor de la config)
   const char* interface() const override;  // "I2C" | "SPI" | "UART" | "ADC" | "GPIO" | "1-Wire"
   bool begin() override;                   // inicializa y detecta el hardware
-  uint8_t measure(Measurement out[], uint8_t max) override;  // devuelve la cantidad
+  uint8_t measure(base::Measurement out[], uint8_t max) override;  // devuelve la cantidad
   bool healthy() const override;
 
 private:
@@ -115,7 +121,7 @@ bool MiSensor::begin() {
 
 bool MiSensor::healthy() const { return ok_; }
 
-uint8_t MiSensor::measure(Measurement out[], uint8_t max) {
+uint8_t MiSensor::measure(base::Measurement out[], uint8_t max) {
   if (!ok_ || max < 1) {
     return 0;  // nunca escribir fuera del buffer
   }
@@ -126,7 +132,7 @@ uint8_t MiSensor::measure(Measurement out[], uint8_t max) {
   out[0].measurement = "temperature";
   out[0].value = 0.0f;  // valor medido
   out[0].unit = "degC";
-  out[0].quality = Quality::Valid;
+  out[0].quality = base::Quality::Valid;
   out[0].sequence = ++sequence_;
   out[0].timestamp = ts;
   return 1;
@@ -258,7 +264,7 @@ Hay dos caminos, y conviene elegir según dónde deba aparecer el valor:
 
 | Camino | Archivo | Cuándo |
 |--------|---------|--------|
-| `DerivedEngine::compute()` | `src/core/derived/DerivedEngine.cpp` | La derivada debe **viajar con cada medición** (almacenarse, publicarse por MQTT/webhook). |
+| `DerivedCalculator::compute()` | `src/core/derived/DerivedCalculator.cpp` | La derivada debe viajar en el vector de mediciones para almacenarse y publicarse. |
 | `DerivedCalculator::compute()` | `src/core/derived/DerivedCalculator.cpp` | La derivada es de **presentación/API** (se calcula al responder `/api/v1/sensors`). |
 
 Ejemplo en `DerivedCalculator` (patrón real de `vpd`):
@@ -381,7 +387,7 @@ Límites y avisos:
 - Desde v1.114.0 (D-0046) la config se guarda en LittleFS `/config.json` (antes
   en NVS, donde superaba el límite de 4 KB de una entrada).
 - Cambiar el significado de una clave existente es un cambio **MAJOR** de versión
-  (ver [Versionado](../inicio/Versionado.md)); agregar una clave con default es
+  (ver [Versionado](VERSIONADO.md)); agregar una clave con default es
   MINOR.
 
 ## 10. Flujo obligatorio de trabajo
@@ -395,8 +401,8 @@ Tras **cada** cambio de código (`docs/REGLAS-DE-TRABAJO.md` §1), en este orden
 3. CHANGELOG.md                            → entrada ## [X.Y.Z] - AAAA-MM-DD
 4. firmware_manifest.json                  → version + SHA-256 real del .bin
 5. Commit (Conventional Commits)           → un cambio lógico = un commit
-6. Tag + push                              → git tag -a vX.Y.Z && git push origin main --tags
-7. Release en GitHub                       → gh release create vX.Y.Z … firmware.bin
+6. Commit + actualización de main          → gh api (fast-forward, sin force)
+7. Release en GitHub                       → gh release create vX.Y.Z --target <commit> … firmware.bin
 8. Documentación                           → repo SEMA (docs/*) y repo Docs (docs/es/sema/*)
 ```
 

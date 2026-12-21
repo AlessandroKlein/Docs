@@ -7,10 +7,10 @@ tags:
 
 # Decisiones de arquitectura (ADR)
 
-> **Tipo:** Referencia | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.115.0
+> **Tipo:** Referencia | **Estado:** Estable | **Fecha:** 2026-12-15 | **Firmware:** v1.117.0
 
 SEMA registra sus decisiones en dos niveles: el **registro de trabajo**
-`docs/DUDAS-Y-DECISIONES.md` del repo de código (decisiones `D-0001`…`D-0060`, con
+`docs/DUDAS-Y-DECISIONES.md` del repo de código (decisiones `D-0001`…`D-0061`, con
 motivo y consecuencias) y los **ADR** de esta wiki, que formalizan las decisiones más
 estructurales con contexto / decisión / consecuencias.
 
@@ -35,8 +35,9 @@ estructurales con contexto / decisión / consecuencias.
 | [0012](adr/0012-watchdog-health-y-diagnostico.md) | Watchdog jerárquico, Health Monitor y diagnóstico | D-0019 · D-0020 · D-0034 | Aceptada |
 | [0013](adr/0013-perfiles-energeticos-y-wake-por-lluvia.md) | Perfiles energéticos y wake-up por lluvia | D-0021 · D-0022 · D-0054 | Aceptada |
 | [0014](adr/0014-modulos-instalables-y-descubrimiento.md) | Módulos instalables, selección de drivers y descubrimiento | D-0029 · D-0043 · D-0058 · D-0060 | Aceptada |
+| [0015](adr/0015-esp32-base-v0-14-y-publicacion-con-gh.md) | ESP32-Base 0.14, frontera de consumidor y publicación con `gh` | D-0061 | Aceptada |
 
-## 2. Registro completo `D-0001`…`D-0060`
+## 2. Registro completo `D-0001`…`D-0061`
 
 Todas las decisiones están **cerradas** en el registro de trabajo. La columna «ADR»
 indica el archivo de esta wiki que la desarrolla; «—» significa que la decisión se
@@ -48,7 +49,7 @@ documenta en la página temática indicada en «Área».
 | D-0002 | Separación Hardware / Sensor / Servicio | Fundamentos | 0001 |
 | D-0003 | Almacenamiento y protocolos como abstracciones del Core | Fundamentos | 0001 · 0006 |
 | D-0004 | Web local autónoma; Servidor Central opcional | Fundamentos | 0007 |
-| D-0005 | Versionado SemVer con prefijo `v` | Fundamentos | — (ver [Versionado](../inicio/Versionado.md)) |
+| D-0005 | Versionado SemVer con prefijo `v` | Fundamentos | — (ver [Versionado](VERSIONADO.md)) |
 | D-0006 | REST API + WebSocket forman parte del Core | Comunicación | 0010 |
 | D-0007 | Modelo Canónico de Mediciones | Datos | 0003 |
 | D-0008 | Event Bus interno | Fundamentos | 0004 |
@@ -104,24 +105,26 @@ documenta en la página temática indicada en «Área».
 | D-0058 | Descubrimiento de sensores | Sensores | 0014 |
 | D-0059 | Motor de reglas y alarmas | Alarmas | [Alarmas y reglas](Alarmas-y-reglas.md) |
 | D-0060 | Interfaz de módulos externos | Módulos | 0014 |
+| D-0061 | Base: infraestructura; SEMA: dominio/configuración; GitHub con `gh` | Arquitectura / Operación | 0015 |
 
-## 3. Resumen por área (estado verificado v1.103.0)
+## 3. Resumen por área (estado verificado v1.117.0)
 
 | Área | Decisiones | Estado de implementación |
 |------|------------|--------------------------|
 | Fundamentos | D-0001, D-0002, D-0003, D-0004, D-0005, D-0008, D-0045 | ✅ Plataforma configurable, capas separadas y Event Bus operativos. Web local autónoma. SemVer aplicado (`SEMA_FW_VERSION`). |
 | Plataforma / HAL | D-0015, D-0016, D-0017, D-0038, D-0050, D-0051 | 🔄 `Capability` (16 capacidades) + `CapabilityManager` + perfiles de compilación por board. Perfil base cargado a mano y **sin** `ResourceManager` (ver ADR 0002). |
 | Runtime | D-0012, D-0013, D-0014, D-0018, D-0019, D-0020, D-0039, D-0052, D-0053 | 🔄 `Scheduler` cooperativo y abstracción `Task` presentes; el firmware es **mono-hilo** (sin tareas FreeRTOS en uso). Watchdog TWDT + Health Monitor activos (ver ADR 0008 y 0012). |
-| Configuración | D-0023, D-0024, D-0042 | 🔄 Transaccional con rollback y `schema_version = 1` operativos. `migrate()` y Safe Mode **pendientes** (ver ADR 0009). |
+| Configuración | D-0023, D-0024, D-0042 | 🔄 Transaccional con rollback, `schema_version = 1` y `migrate()` operativos. El Safe Mode completo sigue siendo una extensión (ver ADR 0009). |
 | Datos y sensores | D-0007, D-0025, D-0026, D-0028, D-0044, D-0055, D-0056, D-0057, D-0058 | ✅ Modelo canónico, calibración por canal y 8 quality flags definidos. 🔄 Solo se emiten `VALID`, `COMMUNICATION_ERROR` y `SENSOR_DISCONNECTED`. ⚠️ Retención por niveles solo sobre microSD (ver ADR 0003, 0005 y 0006). |
-| Almacenamiento | D-0032, D-0046, D-0057 | 🔄 LittleFS para configuración y eventos, microSD para histórico, NVS para el contador de reinicios. `storage.backend` no selecciona backend (ver ADR 0006). |
+| Almacenamiento | D-0032, D-0046, D-0057 | ✅ LittleFS para configuración/eventos; histórico LittleFS/Flash/SD seleccionado por `storage.backend`; NVS para valores pequeños. |
 | Comunicación | D-0006, D-0009, D-0010, D-0011, D-0030, D-0036, D-0037, D-0047 | 🔄 API/web local, WebSocket, webhook y MQTT implementados. Store & Forward y Servidor Central **pendientes/fuera de alcance** (ver ADR 0007). |
-| API y seguridad | D-0027, D-0035, D-0048 | 🔄 `api_key` + `server_key` + `extra_keys` + login web con rate limiting. Sin TLS, sin RBAC por roles y sin OpenAPI generado (ver ADR 0010). |
-| OTA | D-0031, D-0049 | ✅ Particiones A/B + verificación SHA-256 opcional + `update/check` contra el manifiesto. ⚠️ Sin firma de binario (ver ADR 0011). |
-| Energía | D-0021, D-0022, D-0054 | 🔄 Perfiles y primitivas de deep sleep/wake por lluvia disponibles; **nadie invoca** `sleep()` y el perfil no cambia la operación (ver ADR 0013). |
-| Módulos | D-0029, D-0060 | 🔄 Interfaz `Module` + `ModuleRegistry` con ciclo completo; sin módulos reales (ver ADR 0014). |
+| API y seguridad | D-0027, D-0035, D-0048 | 🔄 Claves + login web + rate limiting + RBAC `viewer/operator/admin/central_server`. Sin TLS nativo ni OpenAPI generado (ver ADR 0010). |
+| OTA | D-0031, D-0049 | ✅ Particiones A/B + SHA-256 + verificación ECDSA/P-256 opcional + `update/check` (ver ADR 0011). |
+| Energía | D-0021, D-0022, D-0054 | ✅ `SemaCore` invoca deep sleep en LowPower/UltraLowPower fuera de AP; timer y wake por lluvia disponibles (ver ADR 0013). |
+| Módulos | D-0029, D-0060 | 🔄 Interfaz `Module` + `ModuleRegistry` con `SensorModule` y `PublishersModule`; sin carga dinámica de binarios (ver ADR 0014). |
 | Alarmas | D-0033, D-0059 | 🔄 Reglas `gt/lt/ge/le` configurables que publican eventos `Alarm` persistentes. Sin duración, combinación lógica ni acciones (ver [Alarmas y reglas](Alarmas-y-reglas.md)). |
-| Sensores / drivers | D-0043, D-0058 | ✅ 17 modelos vía `SensorFactory`, drivers encapsulados, descubrimiento I²C al arrancar. ⚠️ `address` de config ignorado (ver ADR 0014). |
+| Sensores / drivers | D-0043, D-0058 | ✅ Drivers encapsulados, catálogo dinámico y validación con `SemaSensorFactory`; descubrimiento I²C al arrancar. La aplicación de `address` depende de cada driver (ver ADR 0014). |
+| Frontera Base | D-0061 | ✅ Base 0.14.1 posee infraestructura y Ethernet; SEMA 1.117.0 posee dominio e identidad; dependencia por tag y publicación mediante `gh` (ver ADR 0015). |
 
 ## 4. Principio clave: perfiles, no `#ifdef`
 

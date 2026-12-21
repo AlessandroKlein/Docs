@@ -7,7 +7,7 @@ tags:
 
 # Enumeraciones y tipos
 
-> **Tipo:** Referencia | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.115.0
+> **Tipo:** Referencia | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.117.0
 
 Catálogo completo de enumeraciones, structs canónicos y "enums de cadena" de SEMA.
 Todo se verificó contra `include/core/**` y `include/hw/HwProfile.hpp`.
@@ -270,8 +270,9 @@ si llegara al runtime, haría caer a `startAp()`.
 
 | Valor | Rol |
 |-------|-----|
-| `"74HC595"` | Salida (default); cualquier valor distinto de `"74HC165"` se trata como salida |
-| `"74HC165"` | Entrada (comparación exacta) |
+| `"74HC595"` | Salida |
+| `"74HC165"` | Entrada de un chip |
+| `"74HC165_CASCADE"` | Entrada de 1…8 chips en cascada |
 
 Compilado solo con `SEMA_USE_SHIFT=1`, que **por defecto está en 0**.
 
@@ -282,26 +283,30 @@ Compilado solo con `SEMA_USE_SHIFT=1`, que **por defecto está en 0**.
 | `"MAX14830"` | Expansor UART por SPI (4 puertos U0–U3 según el CHANGELOG) |
 | `"SC18IS602B"` | Expansor I²C por SPI |
 
-Ambos son **opciones de configuración**: no hay driver propio en el repo (solo se
-declaran y se muestran en la web).
+Base 0.14.1 incluye `Max14830Manager` y `Sc18is602bManager`. Las opciones se compilan
+según flags y el consumidor debe aplicar la configuración en el driver correspondiente.
 
-### 11.6 `sensors[].model` — 17 modelos de `SensorFactory::create()`
+### 11.6 `sensors[].model` — 21 modelos de la factoría actual
 
 | Modelo | Driver | `model()` real del driver | Interfaz | `measure()` llena |
 |--------|--------|---------------------------|----------|-------------------|
 | `ADC` | `AdcSensor` | `ESP32-ADC` | `ADC` | 1 (canal/unidad de config) |
 | `ADS1115` | `Ads1115Sensor` | `ADS1115` | `I2C` | 1 (canal `pin` 0..3) |
 | `AHT20` | `Aht20Sensor` | `AHT20` | `I2C` | 2 |
+| `AHT10` | `Aht20Sensor` | `AHT10` | `I2C` | 2 |
 | `AS3935` | `As3935Sensor` | `AS3935` | `I2C` | 1 |
 | `BH1750` | `Bh1750Sensor` | `BH1750` | `I2C` | 1 |
 | `BME280` | `Bme280Sensor` | `BME280` | `I2C` | 3 |
 | `BMP280` | `Bmp280Sensor` | `BMP280` | `I2C` | 2 |
 | `CO` | `CoSensor` | `CO` | `ADC` | 1 |
+| `CCS811` | `Ccs811Sensor` | `CCS811` | `I2C` | 2 |
+| `HDC1080` | `Hdc1080Sensor` | `HDC1080` | `I2C` | 2 |
 | `DS18B20` | `Ds18b20Sensor` | `DS18B20` | `1-Wire` | 1 por dispositivo |
 | `PCNT` | `PcntSensor` | `PCNT` | `GPIO` | 1 |
 | `PMS5003` | `Pms5003Sensor` | `PMS5003` | `UART` | 3 |
 | `SCD30` | `Scd30Sensor` | `SCD30` | `I2C` | 3 |
 | `SGP30` | `Sgp30Sensor` | `SGP30` | `I2C` | 2 |
+| `S12SD` | `S12sdSensor` | `S12SD` | `ADC` | 1 |
 | `SHT31` | `Sht31Sensor` | `SHT31` | `I2C` | 2 |
 | `SHT40` | `Sht40Sensor` | `SHT40` | `I2C` | 2 |
 | `SOLAR` | `SolarSensor` | `SOLAR` | `ADC` | 1 |
@@ -325,6 +330,9 @@ declaran y se muestran en la web).
 | `BOARD_ESP32_C6` | `esp32-c6-8mb` | 8 | 0 |
 | `BOARD_ESP32_C3` | `esp32-c3-4mb` | 4 | 0 |
 | `BOARD_ESP32_S2` | `esp32-s2-4mb` | 4 | 0 |
+| `BOARD_ESP32_WROOM_W5500` | `esp32-wroom-w5500` | 4 | 0 |
+| `BOARD_ESP32_WROOM32U_32MB` | `esp32-wroom32u-32mb` | 32 | 1 |
+| `BOARD_ESP32_WROOM_PCB_W5500` | `esp32-wroom-pcb-w5500` | 4 | 0 |
 
 **Transceivers RS-485** (enum `ModbusTransceiver`, runtime `modbus.transceiver`; default `AUTO`):
 

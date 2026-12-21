@@ -4,7 +4,50 @@ Todos los cambios relevantes de este proyecto se documentan en este archivo.
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
-Ver también [`docs/VERSIONADO.md`](docs/VERSIONADO.md).
+Ver también [`VERSIONADO.md`](VERSIONADO.md).
+
+## [1.117.0] - 2026-12-16
+
+### Changed
+
+- Integración de `ESP32-Base` 0.14.1 con dependencia inmutable por tag y puente
+  `SEMA_*` → `BASE_*` en `HwProfile.hpp`.
+- El consumidor conserva `HwProfile.hpp`, `Version.hpp` y `config_master.h`; Base
+  incorpora la implementación única de `EthernetManager`.
+- Diez entornos declaran SEMA `1.117.0`; `test_build_src=true` y guardas de entry
+  point permiten compilar los tests con el código de producción.
+
+### Fixed
+
+- `SemaSensorFactory` valida ADC y PCNT mediante `SEMA_USE_SENSOR_ADC` y
+  `SEMA_USE_SENSOR_PCNT`, sin depender de etiquetas del catálogo.
+- Selección numérica y mutuamente excluyente de PHY LAN8720A/W5500.
+- `ForecastEngine` evita el desbordamiento del decaimiento de lluvia con
+  `-static_cast<float>(horizonHours) / decayHours`.
+- La predicción `PM10` usa su propio modelo en lugar de leer el modelo `PM25`.
+
+### Removed
+
+- Motores legacy `Forecast` y `DerivedEngine`; permanecen `ForecastEngine` y
+  `DerivedCalculator`.
+- Copia SEMA de `EthernetManager.cpp`, workarounds Unity y artefactos/documentos
+  operativos obsoletos.
+
+### Validation
+
+- Los suites `test_derived_calculator`, `test_forecast` y `test_sensor_factory`
+  compilan y enlazan en `esp32doit-devkit-v1`; la pasada solo de compilación los marcó
+  `SKIPPED` y reportó `0 test cases`.
+- Ejecución directa en CP210x `COM4`: DerivedCalculator 14/14, ForecastEngine 13/13 y
+  SemaSensorFactory 3/3, confirmados por sus banners seriales exactos.
+- Diez builds normales finalizaron con `10 succeeded`; V3/V4 pasaron y el firmware
+  WROOM normal fue reconstruido y verificado.
+- Nueve imágenes LittleFS y 19 binarios regenerados; 18 hashes OTA verificados para
+  nueve boards, con `demo` excluido del descubrimiento OTA.
+
+### Dependencies
+
+- `ESP32-Base` 0.12.0 → 0.14.1.
 
 ## [1.116.0] - 2026-12-13
 
@@ -1395,6 +1438,20 @@ Base completa de SEMA, lista para su alcance principal:
   - `DESIGN-SYSTEM.md`
   - `SECURITY.md`
 
+[1.117.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.117.0
+[1.116.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.116.0
+[1.115.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.115.0
+[1.114.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.114.0
+[1.113.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.113.0
+[1.112.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.112.0
+[1.111.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.111.0
+[1.110.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.110.0
+[1.109.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.109.0
+[1.108.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.108.0
+[1.107.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.107.0
+[1.106.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.106.0
+[1.105.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.105.0
+[1.104.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.104.0
 [1.103.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.103.0
 [1.102.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.102.0
 [1.101.0]: https://github.com/AlessandroKlein/SEMA/releases/tag/v1.101.0

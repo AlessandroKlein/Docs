@@ -1,7 +1,7 @@
 # 📜 REGLAS MAESTRAS DE DESARROLLO Y ARQUITECTURA (ESP32)
 
 > **Documento de referencia obligatoria** para todo el ecosistema SEMA, ESP32-Base y proyectos derivados.
-> **Versión:** 1.0 | **Fecha:** 2026-12-12 | **Estado:** Vigente
+> **Versión:** 1.1 | **Fecha:** 2026-12-15 | **Estado:** Vigente | **SEMA:** 1.117.0 | **Base:** 0.14.1
 
 ---
 
@@ -13,15 +13,15 @@ Este documento contiene las **directrices obligatorias e inquebrantables** para 
 
 ## 1. COMUNICACIÓN Y DOCUMENTACIÓN
 
-### 1.1 Idioma Obligatorio
-**Todas las interacciones, explicaciones, comentarios en el código, commits y documentación deben realizarse estrictamente en español.**
+### 1.1 Idioma y espejos
+Las interacciones, explicaciones y comentarios del código se mantienen en español; los Conventional Commits se escriben en inglés. En Docs, SEMA y ESP32-Base tienen contenido canónico español y un espejo inglés fiel en la misma ruta relativa.
 
 ### 1.2 Documentación Dual (Código + Repositorio)
 
 | Ámbito | Requisito |
 |--------|-----------|
 | **En Código** | Todo archivo, clase, función crítica y flag de configuración debe estar documentado utilizando **formato compatible con Doxygen** (`/** @brief ... */`). |
-| **En Repositorio `Docs`** | Cada cambio funcional debe verse reflejado en el repositorio central de documentación (`Docs.git`), actualizando diagramas, guías de usuario, `CHANGELOG.md`, `MEJORAS.md` y navegación `mkdocs.yml`. |
+| **En Repositorio `Docs`** | Cada cambio funcional debe verse reflejado en el repositorio central de documentación (`Docs.git`), actualizando diagramas, guías de usuario, `CHANGELOG.md`, `Mejoras-y-roadmap.md`, navegación `mkdocs.yml` y los espejos ES/EN. |
 
 ### 1.3 Sello de Diseño y Arquitectura (Archivos Base)
 Se deben mantener y respetar los **archivos base del proyecto** para garantizar que todos los desarrollos compartan la misma identidad visual, estructura de interfaz web, paleta de colores y decisiones técnicas (el "sello" del autor):
@@ -42,7 +42,7 @@ Se deben mantener y respetar los **archivos base del proyecto** para garantizar 
 
 ### 2.1 Flujo de Entrega (Commit + Release)
 **Ninguna tarea o cambio se considera terminado hasta que se haya:**
-1. Preparado el código para subir a GitHub (`git add`, `commit`, `push`)
+1. Publicado el commit y actualizado `main` mediante `gh api`, con fast-forward y sin force
 2. Generado su correspondiente **Release** en GitHub con notas de versión claras (`gh release create`)
 3. Verificado que el deploy a GitHub Pages (Docs) es exitoso
 
@@ -51,7 +51,7 @@ Se deben mantener y respetar los **archivos base del proyecto** para garantizar 
 |--------|--------|
 | Eliminar versiones/releases anteriores | **PROHIBIDO** |
 | Sobrescribir tags existentes | **PROHIBIDO** |
-| `git push --force` sobre `main` o tags | **PROHIBIDO** |
+| Force-push sobre `main` o tags | **PROHIBIDO** |
 | Utilizar estrictamente **Versionado Semántico** (vMAJOR.MINOR.PATCH) | **OBLIGATORIO** |
 | Todo cambio genera versión nueva incremental + entrada en `CHANGELOG.md` | **OBLIGATORIO** |
 
@@ -60,7 +60,7 @@ Se deben mantener y respetar los **archivos base del proyecto** para garantizar 
 | Repositorio | Contenido | Consumo |
 |-------------|-----------|---------|
 | **ESP32-Base** (`ESP32-Base.git`) | Todo módulo universal, driver genérico, expansores, gestor WiFi/Ethernet, servidor web base, sistema OTA, NVS, runtime, alarmas, buses, publicadores base, `namespace base::` | `lib_deps = https://github.com/AlessandroKlein/ESP32-Base.git#vX.Y.Z` |
-| **SEMA** (`SEMA.git`) | Solo lógica de negocio específica (sensores meteo, derivadas, pronóstico, alarmas dominio, `SemaGlue.cpp`, `src/core/SemaCore.*`) | Consume ESP32-Base |
+| **SEMA** (`SEMA.git`) | Lógica de dominio (sensores meteo, `DerivedCalculator`, `ForecastEngine`, alarmas de dominio, `SemaGlue.cpp`) e identidad (`HwProfile.hpp`, `Version.hpp`, `config_master.h`) | Consume ESP32-Base **v0.14.1** por tag; SEMA actual **1.117.0** |
 | **Docs** (`Docs.git`) | Documentación unificada MkDocs → GitHub Pages | Subagente Documentador dedicado |
 | **Webs** (`Webs.git`) | Servidor central multi-proyecto (fuera de firmware) | SEMA se conecta vía `server_key` |
 
@@ -327,7 +327,7 @@ Antes de dar por válido un bloque de código, **verificar**:
 
 ---
 
-## 8. ESTRUCTURA DE MÓDULOS (SEMA v1.115.0+)
+## 8. ESTRUCTURA DE MÓDULOS (SEMA v1.117.0+)
 
 ### 8.1 ModuleManager + Interfaces Estándar
 ```cpp
@@ -433,16 +433,11 @@ python -m mkdocs build               # Docs (si aplica)
 #    - MINOR: features nuevas
 #    - PATCH: fixes
 
-# 6. Commit convencional (inglés)
-git add -A
-git commit -m "feat: descripción corta
-- Detalle 1
-- Detalle 2"
+# 6. Commit convencional (inglés) y actualización de main
+#    Publicar mediante gh api con fast-forward y sin force.
 
-# 7. Tag + Push + Release
-git tag -a vX.Y.Z -m "vX.Y.Z: descripción"
-git push origin main --tags
-gh release create vX.Y.Z --repo AlessandroKlein/SEMA \
+# 7. Release sobre el commit publicado
+gh release create vX.Y.Z --repo AlessandroKlein/SEMA --target <commit> \
   --notes-file <(cat <<'EOF'
 ## vX.Y.Z - Fecha
 ### Added

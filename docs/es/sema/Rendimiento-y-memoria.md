@@ -7,7 +7,7 @@ tags:
 
 # Rendimiento y memoria
 
-> **Tipo:** Referencia | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.115.0
+> **Tipo:** Referencia | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.117.0
 
 Todos los números de esta página salen de una compilación real del firmware y de la
 lectura directa del código. Donde un dato no se pudo medir, se dice.
@@ -202,10 +202,10 @@ necesidad.
   permanente; cada `Event` tiene 4 `String` (`source`, `correlationId`, `target`, más
   los metadatos), así que es una estructura relativamente costosa para 100
   entradas: ~100 × (4 × sizeof(String) + 12 bytes + heap de los strings).
-- El **histórico no se guarda en flash interna**: `HistoryStore::append()` devuelve
-  `false` inmediatamente si `sdEnabled_` es falso (`HistoryStore.cpp:98-100`). Sin
-  microSD, las gráficas quedan vacías y **no se consume flash interna**, que es el
-  comportamiento buscado por diseño.
+- El histórico **sí puede guardarse en memoria interna**: con `storage.backend` en
+  `littlefs` o `flash`, `HistoryStore::append()` escribe mediante LittleFS. Solo el
+  backend `sd` devuelve `false` cuando la tarjeta no está disponible. Al dimensionar
+  desgaste y latencia hay que incluir las escrituras/rotaciones del backend elegido.
 
 ### 4.3 Puntos de atención para futuras optimizaciones
 

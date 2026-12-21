@@ -1,368 +1,146 @@
-# Versionado (numeración de versiones)
+# Versionado
 
-> **Tipo:** Convención transversal | **Estado:** Estable | **Fecha:** 2026-10-03
->
-> Convención de numeración de versiones para todos los proyectos. Copiar a
-> `docs/VERSIONADO.md` al iniciar un proyecto.
+> **Tipo:** Convención | **Estado:** Estable | **Fecha:** 2026-12-15 | **Firmware:** v1.117.0
+> **Infraestructura:** ESP32-Base v0.14.1
 
----
-# Versionado (cómo numerar las versiones)
+SEMA versiona el firmware con **Semantic Versioning 2.0.0**. ESP32-Base, la documentación
+y los artefactos de otros proyectos tienen ciclos independientes: sus números no se
+intercambian ni se heredan.
 
-> **Tipo:** Convención | **Estado:** Estable | **Fecha:** 2026-10-02
-
-Guía completa de la nomenclatura de versiones del ecosistema: firmware, servidor,
-frontend, hardware, configuración y las **fases del proyecto** (`V8`, `V9`).
-
----
-
-## 1. Regla base: Semantic Versioning 2.0.0
-
-Toda versión del proyecto sigue **SemVer**:
+## 1. Formato SemVer
 
 ```text
 MAJOR.MINOR.PATCH[-preRelease][+buildMeta]
 
-  3   .   29   .   0    -beta.1     +build.7
-  │        │        │       │            └── metadatos de build (no afectan orden)
-  │        │        │       └── pre-release: alpha / beta / rc
-  │        │        └── PATCH: corrección de errores
-  │        └── MINOR: funcionalidad nueva (retrocompatible)
-  └── MAJOR: cambio incompatible
+1.117.0
+1.118.0-beta.1
+1.118.0-beta.1+sha.1a2b3c4
 ```
 
-**Se incrementa solo el número que corresponde; los de la derecha vuelven a 0.**
+| Cambio | Incremento | Ejemplo |
+|---|---|---|
+| Corrección compatible de un defecto | **PATCH** | `1.117.0` → `1.117.1` |
+| Funcionalidad nueva compatible | **MINOR** | `1.117.0` → `1.118.0` |
+| Cambio incompatible de API, protocolo o configuración sin migración | **MAJOR** | `1.117.0` → `2.0.0` |
+| Solo documentación, formato o refactor sin cambio observable | Ninguno | No requiere release de firmware |
+
+Al incrementar un número, los situados a su derecha vuelven a cero. La cantidad de
+archivos o de líneas modificadas no determina el incremento.
+
+## 2. Tags, releases y valores sin prefijo
+
+| Contexto | Forma | Ejemplo actual |
+|---|---|---|
+| Tag y release de GitHub | `v` minúscula + SemVer | `v1.117.0` |
+| `SEMA_FW_VERSION` | SemVer sin `v` | `1.117.0` |
+| `firmware_manifest.json` | SemVer sin `v` | `"version": "1.117.0"` |
+| Entrada de CHANGELOG | SemVer entre corchetes | `## [1.117.0] - 2026-12-15` |
+| Dependencia ESP32-Base | Tag inmutable de Base | `ESP32-Base.git#v0.14.1` |
+
+`0.14.1` identifica la biblioteca Base, nunca el firmware SEMA. `BASE_FW_VERSION` recibe
+la versión del consumidor mediante los guards de `Version.hpp`.
+
+## 3. Versiones que no deben confundirse
+
+| Constante o dato | Ejemplo | Qué identifica |
+|---|---|---|
+| `SEMA_FW_VERSION` | `1.117.0` | Firmware SEMA |
+| `SEMA_HW_VERSION` | `rev0` | Revisión del hardware |
+| `SEMA_CONFIG_SCHEMA_VERSION` | `1` | Esquema de configuración |
+| `SEMA_PROTOCOL_VERSION` | `1` | Protocolo con servicios externos |
+| Versión de `library.json` en Base | `0.14.1` | Paquete ESP32-Base |
+| Versión del repositorio Docs | Independiente | Sitio de documentación |
+
+La revisión de hardware cambia cuando cambia la placa o su cableado; no obliga por sí
+sola a subir MAJOR. El esquema y el protocolo solo se incrementan según sus propias
+reglas de compatibilidad.
+
+## 4. Decidir MAJOR, MINOR o PATCH
+
+Antes de publicar, identificar quién consume el comportamiento modificado:
+
+| Cambio | Resultado |
+|---|---|
+| Endpoint nuevo compatible | MINOR |
+| Campo JSON nuevo con comportamiento previo intacto | MINOR |
+| Corrección de lectura, timeout o validación | PATCH |
+| Endpoint eliminado o renombrado sin sustituto compatible | MAJOR |
+| Campo existente con significado incompatible | MAJOR |
+| Formato de configuración incompatible y sin migración | MAJOR |
+| Migración automática que conserva la configuración | MINOR, si añade funcionalidad |
+| Pines por defecto que obligan a recablear instalaciones existentes | MAJOR |
+| Nueva board o sensor opcional | MINOR |
+| Reescritura interna con la misma API y configuración | Ninguno o PATCH si corrige un defecto |
+
+Una generación nueva de hardware, muchas correcciones acumuladas o una reescritura grande
+no justifican MAJOR si los consumidores no deben adaptarse.
+
+## 5. Pre-releases y metadatos
+
+| Tipo | Ejemplo | Uso |
+|---|---|---|
+| Alfa | `1.118.0-alpha.1` | Experimental; puede cambiar |
+| Beta | `1.118.0-beta.1` | Funcionalidad completa en pruebas |
+| Release candidate | `1.118.0-rc.1` | Candidata final; solo correcciones |
+| Build | `1.118.0-beta.1+sha.1a2b3c4` | Trazabilidad sin alterar precedencia |
+
+Orden de una misma versión:
 
 ```text
-3.28.5 + feat  → 3.29.0   (MINOR sube, PATCH vuelve a 0)
-3.28.5 + fix   → 3.28.6   (PATCH sube)
-3.28.5 + break → 4.0.0    (MAJOR sube, el resto vuelve a 0)
+1.118.0-alpha.1 < 1.118.0-beta.1 < 1.118.0-rc.1 < 1.118.0
 ```
 
-## 2. El prefijo `v` — regla clave
-
-| Contexto | Formato | Ejemplo |
-|----------|---------|---------|
-| **Etiqueta (tag) de Git** | `v` + versión | `v3.29.0` |
-| **Release de GitHub** | `v` + versión | `v3.29.0` |
-| **Variable del firmware** | **sin** `v` | `GH_FW_VERSION "3.29.0"` |
-| **Manifest JSON** | **sin** `v` | `"version": "3.29.0"` |
-| **CHANGELOG** | `[` versión `]` sin `v` | `## [3.29.0]` |
-| **README / docs** | se usa `v` al hablar del release | "Avance v3.29.0" |
-
-!!! warning "Siempre minúscula"
-    La convención adoptada es **`v` minúscula**. Históricamente se usó `V`
-    mayúscula (`V1.16.0`, `V2.30`) y por eso hay etiquetas mezcladas (ver §9).
-    Los tags nuevos van **siempre en minúscula**.
-
-## 3. ¿Qué número toca? (tabla de decisión)
-
-| Cambio | Número | Ejemplos del proyecto |
-|--------|:------:|----------------------|
-| Rompe compatibilidad (config, API, protocolo) | **MAJOR** | quitar/renombrar un endpoint, cambiar tópicos MQTT, cambiar formato de telemetría sin migración |
-| Funcionalidad nueva retrocompatible | **MINOR** | `feat(...)`: nuevo endpoint, nuevo sensor, nueva página web, nuevos publicadores |
-| Corrección de errores | **PATCH** | `fix(...)`: bug de lectura, timeout mal calculado, race condition |
-| Solo documentación / comentarios | **ninguno** | un commit `docs:` no genera release |
-| Refactor sin cambio de comportamiento | **ninguno** | solo si el usuario no nota nada |
-
-### Resumen rápido (tu regla práctica)
-
-| Si el cambio es... | Incrementa |
-|-------------------|------------|
-| **Corrección de error (bug fix)** | **PATCH** (ej. `1.115.0` → `1.115.1`) |
-| **Nueva funcionalidad compatible** | **MINOR** (ej. `1.115.0` → `1.116.0`) |
-| **Cambio que rompe compatibilidad** | **MAJOR** (ej. `1.115.0` → `2.0.0`) |
-
-> **Regla de oro:** Solo incrementa UN número a la vez; los de la derecha vuelven a 0.
-> - `fix` → PATCH++
-> - `feat` compatible → MINOR++, PATCH=0
-> - `break` → MAJOR++, MINOR=0, PATCH=0
-
-### Cuándo NO bumpear
-
-- Cambios solo en `docs/`, comentarios, README sin cambio funcional.
-- Reordenar código, renombrar variables internas, formateo.
-- Subir la versión solo porque hubo un commit.
-
-### ¿Cuándo es recomendable pasar a MAJOR? (ej. `3.29.0` → `4.0.0`)
-
-!!! warning "MAJOR no significa «versión importante»"
-    **MAJOR no es** "hice mucho trabajo", "tardé meses", "es un hito", "cambié el
-    PCB" ni "reescribí el firmware". Significa **una sola cosa**: algo que ya
-    funcionaba **dejó de funcionar** para quien depende del firmware.
-    **Si nadie tiene que cambiar nada, no es MAJOR.**
-
-#### 1. ¿Quién "depende" del firmware?
-
-Antes de decidir, preguntate **quién se rompe** con el cambio:
-
-| Dependiente | Qué usa del firmware |
-|-------------|----------------------|
-| **El servidor central** | API REST, tópicos MQTT, JSON de telemetría |
-| **Las instalaciones ya flasheadas** | Su configuración guardada (NVS/JSON) |
-| **El usuario** | Sus pines/cableado, reglas, umbrales, calibración |
-| **Integraciones externas** | Endpoints REST, MQTT, WebSocket |
-
-#### 2. Tabla de decisión
-
-| Cambio | ¿MAJOR? | Por qué |
-|--------|:-------:|---------|
-| Agregar un endpoint nuevo | ❌ MINOR | nadie se rompe |
-| Agregar un campo al JSON de estado | ❌ MINOR | quien lee sigue funcionando |
-| **Quitar o renombrar** un endpoint | ✅ MAJOR | el servidor deja de encontrarlo |
-| **Cambiar el significado** de un campo existente | ✅ MAJOR | errores silenciosos |
-| Cambiar los tópicos MQTT (`greenhouse/...` → otro) | ✅ MAJOR | el servidor deja de recibir |
-| Cambiar el formato de telemetría sin compatibilidad | ✅ MAJOR | el servidor no parsea |
-| Cambiar el formato de config **sin** migración | ✅ MAJOR | el usuario debe reconfigurar a mano |
-| Cambiar el formato de config **con** migración | ❌ MINOR | `migrate()` lo resuelve solo |
-| Cambiar pines por defecto (obligando a recablear) | ✅ MAJOR | instalaciones existentes quedan mal |
-| Agregar un sensor/expansor soportado | ❌ MINOR | es opcional para el usuario |
-| Reordenar/limpiar código interno | ❌ ninguno | el usuario no lo ve |
-| Reescribir un módulo por dentro (misma interfaz) | ❌ ninguno/PATCH | la API externa no cambia |
-
-#### 3. Lo que NO justifica un MAJOR
-
-| Lo que se suele pensar | ¿MAJOR? | Qué usar en su lugar |
-|------------------------|:-------:|----------------------|
-| "Hice muchos cambios" | ❌ | igual sigue MINOR (`3.29.0` → `3.30.0`) |
-| "Tardé meses / es un hito" | ❌ | la **fase** del proyecto (`V10`) |
-| "Cambié el PCB / hardware nuevo" | ❌ | `GH_HW_VERSION` (`rev1`) + **perfil** (`ESP32-GH-V2`) |
-| "Es una generación nueva del invernadero" | ❌ | perfil de hardware + documentación |
-| "Reescribí el firmware de cero" | ❌ | si API y config siguen iguales, no es MAJOR |
-| "Cambié cómo se configura, pero migra solo" | ❌ | `schema_version++` + `migrate()` |
-| "Arreglé muchos bugs" | ❌ | PATCH |
-| "Cambié los valores por defecto" (sin romper) | ❌ | MINOR o ninguno |
-
-#### 4. Cómo EVITAR tener que subir MAJOR (recomendado)
-
-En lugar de romper y saltar a `4.0.0`, el proyecto ya tiene mecanismos para no
-romper:
-
-1. **Versionar la API**: en vez de cambiar `/api/v1/`, agregar `/api/v2/` y
-   mantener `v1` funcionando un tiempo.
-2. **Migrar la config automáticamente**: subir `GH_CONFIG_SCHEMA_VERSION` y
-   agregar la conversión en `ConfigManager::migrate()`.
-3. **Agregar, no quitar**: campos nuevos con default; endpoints nuevos; publicar
-   en el tópico viejo y el nuevo durante la transición.
-4. **Subir `GH_PROTOCOL_VERSION`** cuando cambia el diálogo con el servidor.
-5. **Mantener alias**: si renombrás una clave, aceptar la anterior y traducirla.
-
-> Con estas prácticas el proyecto puede crecer **sin MAJOR** durante mucho tiempo:
-> hoy va por `3.29.0` y **todas** las `3.x` son compatibles entre sí.
-
-#### 5. Casos concretos que SÍ serían `4.0.0`
-
-- Mover el servidor a `/api/v2/` y **eliminar** `/api/v1/` sin convivencia.
-- Cambiar los tópicos de `greenhouse/{device_id}/...` **sin** publicar en ambos.
-- Romper el `firmware_manifest.json` (campos que el servidor necesita).
-- Dejar de soportar `ESP32-GH-V1` (instalaciones que ya no podrían actualizar).
-- **Eliminar** el mapa de pines sin reemplazo, obligando a recablear.
-
-#### 6. Firmware (`3.x`) vs servidor (`0.x`)
-
-| Artefacto | Versión | Qué significa |
-|-----------|---------|---------------|
-| Firmware | `3.29.0` | **estable**: MAJOR = rompe compatibilidad |
-| Servidor | `0.5.0` | **desarrollo inicial**: mientras MAJOR sea `0`, la API puede cambiar sin aviso |
-| Frontend | `1.1.0` | versionado aparte |
-
-Cuando el servidor llegue a **`1.0.0`** empieza a aplicar la misma regla que el
-firmware.
-
-#### 7. Resumen en una frase
-
-> **¿Alguien (el servidor, otra instalación o el usuario) tiene que hacer algo a
-> mano para que siga funcionando?**
-> **Sí → MAJOR. No → MINOR o PATCH.**
-
-## 4. Pre-releases: `alpha`, `beta` (`b`) y `rc`
-
-Cuando la versión **no está lista para uso general**:
-
-| Tipo | Notación | Uso |
-|------|----------|-----|
-| Alfa | `3.30.0-alpha.1` | Experimental, puede romper |
-| Beta | `3.30.0-beta.1` | Funcionalmente completa, en pruebas |
-| Beta corta | `3.30.0-b1` | Abreviatura aceptada de `beta.1` |
-| Release candidate | `3.30.0-rc.1` | Candidata final, solo correcciones |
-
-**Orden de precedencia** (de menor a mayor):
-
-```text
-3.30.0-alpha.1 < 3.30.0-alpha.2 < 3.30.0-beta.1 < 3.30.0-rc.1 < 3.30.0
-```
-
-> Una pre-release **siempre es menor** que su versión final. `3.30.0-beta.1` < `3.30.0`.
-
-### La `b` en este proyecto
-
-La `b` se interpreta como **beta** (`3.30.0-b1` = `3.30.0-beta.1`). En la industria
-también se usa `b` como *build* (`b7`), pero **en este proyecto `b` = beta**; para
-build se usa el metadato `+build.N` (§5).
-
-## 5. Metadatos de build (`+`)
-
-No cambian el orden de versiones; sirven para trazabilidad:
-
-```text
-3.30.0+build.42
-3.30.0+sha.1a2b3c4
-3.30.0-beta.1+sha.1a2b3c4
-```
-
-El **SHA-256 del binario** no va en la versión: va en `firmware_manifest.json`
-(campo `sha256`) y en las notas del release.
+El SHA-256 real del binario pertenece a `firmware_manifest.json` y a las notas del
+release; no sustituye al número SemVer.
 
 ## 6. Canales de actualización
 
-El firmware tiene un canal (`update_channel`), que se combina con el tipo de versión:
+| Canal | Versiones aceptadas | Uso |
+|---|---|---|
+| `stable` | Finales `X.Y.Z` | Producción |
+| `beta` | Finales y `-beta.N` | Pruebas |
+| `development` | Incluye pre-releases | Desarrollo |
 
-| Canal | Acepta | Uso |
-|-------|--------|-----|
-| `stable` | `X.Y.Z` | Producción |
-| `beta` | `X.Y.Z` y `-beta.N` | Pruebas |
-| `development` | todo, incluido `-alpha.N` | Desarrollo |
+El canal no cambia la precedencia SemVer ni permite instalar un binario de otra board.
+Cada artefacto debe coincidir con `SEMA_BOARD_ID`, flash y particiones.
 
-```text
-stable     ← solo versiones finales
-beta       ← finales + betas
-development ← todo
+## 7. Compatibilidad con ESP32-Base
+
+La tabla vigente está en [Compatibilidad de versiones](Compatibilidad-de-versiones.md).
+SEMA fija Base por tag; no usa `main` ni una ruta local en producción:
+
+```ini
+lib_deps =
+    https://github.com/AlessandroKlein/ESP32-Base.git#v0.14.1
 ```
 
-## 7. Otras versiones del proyecto (¡no confundir!)
+Una actualización de Base se adopta mediante un cambio explícito de SEMA y sus
+verificaciones. No se cambia el contenido de un tag ya publicado.
 
-El firmware lleva **cuatro** números distintos. No son intercambiables:
+## 8. Flujo de release con `gh`
 
-| Constante | Ejemplo | Qué versiona | Cuándo sube |
-|-----------|---------|--------------|-------------|
-| `GH_FW_VERSION` | `3.29.0` | Firmware | Cada release |
-| `GH_HW_VERSION` | `rev0` | Revisión del hardware | Cambio de placa |
-| `GH_CONFIG_SCHEMA_VERSION` | `2` | Estructura del JSON de config | Cambio incompatible de config |
-| `GH_PROTOCOL_VERSION` | `1` | Protocolo con el servidor | Cambio incompatible de protocolo |
+1. Determinar el incremento según la compatibilidad observable.
+2. Actualizar `include/core/Version.hpp` y los diez entornos de `platformio.ini`.
+3. Actualizar CHANGELOG sin reescribir entradas históricas.
+4. Ejecutar y registrar las verificaciones reales de build y tests; distinguir compilación
+   de ejecución en hardware.
+5. Generar los artefactos por board y calcular sus SHA-256 reales.
+6. Actualizar el manifiesto OTA solo para los targets admitidos; `demo` queda fuera de OTA.
+7. Publicar el commit mediante `gh api` con fast-forward y sin force.
+8. Comprobar con `gh release view vX.Y.Z` que el release no exista.
+9. Crear el release con `gh release create`, apuntando al commit publicado y adjuntando
+   los artefactos verificados.
+10. Sincronizar las páginas SEMA/Base en español e inglés del repositorio Docs.
 
-### Versión de hardware: `revN`
+Los comandos operativos detallados y las políticas de publicación están en
+[Reglas de trabajo](REGLAS-DE-TRABAJO.md) y
+[ADR 0015](adr/0015-esp32-base-v0-14-y-publicacion-con-gh.md).
 
-```text
-rev0  → primera revisión del PCB
-rev1  → corrección de una pista / componente
-rev2  → rediseño mayor
-```
+## 9. Registro histórico
 
-Los enteros **no** vuelven a cero: es acumulativa.
+Las versiones anteriores del [CHANGELOG](CHANGELOG.md) y del
+[registro por archivo](Registro-de-cambios.md) describen el estado de su fecha. Una cifra
+histórica como `1.115.0` o Base `0.12.0` no es la versión actual ni debe reemplazarse
+retroactivamente en esas entradas.
 
-### Esquema de configuración: entero incremental
-
-```text
-schema 1 → estructura original
-schema 2 → configuración por capas / net_interface / eth_*   (subida en v3.14.0)
-schema 3 → (cuando haya un cambio incompatible de config)
-```
-
-Al subir el esquema hay que agregar la migración en
-`ConfigManager::migrate()`.
-
-## 8. Versiones por subsistema (prefijos)
-
-Cada artefacto del ecosistema se versiona **de forma independiente** con un prefijo:
-
-| Artefacto | Etiqueta | Ejemplos reales |
-|-----------|----------|-----------------|
-| Firmware del invernadero | `vX.Y.Z` | `v3.29.0` |
-| Servidor central | `server-vX.Y.Z` | `server-v0.1.0` … `server-v0.5.0` |
-| Frontend (preview) | `frontend-preview-vX.Y.Z` | `frontend-preview-v1.0.0` … `v1.1.0` |
-| Documentación | `vX.Y.Z` (repo Docs) | `v1.0.0` |
-
-> Así el servidor puede ir en `0.x` (inestable) mientras el firmware va en `3.x`,
-> sin confundir al usuario sobre cuál se actualizó.
-
-### `0.y.z` = desarrollo inicial
-
-Mientras el número **MAJOR sea `0`**, la API puede cambiar en cualquier momento
-(es lo que indica SemVer). El servidor está en `0.5.0`; el firmware ya en `3.x`
-(estable).
-
-## 9. Las fases del proyecto (`V8`, `V8.1`, `V9`) NO son versiones
-
-Cuidado con la ambigüedad: el proyecto tiene **fases de arquitectura** en
-mayúscula, que **no** son versiones de firmware:
-
-| Fase | Significado | Versión de firmware donde se entregó |
-|------|-------------|--------------------------------------|
-| `V8` | Base de la plataforma configurable (registros, buses) | `3.8.0` |
-| `V8.1` | SpiManager, 74HC165, MCP23S17, ADC | `3.10.0` |
-| `V8.4` | StorageManager (LittleFS/SPIFFS/SD) | `3.10.0` |
-| `V9` | Perfiles Modbus, capa CAN, gateway RS485 | `3.10.0` / `3.17.0` |
-| `V10` | (futuro) | — |
-
-!!! tip "Cómo distinguirlas"
-    - **Mayúscula + sin prefijo `v`** → fase del proyecto (`V8`, `V9`).
-    - **Minúscula + prefijo `v`** → etiqueta de release (`v3.29.0`).
-
-## 10. Historial real de etiquetas (y sus inconsistencias)
-
-Las etiquetas existentes en el repositorio, para referencia histórica:
-
-| Etiqueta | Observación |
-|----------|-------------|
-| `V1.3.0`, `V1.4.0`, `V1.16.0` | **Mayúscula**; convención antigua |
-| `V2.00`, `V2.30` | Mayúscula y con **cero relleno** (`V2.00`) — no es SemVer |
-| `v3.0.0` … `v3.29.0` | Convención actual (minúscula, SemVer) |
-| **`v3.8.0` faltante** | El CHANGELOG tiene la entrada 3.8.0 pero **no se creó el tag** |
-| `server-v0.x`, `frontend-preview-v1.x` | Versionado por subsistema |
-
-**Reglas adoptadas a partir de ahora:**
-
-- ✅ Siempre `v` **minúscula** y SemVer completo (`v3.30.0`).
-- ❌ No usar cero relleno (`2.00` → `2.0.0`).
-- ❌ No saltear números: si existe la entrada en el CHANGELOG, **crear el tag**.
-- ✅ Prefijo de subsistema solo para artefactos distintos (`server-v…`).
-
-## 11. Flujo de release (paso a paso)
-
-```text
-1. Decidir MAJOR/MINOR/PATCH según §3
-2. Editar include/core/Version.hpp  →  #define GH_FW_VERSION "X.Y.Z"
-3. Actualizar CHANGELOG.md          →  ## [X.Y.Z] - AAAA-MM-DD
-4. pio run                           →  verificar SUCCESS
-5. Calcular SHA-256 del firmware.bin →  firmware_manifest.json
-6. git commit -m "feat(...): ..."    →  Conventional Commits
-7. git tag -a vX.Y.Z -m "Release vX.Y.Z: <resumen>"
-8. git push origin main --tags
-9. gh release create vX.Y.Z --title "vX.Y.Z — <título>" --notes "..." firmware.bin
-10. Actualizar wiki del proyecto + repo Docs
-```
-
-## 12. Ejemplos prácticos
-
-| Situación | Versión |
-|-----------|---------|
-| Se agregó el endpoint `/api/v1/modbus/gateway` | `3.17.0` (MINOR) |
-| Se corrigió que el OTA no cerrara el socket | `3.17.1` (PATCH) |
-| Se agregaron 10 features nuevas | `3.30.0` (MINOR — la cantidad no importa) |
-| Se cambió el PCB a la revisión 2 | `3.29.0` + `rev1` (no cambia la versión de firmware) |
-| Se migró la config automáticamente a schema 3 | `3.30.0` (MINOR — migra solo) |
-| Se cambió el formato del JSON **sin** migración | `4.0.0` (MAJOR) |
-| Se eliminó `/api/v1/` sin dejar `/api/v2/` | `4.0.0` (MAJOR) |
-| Se reescribió todo el firmware, misma API | `3.30.0` (MINOR — nadie se rompe) |
-| Beta del próximo release con nueva API | `3.30.0-beta.1` |
-| Candidata final de esa beta | `3.30.0-rc.1` |
-| Release final | `3.30.0` |
-| Se actualizó solo la documentación | sin release |
-
-## 13. Glosario de notación
-
-| Símbolo | Significado |
-|---------|-------------|
-| `X.Y.Z` | `MAJOR.MINOR.PATCH` |
-| `v` | Prefijo de etiqueta de Git/release (minúscula) |
-| `V8`, `V9` | Fase del proyecto (mayúscula, no es versión) |
-| `-alpha.N` | Pre-release experimental |
-| `-beta.N` / `-bN` | Pre-release en pruebas |
-| `-rc.N` | Release candidate |
-| `+build.N`, `+sha.xxxx` | Metadatos de build (no afectan el orden) |
-| `revN` | Revisión de hardware |
-| `schema N` | Versión del esquema de configuración |
-| `0.y.z` | Desarrollo inicial (API inestable) |
-
-Ver también: [Reglas de trabajo](Reglas-de-trabajo.md) ·
-[CHANGELOG](invernadero/CHANGELOG.md) · [Mejoras](invernadero/Mejoras.md) ·
-[Evolución](invernadero/Evolucion.md).
+La versión operativa vigente de esta página es **SEMA 1.117.0 con ESP32-Base 0.14.1**.

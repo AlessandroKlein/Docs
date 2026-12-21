@@ -7,7 +7,7 @@ tags:
 
 # Diagnóstico y salud
 
-> **Tipo:** API | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.115.0
+> **Tipo:** API | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.117.0
 
 Esta página documenta qué mide SEMA sobre su propia salud, qué endpoints lo exponen
 y cómo interpretar cada campo. El foco está en cuatro endpoints:
@@ -113,7 +113,7 @@ reinicio, almacenamiento, contadores y el inventario del bus I²C.
 
 ```json
 {
-  "firmware": "1.103.0",
+  "firmware": "1.117.0",
   "hw": "rev0",
   "uptime_s": 12345,
   "free_heap": 198456,
@@ -205,7 +205,7 @@ Identidad, versiones y topología de hardware tal como quedó compilada.
 | Campo | Origen | Notas |
 |-------|--------|-------|
 | `id`, `name` | `station.id`, `station.name` | Identidad de la estación (defaults `SEMA-001`, `Estación Norte`) |
-| `firmware` | `SEMA_FW_VERSION` | `"1.103.0"` |
+| `firmware` | `SEMA_FW_VERSION` | `"1.117.0"` |
 | `hw` | `SEMA_HW_VERSION` | `"rev0"` |
 | `config_schema` | `SEMA_CONFIG_SCHEMA_VERSION` | `1` |
 | `protocol` | `SEMA_PROTOCOL_VERSION` | `1` |

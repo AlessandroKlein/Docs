@@ -1,10 +1,10 @@
 # Arquitectura e implementación — SEMA
 
-> **Tipo:** Concepto | **Estado:** Planificación | **Fecha:** 2026-12-13 | **Versión:** 1.116.0
+> **Tipo:** Concepto | **Estado:** Planificación | **Fecha:** 2026-12-15 | **Versión:** 1.117.0
 
 Consolida la arquitectura de SEMA a partir de la especificación del `README.md`.
 Es la referencia para implementar el firmware de forma modular. El estado de qué
-está hecho y qué falta vive en [`MEJORAS.md`](MEJORAS.md); las decisiones con su
+está hecho y qué falta vive en [`Mejoras-y-roadmap.md`](Mejoras-y-roadmap.md); las decisiones con su
 motivo, en [`DUDAS-Y-DECISIONES.md`](DUDAS-Y-DECISIONES.md).
 
 ---
@@ -321,7 +321,7 @@ watchdog y documentación. Los módulos aún no implementados quedan en `AVAILAB
 ## 12. Plan de implementación
 
 Las 9 fases de desarrollo (`README.md` §104) y su estado están en
-[`MEJORAS.md`](MEJORAS.md).
+[`Mejoras-y-roadmap.md`](Mejoras-y-roadmap.md).
 
 ---
 

@@ -7,9 +7,9 @@ tags:
 
 # Guía de pines
 
-> **Tipo:** Referencia | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.115.0
+> **Tipo:** Referencia | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.117.0
 
-Asignación de pines de SEMA para los **seis entornos de PlatformIO**, con la clave JSON
+Asignación de pines de SEMA para los **diez entornos de PlatformIO**, con la clave JSON
 real de configuración, el GPIO por defecto, la función, la dirección eléctrica y las
 restricciones que aplican. Todas las claves fueron verificadas contra
 `include/core/ConfigManager.hpp`, `src/core/ConfigManager.cpp` y
@@ -31,7 +31,7 @@ restricciones que aplican. Todas las claves fueron verificadas contra
 
 | Macro | Archivo | Qué fija | Valor en `platformio.ini` |
 |-------|---------|----------|---------------------------|
-| `SEMA_PINS_FROM_FILE` | `include/hw/HwProfile.hpp` | Pines de **buses** (CAN, Modbus, Zigbee, LoRa, Ethernet) tomados de `HwProfile.hpp` e ignorando la web | `0` en devkit-v1, S3 y C6; `1` en `esp32-wroom-32u` |
+| `SEMA_PINS_FROM_FILE` | `include/hw/HwProfile.hpp` | Pines de **buses** (CAN, Modbus, Zigbee, LoRa, Ethernet) tomados de `HwProfile.hpp` e ignorando la web | `0` en perfiles modulares; `1` en `esp32-wroom-32u`, su variante 32 MB y `esp32-wroom-pcb-w5500` |
 
 Con `SEMA_PINS_FROM_FILE=1` se ejecuta `applyHwProfile()` (`src/core/ConfigManager.cpp:13-41`),
 que sobrescribe `can.*`, `modbus.*`, `zigbee.*`, `lora.*` y `ethernet.*` **después** de
@@ -82,8 +82,8 @@ catálogo por defecto (`src/core/SemaCore.cpp` §282-298).
 | `sd_cs` | 4 | Chip-select de la microSD | salida | `SEMA_PIN_SD_CS`; choca con 1-Wire y con `can.rx` |
 | `gpio[].pin` | 0 | GPIO standalone (relés, LEDs) | según `gpio[].mode` | 34-39 solo entrada |
 | `gpio[].expander_addr` | 0 | Dirección I²C del MCP23017 | — | `0` = pin nativo; `0x20`+ = pin del expansor |
-| `mcp23s17_cs` | 0 | Chip-select del MCP23S17 | salida | Sin driver: solo configuración (§7) |
-| `spi_expanders[].cs` | 0 | CS de MAX14830 / SC18IS602B | salida | Sin driver: solo configuración (§7) |
+| `mcp23s17_cs` | 0 | Chip-select del MCP23S17 | salida | Driver Base disponible según flag; `0` = sin asignar |
+| `spi_expanders[].cs` | 0 | CS de MAX14830 / SC18IS602B | salida | Managers Base disponibles; el consumidor debe aplicar la configuración |
 | `shift_registers[].latch_pin` | 0 | LATCH del 74HC595 / 74HC165 | salida | `SEMA_USE_SHIFT=0` en este entorno (§7) |
 
 ### 3.2 Pines fijos del bus SPI y de Ethernet RMII (no configurables)

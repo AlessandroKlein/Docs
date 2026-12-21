@@ -8,7 +8,13 @@ tags:
 # 0009. Configuración transaccional con rollback y Safe Mode
 
 > **Tipo:** Convención (ADR) | **Estado:** Aceptada | **Fecha:** 2026-10-03
-> **Firmware:** v1.115.0 | **Decisión origen:** D-0023, D-0024, D-0042
+> **Firmware:** v1.117.0 | **Decisión origen:** D-0023, D-0024, D-0042
+
+## Seguimiento en 1.117.0
+
+`ConfigManager::migrate()` está implementado junto con validación, aplicación
+transaccional y rollback. El Safe Mode completo descrito como extensión no se da por
+implementado salvo evidencia específica en el código.
 
 ## Contexto
 
@@ -46,8 +52,8 @@ validar → aplicar en memoria → persistir en LittleFS → verificar
   futuras sin romper instalaciones.
 - ✅ Hot reload: tras aplicar, el Core re-aplica sensores, reglas, calibración, GPIO,
   publicadores y buses **sin reiniciar** (`HttpServer::onConfigPut()`, §1871-1894).
-- ⚠️ **No existe `migrate()`**: hay un único `schema_version` (1) y no hay código de
-  migración entre versiones de esquema.
+- ✅ `ConfigManager::migrate()` gestiona los esquemas anteriores soportados. Cada nuevo
+  esquema incompatible necesita una migración explícita y pruebas con el JSON del consumidor.
 - ⚠️ **Safe Mode no está implementado** como modo de arranque: si `load()` falla se
   usan defaults y se sigue; el AP de recuperación solo aparece cuando `network.mode`
   es distinto de `STA` o no hay SSID. La detección de arranque fallido (contador de

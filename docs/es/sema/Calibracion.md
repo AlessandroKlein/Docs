@@ -10,7 +10,7 @@ tags:
 > **Tipo:** Guía
 > **Estado:** Estable
 > **Fecha:** 2026-10-08
-> **Firmware:** v1.115.0
+> **Firmware:** v1.117.0
 
 Qué tipos de calibración soporta SEMA, dónde se aplican en la cadena de medición y cómo
 calibrar cada sensor en la práctica. Fuentes: `include/core/Calibration.hpp`,
@@ -87,14 +87,14 @@ for (Sensor* sensor : sensors_) {
     measurements_.push_back(buffer[i]);
   }
 }
-DerivedEngine::compute(measurements_);   // las derivadas NO se calibran
+coreHooks().computeDerived(measurements_); // DerivedCalculator; no se recalibra como driver
 ```
 
 ```text
 driver ──► scale/offset del SensorSpec ──► applyCalibration(gain,offset) ──► rango/calidad
 (solo ADC, PCNT, SOLAR, ADS1115, CO)              │
                                                   ▼
-                        Vector<Measurement> ──► DerivedEngine ──► histórico ──► MQTT/webhook
+                        Vector<Measurement> ──► DerivedCalculator ──► histórico ──► MQTT/webhook
                                                   └──────────────► reglas de alarma
 ```
 
@@ -108,7 +108,7 @@ Puntos finos, todos verificables en el código:
    `sensor_id`/`channel_id` que no coincidan exactamente simplemente **no se aplican**, sin
    aviso ni error.
 3. **Las derivadas no se calibran** (nacen después del bucle de calibración).
-4. **La calidad no se propaga al cálculo derivado**: `DerivedEngine` ignora `quality`.
+4. **La calidad se propaga al cálculo derivado**: `DerivedCalculator` hereda la peor calidad de las entradas y no emite cuando faltan datos válidos.
 5. El histórico **sí** guarda la calidad resultante (`OUT_OF_RANGE`, …), así que un rango
    mal configurado es visible en `GET /api/v1/history` y en las gráficas.
 6. La reinicialización es explícita: `SemaCore::applyCalibrations()` hace
@@ -211,7 +211,7 @@ separados (por ejemplo 11,0 V y 14,0 V) alcanzan para resolver ambos.
 
 ### Humedad de suelo
 
-No hay driver dedicado de humedad de suelo entre los 17 modelos
+No hay driver dedicado de humedad de suelo entre los 21 modelos
 (`src/core/sensors/SensorFactory.cpp`): se usa un sensor analógico `ADC` con
 `channel: "soil_moisture"` y `unit: "%"`, cuyo `scale`/`offset` mapean la lectura cruda a
 porcentaje. Ejemplo de configuración coherente con el driver:

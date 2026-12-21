@@ -6,13 +6,13 @@ tags:
 
 # Diagramas
 
-> **Tipo:** Concepto | **Estado:** Estable | **Fecha:** 2026-12-10 | **Firmware:** v1.115.0
+> **Tipo:** Concepto | **Estado:** Estable | **Fecha:** 2026-12-10 | **Firmware:** v1.117.0
 
 Diagramas de la implementación **real** de SEMA. Todos los nodos usan los nombres
-de clase, archivo o clave que existen en el código de v1.115.0; no hay nodos
+de clase, archivo o clave que existen en el código de v1.117.0; no hay nodos
 inventados. Donde el diseño aspiracional difiere de lo implementado, se indica.
 
-## 1. Arquitectura de alto nivel (v1.115.0)
+## 1. Arquitectura de alto nivel (v1.117.0)
 
 ```mermaid
 flowchart TB
@@ -24,9 +24,9 @@ flowchart TB
 
     subgraph CORE["SemaCore — src/core/SemaCore.cpp"]
         SC["SemaCore::setup() / SemaCore::loop()"]
-        SENSORS["SensorManager + SensorFactory + 20+ drivers"]
-        DERIV["DerivedEngine (estático) + DerivedCalculator"]
-        STORE["HistoryStore (SD) · EventLog (LittleFS) · NvsStore"]
+        SENSORS["SensorManager + SemaSensorFactory + 21 modelos"]
+        DERIV["DerivedCalculator + CoreHooks.computeDerived"]
+        STORE["HistoryStore (LittleFS/Flash/SD) · EventLog (LittleFS) · NvsStore"]
         CFG["ConfigManager (schema 1)"]
         BUS["EventBus + RuleEngine"]
         PUB["PublisherManager → HttpPublisher · MqttPublisher\n    WeatherPublishers (7 servicios)"]
@@ -115,7 +115,7 @@ opcionales son **miembros de `SemaCore`**, no módulos registrados. El
 ## 2. Pipeline de datos (ciclo de 10 s)
 
 Nombres reales: `SensorManager::readAll()`, `applyCalibration()`,
-`DerivedEngine::compute()`, `HistoryStore::append()`,
+`CoreHooks.computeDerived()`, `HistoryStore::append()`,
 `HttpServer::broadcastMeasurements()`, `PublisherManager::publishAll()`,
 `RuleEngine::evaluate()`.
 
@@ -124,8 +124,8 @@ flowchart LR
     MEDIR["1. MEDIR<br/>Sensor::measure(out,4)<br/>SensorManager::readAll"] -->
     VALIDAR["2. VALIDAR<br/>Measurement::quality<br/>(8 Quality flags)"] -->
     CAL["3. CALIBRAR<br/>applyCalibration()<br/>gain · offset · rango"] -->
-    PROC["4. PROCESAR<br/>DerivedEngine::compute<br/>dew_point · heat_index<br/>vapor_pressure · absolute_humidity"] -->
-    ALM["5. ALMACENAR<br/>HistoryStore::append<br/>JSONL en microSD"] -->
+    PROC["4. PROCESAR<br/>DerivedCalculator::compute<br/>dew_point · heat_index<br/>vpd · absolute_humidity"] -->
+    ALM["5. ALMACENAR<br/>HistoryStore::append<br/>JSONL en backend configurado"] -->
     PUB["6. PUBLICAR<br/>broadcastMeasurements (WS :81)<br/>HttpPublisher · MqttPublisher"] -->
     RULES["7. EVALUAR<br/>RuleEngine::evaluate<br/>EventBus → EventLog"]
 ```
@@ -288,7 +288,7 @@ flowchart TB
     CFG["ConfigManager"] --> K1
     SC["SemaCore (restartCount_)"] --> K2
     CFG --> K3
-    HIST -.->|"sin sdEnabled: no guarda NADA"| X["gráficas vacías"]
+    HIST -.->|"backend SD sin tarjeta: no guarda en SD"| X["elegir LittleFS/Flash o revisar SD"]
 ```
 
 Nota: la configuración declara `storage.backend` con los valores válidos

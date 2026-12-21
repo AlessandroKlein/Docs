@@ -6,7 +6,7 @@ tags:
 
 # Registro de cambios por archivo
 
-> **Tipo:** Referencia | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.115.0
+> **Tipo:** Referencia | **Estado:** Estable | **Fecha:** 2026-12-16 | **Firmware:** v1.117.0
 
 Qué archivos cambió cada release y **por qué** (mensaje de commit que lo motivó). Es el
 complemento por archivo del [CHANGELOG](CHANGELOG.md): el CHANGELOG resume *qué cambió*
@@ -18,9 +18,26 @@ en cada versión, este registro dice *en qué archivos* y con qué commit.
 - Las filas `CHANGELOG.md · firmware_manifest.json · include/core/Version.hpp · docs/*`
   agrupan el trámite de release (bump de versión, manifiesto, documentación).
 - Para los detalles funcionales de cada versión, usar el [CHANGELOG](CHANGELOG.md);
-  para las convenciones, [Versionado](../inicio/Versionado.md).
+  para las convenciones, [Versionado](VERSIONADO.md).
 
 ---
+
+## v1.117.0 — 2026-12-16
+
+| Archivo | Cambio |
+|---------|--------|
+| `platformio.ini` | Versión 1.117.0 en diez entornos, `test_build_src`, dependencia Base 0.14.1 por tag y limpieza de flags |
+| `include/core/Version.hpp` | Versión SEMA y exportación de identidad a `BASE_*` |
+| `include/hw/HwProfile.hpp` · `include/config_master.h` | Puente SEMA/Base, defaults y selección única de PHY |
+| `src/main.cpp` | Registro de hooks y guardas `PIO_UNIT_TESTING` |
+| `src/core/sensors/SemaSensorFactory.cpp` | Validación ADC/PCNT por flags de sensor |
+| `test/test_derived_calculator/test_main.cpp` · `test/test_forecast/test_main.cpp` · `test/test_sensor_factory/test_main.cpp` | Tres suites Arduino aislados; compilación/enlazado verificado y ejecución 14/14, 13/13 y 3/3 en CP210x `COM4` |
+| `include/core/prediction/ForecastEngine.hpp` · `src/core/prediction/ForecastEngine.cpp` | Exponente de lluvia con signo y selección del modelo PM10 corregidos |
+| `src/core/SemaGlue.cpp` · `DerivedCalculator.*` | Dominio activo conectado a `base::CoreHooks` |
+| `src/core/EthernetManager.cpp` | Eliminada copia SEMA; Base 0.14.1 posee la implementación |
+| `Forecast.*` · `DerivedEngine.*` · `unity_build*` · `build_response_file.py` · `src/unity_build.cpp` | Eliminados motores legacy y workarounds sin consumidores |
+| `dist/sema_1.117.0_*.bin` · `firmware_manifest.json` | Diecinueve binarios regenerados y 18 hashes OTA verificados para nueve boards; `demo` fuera de OTA |
+| `CHANGELOG.md` · `README.md` · `docs/*` | Migración, limpieza y flujo `gh` documentados |
 
 ## v1.103.0 — 2026-10-08
 

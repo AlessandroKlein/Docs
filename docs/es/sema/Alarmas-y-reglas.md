@@ -10,7 +10,7 @@ tags:
 > **Tipo:** Referencia
 > **Estado:** En desarrollo
 > **Fecha:** 2026-10-08
-> **Firmware:** v1.115.0
+> **Firmware:** v1.117.0
 
 Cómo se definen, evalúan y registran las alarmas de SEMA. Fuentes:
 `include/core/alarms/Rule.hpp`, `include/core/alarms/RuleEngine.hpp`,
@@ -91,7 +91,7 @@ No hay evaluación periódica propia de alarmas ni suscripción a eventos: la ev
 
 ```cpp
 // src/core/SemaCore.cpp — scheduler "sensors.read", cada 10 000 ms
-sensors_.readAll();                       // drivers + calibración + DerivedEngine
+sensors_.readAll();                       // drivers + calibración + DerivedCalculator
 http_.broadcastMeasurements(...);
 for (const Measurement& m : sensors_.measurements()) {
   history_.append(m);                     // 1) histórico
@@ -130,7 +130,7 @@ Consecuencias verificables de este diseño:
 - **Sin histéresis, sin cooldown, sin duración mínima y sin combinación lógica.**
 - **Sin filtro de calidad**: una medición con `quality = OUT_OF_RANGE`,
   `SENSOR_DISCONNECTED` o `STALE` sigue disparando reglas (solo se compara `value`).
-- **Incluye derivadas**: `DerivedEngine` agrega sus mediciones (`sensorId = "DERIVED"`)
+- **Incluye derivadas**: `DerivedCalculator` agrega sus mediciones (`sensorId = "DERIVED"`)
   antes de `evaluate()`, así que una regla sobre `sensor_id: ""` y
   `channel_id: "heat_index"` también se evalúa.
 

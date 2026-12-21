@@ -178,4 +178,4 @@ El código ya está preparado (`BOARD_ESP32_P4` en `HwProfile.hpp`).
    el hardware o exponer la config a terceros por error.
 3. **Repo base reutilizable** — extraer a un repositorio propio (WiFi, Ethernet,
    configuración de pines, web de configuración, buses) **sin** lo específico de la
-   estación meteorológica, para `git clone` → nuevo proyecto.
+   estación meteorológica, para `gh repo clone` → nuevo proyecto.

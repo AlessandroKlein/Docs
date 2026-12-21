@@ -1,54 +1,72 @@
 # Docs — Documentación unificada de AlessandroKlein
 
-Repositorio único de documentación para todos los proyectos, siguiendo el estándar
-[`ESTANDAR-DOCUMENTACION.md`](https://github.com/AlessandroKlein/Invernadero/blob/main/docs/ESTANDAR-DOCUMENTACION.md).
+Sitio MkDocs Material con documentación por proyecto y espejos completos ES/EN para
+**SEMA 1.117.0** y **ESP32-Base 0.14.1**.
 
 ## Estructura
 
 ```text
 docs/
-├── index.md            ← índice global
-├── invernadero/        ← carpeta por proyecto
-│   ├── Home.md
-│   ├── Arquitectura.md
-│   ├── Hardware-y-Conexiones.md
-│   ├── Decisiones.md
-│   └── Registro-de-cambios.md
-├── sema/
-│   └── Home.md
-├── webs/               ← plataforma Webs (Node.js + Fastify + React)
+├── es/
 │   ├── index.md
-│   ├── architecture/
-│   ├── api/
-│   ├── guides/
-│   └── adr/
-└── (futuros proyectos)/
+│   ├── sema/                 # guías, referencia, proyecto y adr/ (ES)
+│   ├── esp32-base/           # 11 páginas canónicas Base (ES)
+│   ├── invernadero/          # sin cambios de organización
+│   ├── webs/                 # sin cambios de organización
+│   └── picoreflex/           # sin cambios de organización
+└── en/
+    ├── index.md
+    ├── sema/                 # mismas rutas relativas que ES, traducidas
+    └── esp32-base/           # mismas 11 rutas, traducidas
 ```
 
-## Proyectos
-
-- **Invernadero** — `docs/es/invernadero/`
-- **SEMA** — `docs/es/sema/`
-- **Webs** — `docs/es/webs/` (plataforma web modular: Fastify + React + bloques/plugins)
-
-## Cómo funciona
-
-- La documentación se escribe en **Markdown** dentro de `docs/<proyecto>/`.
-- **MkDocs Material** la compila en un sitio estático con búsqueda global.
-- Un **GitHub Action** publica el sitio en **GitHub Pages** en cada push.
+Toda página canónica SEMA/Base está en `mkdocs.yml` y tiene un archivo real en inglés;
+no se depende del fallback de `mkdocs-static-i18n`. Los cinco documentos SEMA
+consolidados conservan su URL mediante `mkdocs-redirects`.
 
 ## Desarrollo local
 
 ```bash
-pip install mkdocs-material
-mkdocs serve          # http://127.0.0.1:8000
+gh repo clone AlessandroKlein/Docs
+cd Docs
+python -m pip install mkdocs-material mkdocs-static-i18n mkdocs-redirects PyYAML
+python scripts/validate_docs.py
+python -m mkdocs serve
+```
+
+El validador usa PyYAML y comprueba:
+
+- existencia y presencia en navegación de cada página SEMA/Base;
+- espejo inglés no vacío y traducido en la misma ruta, sin páginas inglesas obsoletas;
+- fenced code, inline code y destinos de enlaces idénticos entre cada par ES/EN;
+- las cinco redirecciones exactas, sin fuentes legacy ni destinos ausentes;
+- resolución de enlaces Markdown relativos en ES y EN.
+
+Resultado esperado:
+
+```text
+OK: SEMA and ESP32-Base docs validated
+```
+
+Build de producción:
+
+```bash
+python -m mkdocs build
 ```
 
 ## Publicación
 
-El workflow `.github/workflows/deploy.yml` hace `mkdocs build` y despliega a
-GitHub Pages automáticamente al pushear a `main`.
+`.github/workflows/deploy.yml` instala `mkdocs-material`, `mkdocs-static-i18n`,
+`mkdocs-redirects` y PyYAML, ejecuta el validador antes de `mkdocs build` y publica
+`site/` en `gh-pages` mediante GitHub Actions. Las operaciones GitHub del mantenedor se
+realizan con `gh`; la publicación no forma parte del validador local.
 
-> Reglas: una página por tema · cabecera `> Tipo | Estado | Fecha` · documentar
-> conexiones con resistencias/capacitores · registrar cambios por archivo
-> (qué/por qué/cómo/impacto).
+## Convenciones
+
+- Una página canónica por tema, sin mover URLs estables salvo redirect explícito.
+- Cabecera con tipo, estado, fecha y versión cuando corresponda.
+- SEMA y Base documentan comportamiento verificado contra código, separando build,
+  ejecución en hardware y publicación.
+- Los ADR históricos conservan su decisión original y reciben seguimiento cuando el
+  estado cambia.
+- Invernadero, Webs y PicoReflex no participan en esta reorganización.

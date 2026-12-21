@@ -8,7 +8,14 @@ tags:
 # 0006. Almacenamiento por capas y retención por niveles
 
 > **Tipo:** Convención (ADR) | **Estado:** Aceptada | **Fecha:** 2026-10-03
-> **Firmware:** v1.115.0 | **Decisión origen:** D-0032, D-0046, D-0057
+> **Firmware:** v1.117.0 | **Decisión origen:** D-0032, D-0046, D-0057
+
+## Seguimiento en 1.117.0
+
+La decisión histórica se conserva. En la implementación actual `HistoryStore` admite
+LittleFS, Flash y SD seleccionados por `storage.backend`, y `history.prune` se ejecuta
+cada hora. El histórico ya no depende de microSD; los selectores internos usan la API
+LittleFS en Base 0.14.1.
 
 ## Contexto
 
@@ -42,13 +49,10 @@ Storage API (include/core/storage/Storage.hpp)
 
 - ✅ `storage.retention_days` (default `30`) fija la ventana de retención.
 - ✅ La configuración sobrevive a un borrado del histórico: viven en medios distintos.
-- ⚠️ **El histórico se guarda solo en microSD**: `HistoryStore::append()` devuelve
-  `false` si `enableSd()` no tuvo éxito. Con `storage.sd_enabled = false` (default) el
-  endpoint `/api/v1/history` responde vacío. Las mediciones **no** se persisten en
-  flash interna.
-- ⚠️ `storage.backend` (`"littlefs" | "flash" | "sd"`) se parsea y valida, pero **no
-  selecciona** el backend en runtime: el histórico va a SD y los eventos a LittleFS,
-  sin importar su valor.
+- ✅ `storage.backend` (`"littlefs" | "flash" | "sd"`) selecciona el backend del
+  histórico en runtime. LittleFS y Flash no requieren microSD; SD sigue siendo opcional.
+- ✅ Los eventos y la configuración usan LittleFS con independencia del backend elegido
+  para las mediciones.
 - ⚠️ La config ya no se guarda en NVS (D-0046): `ConfigManager::save()` escribe
   `/config.json` en LittleFS. La NVS solo conserva `boots`.
 

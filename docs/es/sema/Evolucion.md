@@ -6,168 +6,111 @@ tags:
 
 # Evolución
 
-> **Tipo:** Roadmap | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.115.0
+> **Tipo:** Roadmap histórico | **Estado:** Estable | **Fecha:** 2026-12-17 | **Firmware:** v1.117.0
 
-Desarrollo incremental de SEMA en las **9 fases** definidas en `README.md` §104 y
-verificadas contra el código y el [CHANGELOG](CHANGELOG.md).
+Esta página consolida el estado de evolución y el antiguo documento de continuación.
+Las versiones históricas describen cuándo llegó cada capacidad; el estado operativo
+actual es **SEMA 1.117.0 + ESP32-Base 0.14.1**.
 
-Estado: ✅ hecho · 🔄 parcial · ⬜ pendiente.
+## 1. Fases de desarrollo
 
-## 1. Resumen de fases
+| Fase | Tema | Estado actual |
+|:---:|---|---|
+| 1 | Core, configuración, web y diagnóstico | ✅ Infraestructura en Base; configuración transaccional y migración |
+| 2 | Sensores básicos | ✅ Drivers y factoría de dominio |
+| 3 | Expansión GPIO/ADC | ✅ MCP23017/MCP23S17, 74HC595/165, ADS1115 y ADC SPI en Base |
+| 4 | Meteorología | ✅ Viento, lluvia, radiación, UV, rayos, derivadas y pronóstico |
+| 5 | Calidad ambiental | ✅ CO₂/eCO₂, partículas y CO según drivers habilitados |
+| 6 | Industrial | ✅ Modbus RTU/TCP, CAN/TWAI y BACnet/IP según flags |
+| 7 | Comunicaciones remotas | 🔄 LoRa, Zigbee, Ethernet, MQTT y mesh; Servidor Central externo |
+| 8 | Energía | 🔄 Batería, perfiles y deep sleep; MPPT/consumo eléctrico pendientes |
+| 9 | Plataforma distribuida | ⬜ Agregación multiestación, mapas y alertas en otro proyecto |
 
-| Fase | Tema | Estado | Versiones |
-|:----:|------|:------:|-----------|
-| 1 | Core (web, config, NVS, diagnóstico) | ✅ | v0.34.0 |
-| 2 | Sensores básicos | ✅ | v0.39.0 |
-| 3 | Expansión (MCP23017, 74HC595/165, ADS1115) | ✅ | v1.14.0 – v1.17.0 |
-| 4 | Meteorología (viento, lluvia, radiación, UV, rayos) | ✅ | v1.13.0 – v1.19.0 |
-| 5 | Calidad ambiental (CO₂, PM, CO) | ✅ | v1.10.0 – v1.19.0 |
-| 6 | Industrial (RS485/Modbus, CAN) | ✅ | v1.20.0 – v1.21.0 |
-| 7 | Comunicaciones remotas (LoRa, Zigbee, Ethernet, MQTT) | 🔄 | v1.22.0 – v1.25.0 |
-| 8 | Energía (batería, perfiles, deep sleep) | 🔄 | v0.34.0 en adelante |
-| 9 | Plataforma distribuida (multi-estación, mapas, alertas) | ⬜ | — |
+## 2. Hitos arquitectónicos
 
-> El proyecto pasó de `v0.1.0` (2026-10-03) a `v1.103.0` (2026-10-08): **160 entradas
-> en el CHANGELOG** y **159 releases** en GitHub. Cada incremento lógico es una versión
-> MINOR/PATCH (ver [Versionado](../inicio/Versionado.md)).
+### Core y almacenamiento
 
----
+- Configuración JSON versionada y persistencia en LittleFS `/config.json`.
+- Eventos y alarmas en LittleFS; NVS para valores pequeños.
+- Histórico LittleFS/Flash/SD con rotación, agregación y poda horaria.
+- Scheduler, EventBus, HealthMonitor, Watchdog y ModuleRegistry en Base.
 
-## 2. Fase 1 — Core
+### Dominio meteorológico
 
-```text
-ESP32 · Web · Configuración · NVS · Diagnóstico
-```
+- Catálogo configurable con detección I²C y drivers por interfaz.
+- `DerivedCalculator` como único motor derivado activo, con propagación de `Quality`.
+- `ForecastEngine` con modelos por magnitud y persistencia horaria.
+- `SemaSensorFactory` con catálogo dinámico y validación ADC/PCNT por flags reales.
 
-✅ **Esencial completa (v0.34.0)**: `ConfigManager` + NVS, Storage API, Capability/Runtime
-Manager, `Scheduler`, servidor web y REST `/api/v1/*`, WebSocket, mDNS, autenticación
-(`api_key`/`server_key`) y OTA con particiones A/B.
+### Seguridad y operación
 
-- Completado después: `Watchdog` (v1.x), `HealthMonitor`, hot reload de sensores/reglas/
-  publicadores, rate limiting y expiración de sesión (v1.12.0), tema claro/oscuro (v1.34.0),
-  verificación de integridad de OTA por SHA-256 (v1.35.0).
-- Diagnóstico: enriquecido de forma continua (`/api/v1/diagnostics`, `/api/v1/health`).
+- API keys, sesión web, rate limiting y claves adicionales.
+- RBAC `viewer`/`operator`/`admin`/`central_server`.
+- OTA A/B, SHA-256 y verificación opcional ECDSA/P-256.
+- Deep sleep desde el ciclo de `SemaCore` en perfiles de bajo consumo, con timer y GPIO.
 
-Ver [Arquitectura](Arquitectura.md) y [Diagnóstico y salud](Diagnostico-y-salud.md).
+## 3. Extracción y consumo de ESP32-Base
 
-## 3. Fase 2 — Sensores básicos
+La separación comenzó moviendo runtime, configuración, red, web, almacenamiento y buses
+fuera del árbol SEMA. Después se introdujeron hooks para que Base no conociera el
+catálogo ni las fórmulas meteorológicas.
 
-```text
-DS18B20 · AHT20/AHT21/AHT30 · SHT31/SHT40 · BME280 · BMP280 · BH1750
-```
-
-✅ **(v0.39.0)**: BME280, SHT40, SHT31, DS18B20, BH1750, AHT20 y BMP280, más detección
-automática de dispositivos I²C (`I2cScanner`) y 1-Wire multi-dispositivo.
-
-Ver [Sensores](Sensores.md).
-
-## 4. Fase 3 — Expansión
+En 1.117.0 / Base 0.14.1 se completa la frontera:
 
 ```text
-MCP23017 · 74HC595 · 74HC165 · ADS1115
+SEMA main.cpp
+    └─ sema::registerDomainHooks()
+          └─ base::coreHooks()
+                └─ base::SemaCore::setup()/loop()
 ```
 
-✅ **Completa**: MCP23017 (**v1.14.0**), ADS1115 (**v1.15.0**), 74HC595/74HC165
-(**v1.17.0**). En v1.98.0–v1.103.0 se sumó la configuración de **expansores SPI de bus**
-(SC18IS602B para I²C, MAX14830 con 4 puertos UART).
+- Base posee `src/core/EthernetManager.cpp`.
+- El consumidor posee `HwProfile.hpp`, `Version.hpp` y `config_master.h`.
+- `HwProfile.hpp` traduce `SEMA_*` a `BASE_*` sin romper la API pública de SEMA.
+- La dependencia se fija al tag `v0.14.1`.
+- Se eliminan `Forecast` y `DerivedEngine` legacy, la copia local de Ethernet y los
+  workarounds de Unity.
 
-Ver [Expansores de entrada/salida](Expansores-de-entrada-salida.md) y
-[Buses y periféricos](Buses-y-perifericos.md).
+La decisión y los riesgos del plan original se conservan en
+[ADR 0015](adr/0015-esp32-base-v0-14-y-publicacion-con-gh.md).
 
-## 5. Fase 4 — Meteorología
+## 4. Estado funcional actual
 
-```text
-Viento · Lluvia · Radiación · UV · Rayos
-```
+| Área | Estado |
+|---|---|
+| API/dashboard | Implementados en entornos con `SEMA_USE_WEB=1` |
+| Nodos ligeros | C3/S2 sin web/Ethernet; ESP-NOW habilitado |
+| Pines | Modular y PCB fija coexisten mediante `SEMA_PINS_FROM_FILE` |
+| RBAC | Implementado para autorización API |
+| OTA firmado | ECDSA/P-256 opcional con clave pública y `X-Signature` |
+| Histórico sin SD | Implementado con LittleFS/Flash |
+| Deep sleep | Implementado; condicionado a perfil, modo distinto de AP y sensores |
+| Tests | Tres suites ejecutados en CP210x `COM4`: DerivedCalculator 14/14, ForecastEngine 13/13 y SemaSensorFactory 3/3 por serial directo |
+| Matriz de diez builds | Diez entornos `SUCCESS`; identidades V3, puentes V4 y WROOM normal restaurado verificados |
+| Artefactos | Nueve LittleFS, 19 binarios y 18 hashes OTA verificados; `demo` excluido solo de OTA |
 
-✅ **Completa (v1.13.0 – v1.19.0)**:
+## 5. Trabajo diferido
 
-| Magnitud | Implementación | Versión |
-|----------|----------------|---------|
-| Rayos | AS3935 (`lightning_distance`) | v1.13.0 |
-| Lluvia y velocidad de viento | PCNT (conteo de pulsos) | v0.48.0 |
-| UV | VEML6075 (UVA/UVB/índice) | v0.48.0 |
-| Radiación solar | driver `SOLAR` por ADC | v1.19.0 |
-| Dirección de viento (veleta) | tabla de 8 resistencias (WH-SP-WD) | v1.29.0 |
+- TLS/HTTPS nativo.
+- Store & Forward persistente y uniforme.
+- Gestión MPPT, corriente y energía consumida.
+- Coordinador domótico con modelo Casa→Habitación→Dispositivo→Capacidad.
+- Integración radio C6/H2 para Thread/Matter y concentradores BLE.
+- Servidor Central multiestación, que permanece fuera del repositorio SEMA.
 
-## 6. Fase 5 — Calidad ambiental
+El detalle accionable está en [Mejoras y roadmap](Mejoras-y-roadmap.md); las ideas
+exploratorias, en [Futuro](Futuro.md).
 
-```text
-CO₂ · PM · CO
-```
+## 6. Flujo de continuación
 
-✅ **Completa**: SGP30 (eCO₂/TVOC, v1.10.0), SCD30 (CO₂ NDIR), PMS5003
-(PM1.0/PM2.5/PM10) y CO (**v1.18.0**).
-
-## 7. Fase 6 — Industrial
-
-```text
-RS485 · Modbus · CAN
-```
-
-✅ **Completa**: maestro Modbus RTU sobre RS485 (**v1.20.0**, transceptor aislado
-TD501D485H) y CAN/TWAI (**v1.21.0**).
-
-Ver [Comunicaciones remotas](Comunicaciones-remotas.md).
-
-## 8. Fase 7 — Comunicaciones remotas
-
-```text
-LoRa · Zigbee · Ethernet · MQTT · Servidor central
-```
-
-🔄 **Parcial**: MQTT (publicador), LoRa SX1262 (**v1.22.0**), Zigbee ZNP por UART
-(**v1.23.0**) y Ethernet LAN8720A/W5500 (**v1.24.0**, W5500 por `esp_eth` en v1.25.0)
-están implementados. El **Servidor Central** queda **fuera del alcance** (proyecto
-separado): SEMA solo se autentica contra él con `server_key` y `SEMA_PROTOCOL_VERSION`.
-
-## 9. Fase 8 — Energía
-
-```text
-Panel solar · Batería · Medición energética · Deep Sleep
-```
-
-🔄 **Parcial (desde v0.34.0)**: medición de batería por ADC (divisor configurable),
-perfiles energéticos (`PowerManager`), deep sleep con timer RTC y wake-up por lluvia.
-**Falta** la gestión de carga/MPPT del panel solar y la medición de corriente/consumo.
-
-Ver [Energía y consumo](Energia-y-consumo.md).
-
-## 10. Fase 9 — Plataforma distribuida
-
-```text
-Múltiples SEMA · Nodos remotos · Servidor central · Históricos · Mapas · Alertas
-```
-
-⬜ **Pendiente**: depende del Servidor Central (fuera de alcance). SEMA ya expone lo
-necesario por estación: histórico local, eventos/alarmas persistentes y publicadores
-(MQTT/HTTP) para que un sistema externo agregue varias estaciones.
-
----
-
-## 11. Hitos recientes (v1.9x – v1.103)
-
-| Versión | Hito |
-|---------|------|
-| v1.103.0 | MAX14830 con 4 puertos UART seleccionables |
-| v1.102.0 | Gridstack embebido en PROGMEM (gzip); sin `data/` ni LittleFS para la web |
-| v1.101.0 | Bus I²C/UART por expansores SPI (SC18IS602B / MAX14830) |
-| v1.100.0 | Assets web comprimidos en flash (ahorro de RAM/flash) |
-| v1.99.0 | Expansores visibles en la página de pines de buses |
-| v1.98.0 | Expansores SPI MAX14830 / SC18IS602B (configuración) |
-| v1.96.0 | Guardado propio de I²C + reinicio controlado |
-| v1.35.0 | Verificación de integridad de OTA por SHA-256 |
-| v1.34.0 | Tema claro/oscuro persistente en el dashboard |
-| v1.33.0 | Retención del histórico por tiempo + export CSV |
-| v1.29.0 | Dashboard Gridstack + veleta por tabla de resistencias |
-| v1.27.0 | Firmware multi-chip y particiones por tamaño de flash |
-
-El detalle completo está en el [CHANGELOG](CHANGELOG.md) y, archivo por archivo, en el
-[Registro de cambios](Registro-de-cambios.md).
-
----
+1. Leer [Referencia de código](Referencia-de-codigo.md) y la decisión D-0061.
+2. Revisar el área temática y los ADR antes de modificar la frontera Base.
+3. Compilar los entornos afectados y los tres suites sin confundir build con ejecución.
+4. Actualizar versión, changelog, manifest y documentación cuando corresponda.
+5. Realizar operaciones GitHub con `gh` y validar Docs con su script antes de MkDocs.
 
 ## Ver también
 
-- [Mejoras y roadmap](Mejoras-y-roadmap.md) · [Futuro](Futuro.md) · [CHANGELOG](CHANGELOG.md)
-- [Arquitectura](Arquitectura.md) · [Estadísticas y métricas](Estadisticas-y-metricas.md) · [Home](Home.md)
+- [CHANGELOG](CHANGELOG.md) · [Registro de cambios](Registro-de-cambios.md)
+- [Decisiones](Decisiones.md) · [Mejoras y roadmap](Mejoras-y-roadmap.md)
+- [Compatibilidad de versiones](Compatibilidad-de-versiones.md)

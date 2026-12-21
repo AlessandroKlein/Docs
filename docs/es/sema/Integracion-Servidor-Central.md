@@ -8,7 +8,7 @@ tags:
 
 # SEMA — Integración con Servidor Central
 
-> **Tipo:** Especificación técnica | **Versión:** 1.115.0 | **Estado:** En desarrollo
+> **Tipo:** Especificación técnica | **Versión:** 1.117.0 | **Estado:** En desarrollo
 
 Este documento describe el contrato de datos entre estaciones SEMA y el Servidor Central (proyecto `Webs`), así como la arquitectura de plugins para extender la integración.
 
@@ -42,7 +42,7 @@ Este documento describe el contrato de datos entre estaciones SEMA y el Servidor
 ```
 Content-Type: application/json
 X-API-Key: <server_key configurado en security.serverKey>
-X-SEMA-Version: 1.115.0
+X-SEMA-Version: 1.117.0
 X-SEMA-Board: esp32-wroom-4mb
 ```
 
@@ -422,8 +422,8 @@ central-plugin disable weather-alerts
 
 ## 9. Referencias
 
-- `SEMA_FW_VERSION` ≥ 1.115.0
-- `ESP32-Base` ≥ 0.12.0
-- `docs/VERSIONADO.md` — Versionado
-- `docs/REGLAS-DE-TRABAJO.md` — Flujo de desarrollo
+- `SEMA_FW_VERSION` ≥ 1.117.0
+- `ESP32-Base` ≥ 0.14.1
+- [`VERSIONADO.md`](VERSIONADO.md) — Versionado
+- [`REGLAS-DE-TRABAJO.md`](REGLAS-DE-TRABAJO.md) — Flujo de desarrollo
 - `README.md` §103 — Definition of Done

@@ -16,8 +16,8 @@ En este orden, sin omitir pasos:
 3. **Actualizar `firmware_manifest.json`** con la versión nueva y el **SHA-256 real** del binario (si aplica).
 4. **Actualizar `CHANGELOG.md`** (Keep a Changelog: Added / Changed / Fixed / Removed).
 5. **Commit** con **Conventional Commits** (`feat(scope): descripción`). Un cambio lógico = un commit.
-6. **Tag + push** (`git tag -a vX.Y.Z` + `git push origin <rama> --tags`).
-7. **Crear release en GitHub** (`gh release create vX.Y.Z`), adjuntando artefactos (`.bin`, etc.).
+6. **Publicar el commit y actualizar `main`** mediante `gh api`, con fast-forward y sin force.
+7. **Crear release en GitHub** (`gh release create vX.Y.Z --target <commit>`), adjuntando artefactos (`.bin`, etc.).
 8. **Actualizar la documentación**: wiki del proyecto **y** el repositorio Docs unificado.
 
 > Regla de oro: **no dar por terminada una tarea de código sin release + wiki actualizados**.
@@ -50,7 +50,7 @@ proyectos. Se actualiza en **cada** ciclo de cambios, no "cuando haya tiempo".
 | `docs/DUDAS-Y-DECISIONES.md` | repo del código | con cada decisión |
 | `docs/ESTANDAR-DOCUMENTACION.md` | repo del código | si cambia el estándar |
 | `docs/REGLAS-DE-TRABAJO.md` | repo del código | si cambia una regla |
-| Wiki del proyecto | `Invernadero.wiki` | cada release |
+| Wiki del proyecto | Wiki de cada repositorio o su equivalente en Docs | cada release |
 | Repo `Docs` | `AlessandroKlein/Docs` | cada release |
 
 ### Mapa obligatorio: qué cambió → qué página actualizar
@@ -60,7 +60,7 @@ proyectos. Se actualiza en **cada** ciclo de cambios, no "cuando haya tiempo".
 | Nuevo endpoint REST | `API-REST.md` + `Referencia-de-codigo.md` |
 | Endpoint eliminado/renombrado | idem + revisar `Versionado.md` (¿MAJOR?) |
 | Cambio en MQTT/WebSocket | `MQTT-y-WebSocket.md` |
-| Campo nuevo de configuración | `Referencia-configuracion.md` + `Variables-Modificables.md` |
+| Campo nuevo de configuración | `Referencia-configuracion.md` + `Variables-modificables.md` |
 | Cambio de `schema_version` | `Referencia-configuracion.md` + `Versionado.md` |
 | Sensor nuevo | `Sensores.md` + `Compatibilidad.md` + `Referencia-de-codigo.md` |
 | Actuador/rol nuevo | `Actuadores-y-Salidas.md` |
@@ -68,7 +68,7 @@ proyectos. Se actualiza en **cada** ciclo de cambios, no "cuando haya tiempo".
 | Clase/módulo nuevo | `Referencia-API-interna.md` + `Referencia-de-codigo.md` |
 | Enum o valor nuevo | `Enumeraciones-y-tipos.md` |
 | Nueva limitación/bloqueo | `Mejoras.md` + la página afectada |
-| Release nuevo | `CHANGELOG.md` + `Estadisticas.md` + `Mejoras.md` + `Evolucion.md` |
+| Release nuevo | `CHANGELOG.md` + `Estadisticas-y-metricas.md` + `Mejoras-y-roadmap.md` + `Evolucion.md` |
 | Decisión de arquitectura | `Decisiones.md` (ADR) |
 | Cambio de UI/frontend | `Frontend.md` |
 | Cambio en OTA / seguridad | `OTA-y-Actualizacion.md` / `Seguridad.md` |

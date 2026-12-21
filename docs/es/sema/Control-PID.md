@@ -6,11 +6,11 @@ tags:
 
 # Control PID (concepto y estado futuro)
 
-> **Tipo:** Concepto | **Estado:** Futuro | **Fecha:** 2026-10-08 | **Firmware:** v1.115.0
+> **Tipo:** Concepto | **Estado:** Futuro | **Fecha:** 2026-10-08 | **Firmware:** v1.117.0
 
 Explicación de los controladores **PID** (Proporcional-Integral-Derivativo) y su
 aplicación **prevista** en SEMA. **Importante: el PID no está implementado** en
-`v1.103.0`; esta página existe para documentar la idea, el motivo por el que hoy se
+`v1.117.0`; esta página existe para documentar la idea, el motivo por el que hoy se
 usan umbrales y cómo se implementaría.
 
 ## 1. ¿Qué es un PID?
@@ -53,7 +53,7 @@ u(t) = Kp·e(t) + Ki·∫e(t) dt + Kd·de(t)/dt
 Lo que **sí** existe hoy es el `RuleEngine` (`include/core/alarms/Rule.hpp`,
 `src/core/alarms/RuleEngine.cpp`), que compara un canal contra un umbral:
 
-| Aspecto | Comportamiento real en v1.103.0 |
+| Aspecto | Comportamiento real en v1.117.0 |
 |---------|----------------------------------|
 | Campos de una regla | `name`, `sensor_id` (`""` = cualquier sensor), `channel_id`, `op`, `value` |
 | Operadores | `gt` (`>`), `lt` (`<`), `ge` (`>=`), `le` (`<=`); un nombre desconocido cae en `gt` |

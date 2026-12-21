@@ -7,7 +7,7 @@ tags:
 
 # Referencia de API interna
 
-> **Tipo:** API | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.115.0
+> **Tipo:** API | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.117.0
 
 Interfaces C++ internas del firmware (`include/core/**`, `include/hw/HwProfile.hpp`).
 Las firmas se copiaron literalmente de las cabeceras; cuando un método es `inline`
@@ -223,7 +223,7 @@ Funciones libres `inline` (mismo header):
 | `registerSensor` | `void registerSensor(Sensor* sensor)` | Agrega el puntero (no toma propiedad) |
 | `clear` | `void clear()` | `sensors_.clear()` (no libera memoria) |
 | `beginAll` | `void beginAll()` | Llama `begin()` en todos |
-| `readAll` | `void readAll()` | Limpia mediciones; por cada sensor **sano** pide hasta **4** mediciones (`Measurement buffer[4]`), aplica la calibración de `sensorId:channelId` y al final llama a `DerivedEngine::compute()` |
+| `readAll` | `void readAll()` | Limpia mediciones; por cada sensor sano pide sus mediciones, aplica calibración por `sensorId:channelId` y después invoca el hook `computeDerived` del dominio |
 | `setCalibration` | `void setCalibration(const String& key, const Calibration& c)` | Clave `"sensorId:channelId"` |
 | `clearCalibrations` | `void clearCalibrations()` | Vacía el mapa |
 | `count` | `size_t count() const` | Sensores registrados |
@@ -278,19 +278,10 @@ lo que devuelve `model()`/`interface()` y las magnitudes que emite cada `measure
 
 ## 6. Derivadas y calibración
 
-### 6.1 `DerivedEngine` — `include/core/derived/DerivedEngine.hpp` (motor activo)
+### 6.1 `DerivedCalculator` — `include/core/derived/DerivedCalculator.hpp`
 
-| Método | Firma real | Descripción |
-|--------|-----------|-------------|
-| `compute` | `static void compute(std::vector<Measurement>& measurements)` | Busca un par temperatura+humedad del **mismo** `sensorId` y **agrega** 4 mediciones `DERIVED`: `dew_point`, `heat_index`, `vapor_pressure` (hPa) y `absolute_humidity` (g/m3). Si no hay par, no hace nada |
-| `dewPoint` | `static float dewPoint(float tempC, float relHum)` | Magnus con `a=17.62`, `b=243.12` (°C) |
-| `heatIndex` | `static float heatIndex(float tempC, float relHum)` | Regresión de Rothfusz/NOAA (°C) |
-| `saturationVaporPressure` | `static float saturationVaporPressure(float tempC)` | `6.112 · exp(17.67·T/(T+243.5))` en hPa |
-| `absoluteHumidity` | `static float absoluteHumidity(float tempC, float relHum)` | `216.7 · e / (T+273.15)` en g/m³ |
-
-### 6.2 `DerivedCalculator` — `include/core/derived/DerivedCalculator.hpp`
-
-Usado por `HttpServer` (histórico y `/api/v1/sensors`), **no** por `SensorManager`.
+Invocado desde `SemaGlue` mediante `base::CoreHooks::computeDerived`; configura el dominio
+con `derivedConfigure` y devuelve crudas más derivadas para histórico, reglas y publicación.
 
 | Método | Firma real | Descripción |
 |--------|-----------|-------------|
@@ -304,7 +295,7 @@ Tabla AQI usada por `aqiFromPm25()` (privada): 0–12→0–50 · 12.1–35.4→
 35.5–55.4→101–150 · 55.5–150.4→151–200 · 150.5–250.4→201–300 · 250.5–350.4→301–400 ·
 350.5–500.4→401–500; por encima, 500.
 
-### 6.3 Calibración — `include/core/Calibration.hpp`
+### 6.2 Calibración — `include/core/Calibration.hpp`
 
 | Elemento | Firma real | Descripción |
 |----------|-----------|-------------|
@@ -356,9 +347,9 @@ emitir el evento.
 | Método | Firma real | Descripción |
 |--------|-----------|-------------|
 | `begin` | `bool begin(const char* path = "/history.jsonl")` | Fija `path_` y `aggPath_ = path + ".agg"`; `count_ = 0`; **no** monta nada |
-| `enableSd` | `bool enableSd(uint8_t csPin)` | `SD.begin(csPin)`; si monta, cuenta las líneas existentes. **Sin SD no hay histórico** |
+| `enableSd` | `bool enableSd(uint8_t csPin)` | `SD.begin(csPin)`; si monta, selecciona SD y cuenta las líneas existentes. Sin SD solo el backend SD deja de escribir; LittleFS/Flash siguen disponibles |
 | `sdEnabled` | `bool sdEnabled() const` | Estado del montaje |
-| `append` | `bool append(const Measurement& m)` | `false` sin SD; rota si llegó a `maxEntries_`; escribe una línea JSON con claves `ts`, `sensor`, `channel`, `measurement`, `value`, `unit`, `quality`, `seq` |
+| `append` | `bool append(const Measurement& m)` | `false` si el backend elegido no está disponible (SD ausente) o falla la escritura; rota al llegar a `maxEntries_`; escribe JSONL con `ts`, `sensor`, `channel`, `measurement`, `value`, `unit`, `quality`, `seq` |
 | `readRecent` | `bool readRecent(std::deque<Measurement>& out, size_t maxCount)` | Lee el archivo completo y conserva las últimas `maxCount` |
 | `aggregate` | `bool aggregate(uint32_t bucketSeconds, uint32_t cutoffEpoch)` | Lo anterior a `cutoffEpoch` se promedia por bucket (clave `sensorId｜measurement｜bucket`) y se anexa al `.agg`; el raw se reescribe solo con lo reciente |
 | `readAggregated` | `bool readAggregated(std::deque<Measurement>& out, size_t maxCount)` | Lee el archivo `.agg` |

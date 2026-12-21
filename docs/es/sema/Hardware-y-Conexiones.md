@@ -7,7 +7,7 @@ tags:
 
 # Hardware y conexiones
 
-> **Tipo:** Referencia | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.115.0
+> **Tipo:** Referencia | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.117.0
 
 Ficha de conexión de **cada componente** que el firmware sabe manejar: interfaz,
 tensión, resistencias, capacitores, cableado pin a pin y notas. Todos los pines y
@@ -612,7 +612,7 @@ board = esp32doit-devkit-v1
 board_upload.flash_size = 4MB
 board_build.partitions = partitions_4mb.csv
 build_flags =
-    -D SEMA_FW_VERSION="1.115.0"
+    -D SEMA_FW_VERSION="1.117.0"
     -D SEMA_HW_VERSION="rev0"
     -D SEMA_CONFIG_SCHEMA_VERSION=1
     -D SEMA_PROTOCOL_VERSION=1

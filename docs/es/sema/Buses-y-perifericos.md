@@ -7,7 +7,7 @@ tags:
 
 # Buses y periféricos
 
-> **Tipo:** Referencia | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.115.0
+> **Tipo:** Referencia | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.117.0
 
 Cómo está implementado cada bus de SEMA (I²C, SPI, UART, 1-Wire, ADC, PCNT, RS485/Modbus,
 CAN/TWAI, Ethernet, LoRa y Zigbee), con qué claves JSON se configura, qué recursos del
@@ -113,7 +113,7 @@ SEMA usa **dos hosts SPI distintos** a propósito (`HwProfile.hpp:93-137`):
 | Driver | `SD.begin(csPin)` sobre el bus SPI por defecto (`HistoryStore.cpp:38-40`) |
 | Condición | Solo se monta si `storage.sd_enabled` es `true` (`SemaCore.cpp:84-89`) |
 | Estado | `GET /api/v1/system → sd_enabled`, `history_available` (`history.sdEnabled()`) |
-| Sin SD | El histórico no se guarda y las gráficas quedan vacías a propósito (no se usa flash interna) |
+| Sin SD | Con `storage.backend=littlefs` o `flash`, el histórico se conserva en memoria interna; solo el backend `sd` deja de escribir si la tarjeta no está disponible |
 
 ## 4. UART
 
@@ -125,9 +125,9 @@ SEMA usa **dos hosts SPI distintos** a propósito (`HwProfile.hpp:93-137`):
 
 - La implementación nativa de UART se limita a `Serial1` (Zigbee) y `Serial2`
   (Modbus / PMS5003). El resto de sensores UART del catálogo es el PMS5003.
-- **MAX14830**: expansor de 4 UART por SPI. El firmware solo guarda su `cs`
-  (`spi_expanders[].cs`) y expone la opción en los selectores de `bus`/`uart` de la web;
-  no hay driver que lo inicialice (ver [Expansores de entrada/salida](Expansores-de-entrada-salida.md)).
+- **MAX14830**: expansor de 4 UART por SPI. Base 0.14.1 incluye `Max14830Manager`;
+  el consumidor selecciona CS y puerto, y el driver correspondiente debe consumir
+  `bus`/`uart`/`uart_port` para usarlo (ver [Expansores de entrada/salida](Expansores-de-entrada-salida.md)).
 
 ## 5. 1-Wire
 

@@ -7,7 +7,7 @@ tags:
 
 # Referencia de configuración (JSON)
 
-> **Tipo:** Referencia | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.115.0
+> **Tipo:** Referencia | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.117.0
 
 Referencia **exhaustiva** de todas las claves que `ConfigManager` lee y escribe
 (`include/core/ConfigManager.hpp` + `src/core/ConfigManager.cpp`). Es el mismo
@@ -198,7 +198,7 @@ Los campos de la veleta y `altitude` se aplican en caliente porque
 
 | Clave | Tipo | Default | Oblig. | Descripción |
 |-------|------|---------|:------:|-------------|
-| `backend` | enum | `"littlefs"` | No | `"littlefs"` · `"flash"` · `"sd"`. Solo se valida; ningún módulo lo lee |
+| `backend` | enum | `"littlefs"` | No | `"littlefs"` · `"flash"` · `"sd"`. Selecciona el histórico interno LittleFS o microSD |
 | `retention_days` | uint32 | `30` | No | Días de retención del histórico; la poda lo lee en cada pasada |
 | `sd_enabled` | bool | `false` | No | Habilita la microSD (SPI) para el histórico. Se aplica **solo en el arranque** |
 | `sd_cs` | int | `4` | No | Chip-select de la microSD (`SEMA_PIN_SD_CS`). Se aplica **solo en el arranque** |
@@ -470,7 +470,7 @@ board = esp32doit-devkit-v1
 board_upload.flash_size = 4MB
 board_build.partitions = partitions_4mb.csv
 build_flags =
-    -D SEMA_FW_VERSION="1.115.0"
+    -D SEMA_FW_VERSION="1.117.0"
     -D SEMA_HW_VERSION="rev0"
     -D SEMA_CONFIG_SCHEMA_VERSION=1
     -D SEMA_PROTOCOL_VERSION=1

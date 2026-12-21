@@ -7,7 +7,7 @@ tags:
 
 # Backup y restauración
 
-> **Tipo:** Guía | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.115.0
+> **Tipo:** Guía | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.117.0
 
 SEMA expone un respaldo **autodescriptivo** de la configuración en
 `GET /api/v1/backup` y lo restaura con `POST /api/v1/backup` (que usa el mismo
@@ -28,7 +28,7 @@ equipo.
 parsear y le agrega cuatro campos de metadatos:
 
 ```text
-{"backup_format":"sema-backup", "backup_version":1, "firmware":"1.103.0", "timestamp":<segundos de uptime>, ...config completa...}
+{"backup_format":"sema-backup", "backup_version":1, "firmware":"1.117.0", "timestamp":<segundos de uptime>, ...config completa...}
 ```
 
 | Campo | Valor real | Se usa al restaurar |
@@ -82,7 +82,7 @@ Ejemplo verificado (config recortada: en un backup real van todas las claves de
 {
   "backup_format": "sema-backup",
   "backup_version": 1,
-  "firmware": "1.103.0",
+  "firmware": "1.117.0",
   "timestamp": 38421,
   "schema_version": 1,
   "station": { "id": "SEMA-001", "name": "Estación Norte" },

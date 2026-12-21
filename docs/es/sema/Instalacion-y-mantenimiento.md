@@ -7,7 +7,7 @@ tags:
 
 # Instalación y mantenimiento
 
-> **Tipo:** Guía | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.115.0
+> **Tipo:** Guía | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.117.0
 
 Puesta en marcha de una estación SEMA **en el campo** y plan de mantenimiento: cómo
 alimentarla, cómo protegerla, dónde poner cada sensor, cómo dejarla configurada y qué
@@ -125,7 +125,7 @@ gabinete. Separá los sensores del gabinete y del suelo según corresponda.
 ## 6. Primera configuración
 
 1. **Alimentar y ver el arranque** por serie (115200). Confirmá el banner:
-   `SEMA v1.103.0 (hw rev0, schema 1, protocol 1)` y la lista de dispositivos I²C
+   `SEMA v1.117.0 (hw rev0, schema 1, protocol 1)` y la lista de dispositivos I²C
    detectados.
 2. **Entrar a la web**. Si la estación no tiene SSID configurado, arranca en modo AP:
    el SSID es el hostname (`sema-001`). Averiguá la IP con
@@ -162,7 +162,7 @@ Con la estación en la red, esta rutina confirma que quedó bien instalada:
 
 | Paso | Comando | Qué tiene que mostrar |
 |------|---------|-----------------------|
-| 1 | `GET /api/v1/status` | `firmware` correcto (`1.103.0`) y `uptime_s` creciendo |
+| 1 | `GET /api/v1/status` | `firmware` correcto (`1.117.0`) y `uptime_s` creciendo |
 | 2 | `GET /api/v1/health` | `status` en `HEALTHY` (o `DEGRADED` con motivo claro) y heap libre razonable |
 | 3 | `GET /api/v1/sensors` | Catálogo completo con `healthy: true` y valores con sentido físico |
 | 4 | `GET /api/v1/diagnostics` | `i2c_devices` coincide con lo conectado; `history.entries` crece con microSD |
@@ -170,10 +170,10 @@ Con la estación en la red, esta rutina confirma que quedó bien instalada:
 | 6 | `GET /api/v1/system` | Board correcta, `pins_from_file`/`demo` en `false`, pines reservados coherentes |
 | 7 | `GET /api/v1/energy` | `profile` y `wake_reason` informados |
 | 8 | `GET /api/v1/events` | Evento `system`/`boot` y las alarmas esperadas |
-| 9 | `GET /api/v1/update/check` | `current: "1.103.0"` y, si hay release nueva, `update: true` |
+| 9 | `GET /api/v1/update/check` | `current: "1.117.0"` y, si hay release nueva, `update: true` |
 | 10 | Dashboard `/` | Mediciones en vivo actualizándose cada 5 s |
 | 11 | `ws://<host>:81` | Llegan mensajes `{"type":"measurements","data":[…]}` cada 10 s |
-| 12 | `GET /api/v1/history?limit=50` | Con microSD activa, devuelve registros |
+| 12 | `GET /api/v1/history?limit=50` | Con el backend LittleFS/Flash/SD disponible, devuelve registros |
 
 !!! tip "Guardá la respuesta de `/api/v1/system`"
     Es la radiografía de la instalación (board, flash, pines reservados) y evita
@@ -207,7 +207,7 @@ curl http://<ip>/api/v1/update/check
 curl -X POST http://<ip>/api/v1/ota \
   -H "X-API-Key: <api_key>" \
   -H "X-SHA256: <sha256 de 64 hex del binario>" \
-  -F "firmware=@sema_1.103.0_esp32-wroom-4mb.bin"
+  -F "firmware=@sema_1.117.0_esp32-wroom-4mb.bin"
 
 # 3) La estación responde {"ok":true} y reinicia
 ```
@@ -233,7 +233,7 @@ curl -X POST http://<ip>/api/v1/ota \
 - [ ] Masa única y mallas conectadas en un solo extremo.
 - [ ] Sensores en su ubicación correcta (§5) y alejados del gabinete.
 - [ ] Pluviómetro nivelado; veleta orientada al norte.
-- [ ] Firmware v1.103.0 flasheado y arranque verificado por serie.
+- [ ] Firmware v1.117.0 flasheado y arranque verificado por serie.
 - [ ] Red configurada (STA o AP), hostname y mDNS; IP estable.
 - [ ] Login web y claves definidos (no dejar la estación abierta).
 - [ ] Catálogo `sensors[]` completo y **habilitado**.

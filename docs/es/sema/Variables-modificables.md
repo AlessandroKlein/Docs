@@ -6,7 +6,7 @@ tags:
 
 # Variables modificables
 
-> **Tipo:** Configuración | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.115.0
+> **Tipo:** Configuración | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.117.0
 
 Clasificación **real** (verificada contra el código) de cada grupo de variables
 del JSON de configuración según lo que pasa al guardarlas: se aplican en
@@ -38,10 +38,11 @@ de cada clave está en [Referencia de configuración](Referencia-configuracion.m
 | `system.timezone`, `system.ntp_server` | ❌ Reinicio | `configTzTime()` solo corre en `setup()` |
 | `storage.sd_enabled`, `storage.sd_cs` | ❌ Reinicio | `history_.enableSd()` solo corre en `setup()` |
 | `energy.rain_pin` | ❌ Reinicio | `enableRainWakeup()` (wake `ext0`) solo corre en `setup()` |
-| `system.log_level`, `storage.backend` | ⛔ Sin efecto | No hay consumidor |
+| `system.log_level` | ⛔ Sin efecto de logging detallado | Se conserva, pero no configura un logger completo |
+| `storage.backend` | ✅ Selecciona histórico | `littlefs`/`flash` usan memoria interna LittleFS; `sd` usa la tarjeta |
 | `i2c_sda`, `i2c_scl` | ⛔ Sin efecto | El bus usa `SEMA_PIN_I2C_SDA`/`SEMA_PIN_I2C_SCL` |
-| `sensors[].address`, `sensors[].bus`, `sensors[].uart`, `sensors[].uart_port` | ⛔ Sin efecto | `SensorFactory` no los lee |
-| `mcp23s17_cs`, `mcp23s17_pins`, `shift_registers[]`, `spi_expanders[]` | ⛔ Sin efecto | No hay driver (y `SEMA_USE_SHIFT=0` por defecto) |
+| `sensors[].address`, `sensors[].bus`, `sensors[].uart`, `sensors[].uart_port` | ⚙️ Según driver | Solo tienen efecto cuando el driver/factoría los aplica; no son una promesa universal |
+| `mcp23s17_cs`, `mcp23s17_pins`, `shift_registers[]`, `spi_expanders[]` | ⚙️ Según flags | Base 0.14.1 incluye los drivers; el environment y el perfil deben habilitarlos |
 
 !!! info "Los endpoints parciales tienen su propio alcance"
     `POST /api/v1/config/system` solo toca `timezone`, `ntp_server`, `units`,
@@ -140,7 +141,7 @@ la configuración vigente y modificando solo su sección; `POST
 - Con `sensors[]` vacío se usa el **catálogo fijo** de seis sensores descrito en
   [Referencia de configuración](Referencia-configuracion.md) §11; con `sensors[]`
   vacío, el catálogo por defecto se usa siempre.
-- `model` debe pertenecer al catálogo de 17 modelos; un modelo desconocido no se
+- `model` debe pertenecer al catálogo de 21 modelos; un modelo desconocido no se
   crea y deja un `Sensor desconocido: <id> (modelo <model>)` en el log serie.
 - `scale`/`offset` se aplican al valor crudo (ejemplo: batería 12 V con divisor
   11:1 → `3.3·11/4095 = 0.00887`).

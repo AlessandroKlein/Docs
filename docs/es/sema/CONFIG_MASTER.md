@@ -1,157 +1,155 @@
-# Configuración Maestra de Hardware (`config_master.h`)
+---
+tags:
+  - sema
+  - configuracion
+  - hardware
+---
 
-> **Ubicación**: `include/config_master.h` (copia de `ESP32-Base/include/config_master.h.template`)
+# Configuración maestra (`config_master.h`)
 
-## Propósito
+> **Tipo:** Referencia | **Estado:** Estable | **Fecha:** 2026-12-15 | **Firmware:** v1.117.0  
+> **Propietario:** consumidor de ESP32-Base 0.14.1
 
-Archivo único de configuración de hardware que centraliza:
+`include/config_master.h` pertenece a SEMA. Base distribuye solamente
+`include/config_master.h.template`; no publica una configuración concreta que pueda
+colisionar con la del proyecto.
 
-1. **Pines GPIO** — Uno por línea, validados en compile-time
-2. **Direcciones I²C** — Validadas para detectar colisiones
-3. **Feature Flags** — Sensores, periféricos y comunicación
-4. **Configuración avanzada** — PHY Ethernet, transceptor RS485, origen de pines
+## 1. Responsabilidades
 
-## Uso
+- Pines y chip-select por perfil.
+- Direcciones I²C y grupos incompatibles.
+- Feature flags de sensores, buses y periféricos.
+- Origen modular/PCB y selección de PHY.
+- Validaciones de preprocesador y `static_assert` cuando corresponda.
 
-```bash
-# 1. Copiar template
-cp ESP32-Base/include/config_master.h.template include/config_master.h
+Cada directiva ocupa su propia línea. No combines `#ifndef`, `#define` y `#endif` en una
+sola línea: no es preprocesador C/C++ válido.
 
-# 2. Ajustar pines, I²C y flags según tu hardware
-# 3. Compilar — las validaciones static_assert fallarán si hay conflictos
-```
+## 2. Obtener la plantilla
 
-## Estructura
+Desde un paquete Base disponible, copiá `include/config_master.h.template` al
+`include/config_master.h` del consumidor y ajustá el contenido al hardware. En producción
+la librería se obtiene con:
 
-### 1. Pines GPIO
-
-```cpp
-#define PIN_I2C_SDA           21
-#define PIN_I2C_SCL           22
-#define PIN_ONEWIRE           27
-#define PIN_ADC_BATTERY       34
-#define PIN_PCNT_RAIN         25
-#define PIN_PCNT_WIND_SPEED   26
-// ... etc
-```
-
-**Regla**: Usa `0` para "no usado". Las validaciones saltan pines = 0.
-
-### 2. Validaciones de Pines (Compile-time)
-
-```cpp
-// Macro helper
-#define _VALIDATE_PIN_UNIQUE(a, b, name_a, name_b) \
-  static_assert((a) == 0 || (b) == 0 || (a) != (b), \
-    "CONFLICTO PINES: " name_a " (" #a " = " #a ") == " name_b " (" #b " = " #b ")")
-
-// Aplicación
-_VALIDATE_PIN_UNIQUE(PIN_I2C_SDA, PIN_I2C_SCL, "PIN_I2C_SDA", "PIN_I2C_SCL");
-_VALIDATE_PIN_UNIQUE(PIN_CS_W5500, PIN_CS_SD, "PIN_CS_W5500", "PIN_CS_SD");
-// ... todos los pares
-```
-
-Si hay colisión → **error de compilación** con mensaje claro.
-
-### 3. Direcciones I²C
-
-```cpp
-#define I2C_ADDR_BME280       0x76
-#define I2C_ADDR_BMP280       0x76   // ← Conflicto conocido
-#define I2C_ADDR_SHT31        0x44
-#define I2C_ADDR_SHT40        0x44   // ← Conflicto conocido
-#define I2C_ADDR_AHT20        0x38
-#define I2C_ADDR_AHT10        0x38   // ← Mismo sensor
-// ... etc
-```
-
-### 4. Validaciones I²C (Compile-time)
-
-```cpp
-#define _VALIDATE_I2C_UNIQUE(a, b, name_a, name_b) \
-  static_assert((a) == 0 || (b) == 0 || (a) != (b), \
-    "CONFLICTO I2C: " name_a " (0x" #a ") == " name_b " (0x" #b ")")
-
-// Sensores mutuamente excluyentes (solo uno debe estar habilitado)
-_VALIDATE_I2C_UNIQUE(I2C_ADDR_BME280, I2C_ADDR_BMP280, "I2C_ADDR_BME280", "I2C_ADDR_BMP280");
-_VALIDATE_I2C_UNIQUE(I2C_ADDR_SHT31, I2C_ADDR_SHT40, "I2C_ADDR_SHT31", "I2C_ADDR_SHT40");
-_VALIDATE_I2C_UNIQUE(I2C_ADDR_AHT20, I2C_ADDR_AHT10, "I2C_ADDR_AHT20", "I2C_ADDR_AHT10");
-// ... otros pares
-```
-
-### 5. Feature Flags
-
-```cpp
-// Periféricos
-#ifndef USE_ETHERNET   #define USE_ETHERNET   1 #endif
-#ifndef USE_WIFI       #define USE_WIFI       1 #endif
-#ifndef USE_LORA       #define USE_LORA       0 #endif
-
-// Sensores
-#ifndef SEMA_USE_SENSOR_BME280   #define SEMA_USE_SENSOR_BME280   1 #endif
-#ifndef SEMA_USE_SENSOR_SHT40    #define SEMA_USE_SENSOR_SHT40    1 #endif
-// ...
-```
-
-**Uso en `platformio.ini`**:
 ```ini
-build_flags =
-    -D SEMA_USE_SENSOR_BME280=0   # Excluir BME280 del firmware
-    -D SEMA_USE_LORA=1            # Habilitar LoRa
+lib_deps =
+    https://github.com/AlessandroKlein/ESP32-Base.git#v0.14.1
 ```
 
-### 6. Configuración Avanzada
+Base declara `build.flags = "-I$PROJECT_DIR/include"` para encontrar los headers del
+proyecto durante su propia compilación.
+
+## 3. Pines
 
 ```cpp
-// PHY Ethernet
-#ifndef SEMA_ETH_PHY_LAN8720A #define SEMA_ETH_PHY_LAN8720A 0 #endif
-#ifndef SEMA_ETH_PHY_W5500    #define SEMA_ETH_PHY_W5500    0 #endif
-
-// Origen de pines
-#ifndef SEMA_PINS_FROM_FILE   #define SEMA_PINS_FROM_FILE   0 #endif  // 1 = PCB fijo
+#define PIN_I2C_SDA 21
+#define PIN_I2C_SCL 22
+#define PIN_ONEWIRE 27
+#define PIN_ADC_BATTERY 34
+#define PIN_PCNT_RAIN 25
+#define PIN_PCNT_WIND_SPEED 26
 ```
 
-## Grupos de Sensores Mutuamente Excluyentes
+El valor `0` significa “no usado” en las validaciones que así lo documentan; no implica que
+GPIO0 siempre sea seguro. Las colisiones deliberadas de una PCB deben quedar limitadas a su
+perfil y explicadas en su documentación eléctrica.
 
-| Grupo | Sensores | Dirección I²C | Nota |
-|-------|----------|---------------|------|
-| Temp/Hum alta precisión | **SHT31** \| **SHT40** | 0x44 / 0x44-0x45 | SHT40 es versión mejorada |
-| Presión (+ humedad) | **BME280** \| **BMP280** | 0x76 / 0x77 | BME280 = temp+hum+pres; BMP280 = temp+pres |
-| Temp/Hum bajo costo | **AHT10** \| **AHT20** | 0x38 | Mismo driver (Adafruit_AHTX0); AHT20 más preciso |
+## 4. Direcciones I²C y grupos
 
-**Regla**: El usuario configura **uno solo** por grupo. La validación runtime en `SemaSensorFactory::validateSensorGroup()` detecta si se habilitan dos del mismo grupo.
+```cpp
+#define I2C_ADDR_BME280 0x76
+#define I2C_ADDR_BMP280 0x76
+#define I2C_ADDR_SHT31 0x44
+#define I2C_ADDR_SHT40 0x44
+#define I2C_ADDR_AHT20 0x38
+#define I2C_ADDR_AHT10 0x38
+```
 
-## Integración con ESP32-Base
+| Grupo | Regla de usuario |
+|---|---|
+| BME280 / BMP280 | Elegir uno salvo una estrategia de direcciones compatible |
+| SHT31 / SHT40 | Elegir uno |
+| AHT10 / AHT20 | Elegir uno; comparten driver/dirección |
 
-El template está en `ESP32-Base/include/config_master.h.template`. Proyectos consumidores (Invernadero, etc.):
+`SemaSensorFactory::validateSensorGroup()` repite la validación en runtime para el
+catálogo JSON. Las `static_assert` detectan configuraciones conocidas en compilación; no
+descubren todo conflicto físico.
 
-1. Copian el template a su `include/config_master.h`
-2. Ajustan pines/I²C/flags
-3. Compilan — validaciones compile-time aseguran hardware consistente
+## 5. Feature flags
 
-## Script de Validación Pre-build
+```cpp
+#ifndef USE_ETHERNET
+#define USE_ETHERNET 1
+#endif
 
-```bash
-# En platformio.ini
+#ifndef SEMA_USE_SENSOR_BME280
+#define SEMA_USE_SENSOR_BME280 1
+#endif
+
+#ifndef SEMA_USE_SENSOR_ADC
+#define SEMA_USE_SENSOR_ADC 1
+#endif
+
+#ifndef SEMA_USE_SENSOR_PCNT
+#define SEMA_USE_SENSOR_PCNT 1
+#endif
+```
+
+`HwProfile.hpp` incluye `config_master.h`, resuelve defaults SEMA y después exporta
+`BASE_*`. Los usuarios conservan `SEMA_USE_*`; no hay que renombrar esos flags en ejemplos
+o configuraciones existentes.
+
+ADC y PCNT se validan con `SEMA_USE_SENSOR_ADC` y `SEMA_USE_SENSOR_PCNT`, no con el texto
+`displayName` de una entrada del catálogo.
+
+## 6. Modular, PCB y Ethernet
+
+```cpp
+#ifndef SEMA_PINS_FROM_FILE
+#define SEMA_PINS_FROM_FILE 0
+#endif
+
+#ifndef SEMA_ETH_PHY_LAN8720A
+#define SEMA_ETH_PHY_LAN8720A 0
+#endif
+
+#ifndef SEMA_ETH_PHY_W5500
+#define SEMA_ETH_PHY_W5500 1
+#endif
+```
+
+- `SEMA_PINS_FROM_FILE=0`: configuración modular.
+- `=1`: pines impuestos por el perfil de PCB.
+- Exactamente una PHY activa. `HwProfile.hpp` exporta los valores numéricos a Base.
+- `SEMA_NATIVE_ETH=1` solo para MAC Ethernet nativa.
+
+No cambies CS/IRQ compartidos o pines strapping confirmados para satisfacer una tabla
+ideal: documentá la excepción en el perfil explícito.
+
+## 7. Validación pre-build
+
+Base mantiene `scripts/validate_config_master.py`, integrable en el consumidor:
+
+```ini
 extra_scripts = pre:scripts/validate_config_master.py
 ```
 
-El script `ESP32-Base/scripts/validate_config_master.py` parsea `config_master.h` y reporta conflictos de pines/I²C antes de compilar.
+La ruta efectiva del script depende de cómo el proyecto empaquete sus herramientas; no es
+una orden para copiar archivos desde una ruta local de Base en producción.
 
-## Mapeo a SEMA
+## 8. Headers relacionados
 
-En `config_master.h` se incluye mapeo a flags legacy:
-
-```cpp
-#define USE_SENSOR_BME280   SEMA_USE_SENSOR_BME280
-#define USE_SENSOR_SHT40    SEMA_USE_SENSOR_SHT40
-// ...
+```text
+include/config_master.h       # configuración SEMA concreta
+include/hw/HwProfile.hpp      # perfiles + puente SEMA_* → BASE_*
+include/core/Version.hpp      # SEMA 1.117.0 + versión exportada a Base
 ```
 
-## Ejemplo de Error Compile-time
+Los tres son del consumidor. El paquete Base contiene `include/base/board_config.h`,
+defaults neutros y la plantilla, no esos archivos concretos.
 
-```
-CONFLICTO I2C: I2C_ADDR_BME280 (0x76) == I2C_ADDR_BMP280 (0x76)
-```
+## Ver también
 
-Esto evita errores en runtime difíciles de depurar.
+- [Guía de pines](Guia-de-pines.md) · [Pines por board](PINES-POR-BOARD.md)
+- [SENSOR_FACTORY](SENSOR_FACTORY.md) · [ETHERNET-Y-BUILDFLAGS](ETHERNET-Y-BUILDFLAGS.md)
+- [ESP32-Base: hardware y pines](../esp32-base/Hardware-y-pines.md)

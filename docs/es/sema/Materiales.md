@@ -7,7 +7,7 @@ tags:
 
 # Materiales (BOM)
 
-> **Tipo:** Referencia | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.115.0
+> **Tipo:** Referencia | **Estado:** Estable | **Fecha:** 2026-10-08 | **Firmware:** v1.117.0
 
 BOM completa y por bloques para armar una estación SEMA, con referencias reales del
 repositorio. Cada fila indica si el componente es **obligatorio** (mínimo para que un
@@ -85,7 +85,7 @@ los instrumentos, del `README.md` (secciones 12 a 37).
 |------------|--------------------|-------|------|--------|
 | Módulo de relé | 1, 2, 4 u 8 canales, con optoacoplador y transistor | 1 | Salidas digitales; `gpio[].mode = "output"` | REPO |
 | **MCP23017** | Expansor I²C de 16 GPIO | 0–1 | `gpio[].expander_addr` = dirección (0x20 = 32 decimal); la librería es `Adafruit MCP23X17@^2.3.0` | REPO |
-| **MCP23S17** | Expansor SPI de 16 GPIO | 0–1 | Solo configuración (`mcp23s17_cs` + `mcp23s17_pins[16]`); sin driver de escritura | REPO |
+| **MCP23S17** | Expansor SPI de 16 GPIO | 0–8 según perfil | Driver Base con IRQ/multi-chip; `mcp23s17_cs` + modos/direcciones según diseño | BASE |
 | **74HC595** | Shift register de 8 salidas | 0–N | Requiere `SEMA_USE_SHIFT=1`, que **no** está activado en los entornos por defecto | REPO |
 | **74HC165** | Shift register de 8 entradas | 0–N | Idem | REPO |
 | **MAX14830** | Expansor UART por SPI (4 puertos) | 0–1 | Solo se configura el CS (`spi_expanders[]`); ningún driver lo usa | REPO |
@@ -182,7 +182,7 @@ los instrumentos, del `README.md` (secciones 12 a 37).
 | MCP23017 / MCP23S17 / 74HC595 / 74HC165 | No | Solo si necesitás más de los GPIO disponibles |
 | Módulo de relé y cargas | No | Solo si hay algo que accionar |
 | Panel solar, controlador y batería | No | Solo para operación autónoma |
-| microSD | **Sí, para tener histórico** | El `HistoryStore` escribe solo en SD (`CS` 4 + bus SPI); sin SD, `append()` devuelve `false` y no hay histórico ni gráficas. `storage.backend` no selecciona otro backend |
+| microSD | **Opcional** | Necesaria solo con `storage.backend="sd"`; los backends `littlefs` y `flash` conservan el histórico en memoria interna. CS y bus SPI dependen del perfil |
 
 ---
 

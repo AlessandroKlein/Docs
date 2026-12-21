@@ -8,7 +8,7 @@ tags:
 
 > **Tipo:** API | **Estado:** Estable
 > **Fecha:** 2026-10-08
-> **Firmware:** v1.115.0
+> **Firmware:** v1.117.0
 
 Referencia **exhaustiva** de la API HTTP local de SEMA. Todo lo que sigue está
 verificado contra `src/core/web/HttpServer.cpp` (2637 líneas) y
@@ -136,7 +136,7 @@ Las cinco placas de `platformio.ini` compilan con los cuatro flags clásicos en 
 Buffer `DynamicJsonDocument(256)`. Es la identidad mínima de la estación.
 
 ```json
-{ "station": "SEMA-001", "name": "Estación Norte", "firmware": "1.114.1", "uptime_s": 12345 }
+{ "station": "SEMA-001", "name": "Estación Norte", "firmware": "1.117.0", "uptime_s": 12345 }
 ```
 
 ### 4.2 `GET /api/v1/health`
@@ -158,7 +158,7 @@ Buffer `768`. `sensors.error` es `count() - onlineCount()`.
 
 `status` ∈ `HEALTHY` · `DEGRADED` · `ERROR` (criterios en
 [Identidad-y-estados](Identidad-y-estados.md)). Las tareas listadas son las
-registradas en el `HealthMonitor`: en v1.103.0 son solo `core.heartbeat`
+registradas en el `HealthMonitor`: en v1.117.0 son solo `core.heartbeat`
 (timeout 30 s) y `sensors.read` (timeout 60 s).
 
 ### 4.3 `GET /api/v1/system`
@@ -169,7 +169,7 @@ Buffer `2048`. Es el endpoint de identidad más completo.
 {
   "id": "SEMA-001",
   "name": "Estación Norte",
-  "firmware": "1.114.1",
+  "firmware": "1.117.0",
   "hw": "rev0",
   "config_schema": 1,
   "protocol": 1,
@@ -196,7 +196,7 @@ Buffer `2048`. Es el endpoint de identidad más completo.
   "wifi_host": "sema-001",
   "wifi_mdns": true,
   "reserved_pins": [14, 12, 15],
-  "firmware_file": "sema_1.114.1_esp32-wroom-4mb.bin"
+  "firmware_file": "sema_1.117.0_esp32-wroom-4mb.bin"
 }
 ```
 
@@ -262,7 +262,7 @@ Buffer `1024`.
 
 ```json
 {
-  "firmware": "1.114.1", "hw": "rev0", "uptime_s": 3600, "free_heap": 198432,
+  "firmware": "1.117.0", "hw": "rev0", "uptime_s": 3600, "free_heap": 198432,
   "reset_reason": 1, "health": "HEALTHY",
   "history": { "entries": 1200, "max": 10000 },
   "tasks": 2, "modules": 0, "events": 7,
@@ -271,7 +271,7 @@ Buffer `1024`.
 ```
 
 `tasks` es la cantidad de tareas del `Scheduler`, `modules` la del
-`ModuleRegistry` (vacío en v1.103.0: `modules_.enableAll()` no registra ninguno) y
+`ModuleRegistry` (con `SensorModule` y `PublishersModule` registrados por SemaGlue) y
 `events` el tamaño del `EventLog`. `i2c_devices` viene del escaneo I²C del
 arranque (`detectedDevices()`), con la dirección formateada `"0x%02X"`.
 
@@ -331,10 +331,10 @@ y **se ignoran `limit`, `series` y `format`**.
 
 ### 5.3 `GET /api/v1/forecast`
 
-Buffer `1024`. Predicción a corto plazo de **temperature**, **humidity** y **rain**
-a horizontes de 3, 6, 12 y 24 h. Alimentado por la clase `sema::Forecast`
-(`include/core/prediction/Forecast.hpp`): cada medición pasa por
-`addSample()` en `SemaCore.cpp` y el endpoint llama a `predict()`.
+Predicción local a corto plazo de temperatura, humedad, presión, viento, lluvia,
+CO₂, PM2.5 y PM10. Alimentado por `sema::ForecastEngine`
+(`include/core/prediction/ForecastEngine.hpp`): cada medición llega por el hook
+`forecastAddSample()` y el endpoint usa `forecastJson()`/`predict()`.
 
 ```json
 {
@@ -519,7 +519,7 @@ Buffer `8192`. El array `sensors` **reemplaza** la lista completa
 | Clave | Default | Campo |
 |-------|---------|-------|
 | `id` | `""` | id lógico |
-| `model` | `""` | modelo del catálogo (17 modelos) |
+| `model` | `""` | modelo del catálogo (21 cadenas únicas; ADC/PCNT tienen variantes descriptivas) |
 | `enabled` | `false` | habilitado |
 | `address` | `0` | dirección I²C |
 | `rom` | `""` | ROM 1-Wire (16 hex) |
@@ -805,7 +805,7 @@ Buffer `8192`. Config completa + metadatos autodescriptivos:
 ```json
 { "schema_version": 1, "station": { "...": "..." },
   "backup_format": "sema-backup", "backup_version": 1,
-  "firmware": "1.114.1", "timestamp": 12345 }
+  "firmware": "1.117.0", "timestamp": 12345 }
 ```
 
 `timestamp` es `millis()/1000` (uptime, no epoch). Los campos `backup_*`,
@@ -828,8 +828,8 @@ Buffer `512`. Consulta `https://raw.githubusercontent.com/AlessandroKlein/SEMA/r
 con `WiFiClientSecure::setInsecure()` y timeout de 8 s.
 
 ```json
-{ "current": "1.103.0", "latest": "1.104.0", "update": true,
-  "url": "https://github.com/AlessandroKlein/SEMA/releases/tag/v1.104.0" }
+{ "current": "1.116.0", "latest": "1.117.0", "update": true,
+  "url": "https://github.com/AlessandroKlein/SEMA/releases/tag/v1.117.0" }
 ```
 
 - Si la descarga falla, `latest` queda `""` y `update` en `false` (HTTP `200`
@@ -917,10 +917,10 @@ Cookie: sema_auth=<token>  (o X-API-Key)
 **Respuesta**:
 ```json
 {
-  "current": "1.115.0",
-  "latest": "1.115.0",
+  "current": "1.117.0",
+  "latest": "1.117.0",
   "update": false,
-  "url": "https://github.com/AlessandroKlein/SEMA/releases/tag/v1.115.0",
+  "url": "https://github.com/AlessandroKlein/SEMA/releases/tag/v1.117.0",
   "sha256": "DE792E9217493E682BA246E413F32AA2DA7875EC273476460971B09D2A030224",
   "notes": "Release notes..."
 }
@@ -994,7 +994,7 @@ Cookie: sema_auth=<token>  (o X-API-Key)
 
 **Headers de respuesta**:
 - `Content-Type: application/octet-stream`
-- `Content-Disposition: attachment; filename="sema_1.115.0_esp32-wroom-4mb.bin"`
+- `Content-Disposition: attachment; filename="sema_1.117.0_esp32-wroom-4mb.bin"`
 - `Accept-Ranges: bytes`
 - `Content-Range: bytes START-END/TOTAL` (si Range)
 - `Content-Length: SIZE`

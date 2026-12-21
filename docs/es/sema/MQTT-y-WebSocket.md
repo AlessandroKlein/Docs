@@ -9,7 +9,7 @@ tags:
 
 > **Tipo:** Referencia | **Estado:** Estable
 > **Fecha:** 2026-10-08
-> **Firmware:** v1.115.0
+> **Firmware:** v1.117.0
 
 Salidas en tiempo real de SEMA: **MQTT** y el **webhook HTTP** (publicadores hacia
 afuera, `src/core/publishers/`) y el **WebSocket** que sirve el propio firmware
@@ -102,7 +102,7 @@ Un mensaje por medición, JSON serializado con ArduinoJson en un buffer de **256
 
 | Campo | Origen | Nota |
 |-------|--------|------|
-| `station_id` | `Measurement::stationId` | ⚠️ **Siempre `""`** en v1.103.0: ningún componente asigna `stationId` a las mediciones (`grep stationId` solo encuentra la declaración, la API `/api/v1/status` y el `PUT /config`) |
+| `station_id` | `Measurement::stationId` | Revisar el productor: el campo existe en el modelo; no debe suponerse completo si el driver/hook no lo asigna |
 | `sensor_id` | id lógico del sensor | p. ej. `EXT`, `INT`, `co2` |
 | `channel_id` | canal lógico | habitualmente la propia magnitud |
 | `measurement` | magnitud canónica | `temperature`, `humidity`, `pressure`, `co2`, `pm25`, `wind_speed`, … |
@@ -205,9 +205,9 @@ publica hacia afuera.
 | QoS 1/2, retain, Last Will | ❌ No implementado (QoS 0, retain false) |
 | Recepción de comandos por MQTT (suscripción) | ❌ No implementado |
 | Recepción de comandos por WebSocket | ❌ No implementado (sin `setCallback`) |
-| Reintentos/backoff en webhook y MQTT | ❌ No implementado |
+| Reintentos/backoff en webhook y MQTT | 🔄 `PublisherManager` reencola con reintentos acotados en RAM; no hay recuperación persistente tras reinicio |
 | Publicación por evento (on-change) | ❌ No implementado: solo cadencia fija de 10 s |
-| Publicadores ThingSpeak / Windy | ❌ No implementados: la interfaz `Publisher` existe (`include/core/publishers/Publisher.hpp`), pero en v1.103.0 solo se registran `webhook` y `mqtt` |
+| Publicadores ThingSpeak / Windy | ⚙️ SEMA incluye publishers meteorológicos en `WeatherPublishers.hpp`; su disponibilidad efectiva depende de registrarlos y configurarlos, no solo de existir como clases |
 | Endpoint/página para configurar MQTT | ❌ No existe: solo `PUT /api/v1/config` con el bloque `publishers` |
 
 ---

@@ -8,7 +8,7 @@ tags:
 
 > **Tipo:** Referencia | **Estado:** Estable
 > **Fecha:** 2026-10-08
-> **Firmware:** v1.115.0
+> **Firmware:** v1.117.0
 
 Identidad de la estación y **todos** los estados que el firmware expone o maneja:
 salud, calidad de medición, energía, red, sesión web, eventos y capacidades.
@@ -18,31 +18,31 @@ salud, calidad de medición, energía, red, sesión web, eventos y capacidades.
 Fuentes: `station.id` y `station.name` en la config (`include/core/ConfigManager.hpp`),
 los `#define` de `include/core/Version.hpp` y `include/hw/HwProfile.hpp`.
 
-| Campo | Origen | Default / valor en v1.103.0 | Dónde se ve |
+| Campo | Origen | Default / valor en v1.117.0 | Dónde se ve |
 |-------|--------|------------------------------|-------------|
 | `station.id` | config `station.id` | `"SEMA-001"` | `GET /api/v1/status` (`station`), `/api/v1/system` (`id`) |
 | `station.name` | config `station.name` | `"Estación Norte"` | `status` (`name`), `system` (`name`) |
-| `firmware` | `SEMA_FW_VERSION` | `"1.103.0"` | `status`, `system`, `diagnostics`, `backup` |
+| `firmware` | `SEMA_FW_VERSION` | `"1.117.0"` | `status`, `system`, `diagnostics`, `backup` |
 | `hw` | `SEMA_HW_VERSION` | `"rev0"` | `system`, `diagnostics` |
 | `config_schema` | `SEMA_CONFIG_SCHEMA_VERSION` | `1` | `system` |
 | `protocol` | `SEMA_PROTOCOL_VERSION` | `1` | `system` (protocolo con el Servidor Central) |
-| `board` | `SEMA_BOARD_ID` | `esp32-wroom-4mb` · `esp32-s3-8mb` · `esp32-c6-8mb` · `esp32-c3-4mb` · `esp32-s2-4mb` · `esp32-wroom32u-16mb` | `system` |
-| `flash_mb` | `SEMA_FLASH_MB` | `4` · `16` · `8` | `system` |
-| `firmware_file` | construido | `sema_1.103.0_<board>.bin` | `system` |
+| `board` | `SEMA_BOARD_ID` | `esp32-wroom-4mb` · `esp32-s3-8mb` · `esp32-c6-8mb` · `esp32-c3-4mb` · `esp32-s2-4mb` · `esp32-wroom32u-16mb` · `esp32-wroom-w5500` · `esp32-wroom32u-32mb` · `esp32-wroom-pcb-w5500` | `system` |
+| `flash_mb` | `SEMA_FLASH_MB` | `4` · `8` · `16` · `32` | `system` |
+| `firmware_file` | construido | `sema_1.117.0_<board>.bin` | `system` |
 | `network.hostname` | config | `"sema-001"` | `system` (`wifi_host`), mDNS `<hostname>.local` |
 | `restart_count` | NVS, clave `boots` | contador acumulativo | `system` |
 
 La identidad se propaga por: `GET /api/v1/status`, `GET /api/v1/system`, el bloque
 `station` de `GET /api/v1/config`, los metadatos de `GET /api/v1/backup`
 (`backup_format`, `backup_version`, `firmware`, `timestamp`) y el prefijo serial del
-arranque (`SEMA v1.103.0 (hw rev0, schema 1, protocol 1)`).
+arranque (`SEMA v1.117.0 (hw rev0, schema 1, protocol 1)`).
 
 ### 1.1 `station.id` en las mediciones
 
 El Modelo Canónico tiene un campo `stationId` (`Measurement.hpp:29`) y los
 publicadores lo emiten como `station_id`… ⚠️ **pero nadie lo asigna**: en todo el
 repositorio no hay una sola escritura a `Measurement::stationId` (los únicos usos
-son la declaración, `MqttPublisher.cpp:47` y `HttpPublisher.cpp:20`). En v1.103.0 el
+son la declaración, `MqttPublisher.cpp:47` y `HttpPublisher.cpp:20`). En v1.117.0 el
 campo viaja **siempre como cadena vacía** (`"station_id": ""`), tanto en MQTT como
 en el webhook. Tampoco aparece en `GET /api/v1/sensors` ni en el WebSocket.
 
@@ -68,9 +68,9 @@ La placa `esp32-wroom-32u` compila con `SEMA_PINS_FROM_FILE=1`; las demás, con
 
 | Versión | Valor | Cambia cuando… |
 |---------|-------|----------------|
-| Firmware | `1.103.0` (SemVer, sin prefijo `v`) | Cada release |
+| Firmware | `1.117.0` (SemVer, sin prefijo `v`) | Cada release |
 | Hardware | `rev0` | Se revisa el diseño de la PCB |
-| Esquema de configuración | `1` | Cambia la forma del JSON de config (se valida: otro valor ⇒ `validate()` falla ⇒ `PUT /api/v1/config` devuelve `400`) |
+| Esquema de configuración | `1` | Cambia la forma del JSON; `migrate()` procesa esquemas anteriores soportados y un esquema incompatible se rechaza |
 | Protocolo | `1` | Cambia el contrato con el Servidor Central |
 
 El respaldo es autodescriptivo: `backup_format: "sema-backup"`,
@@ -90,7 +90,7 @@ Se expone en `GET /api/v1/health` (`status`) y `GET /api/v1/diagnostics` (`healt
 | `DEGRADED` | Alguna tarea registrada superó su timeout (watchdog jerárquico) |
 | `HEALTHY` | Ninguna de las anteriores |
 
-Tareas registradas en v1.103.0 (`SemaCore::setup`):
+Tareas registradas en v1.117.0 (`SemaCore::setup`):
 
 | Tarea | Timeout | Late cada | Registrada en |
 |-------|---------|-----------|---------------|
@@ -259,7 +259,7 @@ Fuente: `include/core/EventBus.hpp`. La API publica los **nombres**, no los enum
 | `Wake` | `wake` | | | |
 | `Sleep` | `sleep` | | | |
 
-Eventos que genera el firmware en v1.103.0:
+Eventos que genera el firmware en v1.117.0:
 
 | Evento | Tipo | Severidad | `source` | `value` | `rule` |
 |--------|------|-----------|----------|---------|--------|
@@ -293,7 +293,7 @@ La página `/config/system` lo traduce con esta tabla exacta:
 ## 9. Estados de capacidades (`Capability`)
 
 `GET /api/v1/capabilities` recorre el enum y devuelve las activas. Las 16
-capacidades declaradas y su estado real en v1.103.0:
+capacidades declaradas y su estado real en v1.117.0:
 
 | Capacidad | Nombre JSON | ¿Activa? | | Capacidad | Nombre JSON | ¿Activa? |
 |-----------|-------------|----------|-|-----------|-------------|----------|
